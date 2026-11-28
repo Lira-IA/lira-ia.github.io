@@ -127,6 +127,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
 #result .card { position: relative; } #result .morehint { display: none; text-align: center; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; color: var(--cyan); margin: 6px 0 -4px; cursor: pointer; } #result .scroll.more + .morehint { display: block; }
 #result.on .card { transform: none; }
 #result .tag { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .2em; font-weight: 700; color: var(--dim); }
+@media (max-height: 600px) { #result .tag { padding-right: 84px; line-height: 1.5; } } /* 28/11: in short frames (alldle) the sound/pad buttons sat on top of the track label */
 #result .tag .nb { color: #1a0630; background: var(--gold); padding: 3px 9px 2px; border-radius: 999px; letter-spacing: .12em; animation: pulse .5s ease-in-out infinite alternate; }
 #result .big { font-size: clamp(56px, calc(19 * var(--u)), 92px); line-height: 1; text-align: center; margin: 6px 0 2px; font-variant-numeric: tabular-nums;
   background: linear-gradient(180deg, #fff, #ffe9a6 55%, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
