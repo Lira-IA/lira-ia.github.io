@@ -120,6 +120,40 @@ body:not([data-mode="play"]) #fire, body:not([data-mode="play"]) #reload, body:n
 </div>
 <script>window.RANGE_CONFIG = { park: "SEVENFAIR", home: "../", api: "https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park" };</script>
 <script type="module" src="game.js?v=6"></script>
+<!-- Lira 28/11: dado del nome a fine giro (solo index: game.js non è toccato; il 'change' fa rimandare il giro col nome nuovo) -->
+<style>
+#namedice { margin-top: 6px; width: 100%; padding: 9px 6px; font: 700 12px 'Chakra Petch', sans-serif; letter-spacing: .1em; color: #fff; background: rgba(255,179,71,.12); border: 1.5px solid var(--gold); border-radius: 10px; cursor: pointer; }
+#namedice:hover { background: rgba(255,179,71,.25); } #namerow.up { max-width: 26em; margin: 12px auto 4px; text-align: left; } #name.just { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,179,71,.6); }
+</style>
+<script>
+(function () {
+  var inp = document.getElementById('name'); if (!inp) return;
+  var A = ['NEON', 'LUNAR', 'IRON', 'SILVER', 'DEAD', 'QUICK', 'STEADY', 'NIGHT', 'COPPER', 'LUCKY', 'VELVET', 'BRASS'];
+  var B = ['EYE', 'HAWK', 'FOX', 'OWL', 'LYNX', 'WOLF', 'CROW', 'SHOT', 'ACE', 'BOLT', 'KOI', 'JAY'];
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'namedice'; b.textContent = '🎲 PICK A NAME FOR ME';
+  b.setAttribute('data-afsa-event', 'name_set'); b.setAttribute('data-afsa-prop-via', 'dice'); b.setAttribute('data-afsa-prop-ride', 'range');
+  inp.parentNode.appendChild(b);
+  var auto = function () { var v = String(inp.value || ''); return !v || /^SHOOTER-|^RIDER-/.test(v); };
+  var sync = function () { b.textContent = auto() ? '🎲 PICK A NAME FOR ME' : '🎲 ANOTHER NAME'; };
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(function (e) { b.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
+  b.addEventListener('click', function (ev) {
+    ev.preventDefault(); ev.stopPropagation();
+    var r = function (n) { return Math.floor(Math.random() * n); };
+    inp.value = A[r(A.length)] + ' ' + B[r(B.length)] + ' ' + (10 + r(90));
+    inp.dispatchEvent(new Event('change'));
+    inp.classList.add('just'); setTimeout(function () { inp.classList.remove('just'); }, 1600); sync();
+  });
+  inp.addEventListener('change', sync); setTimeout(sync, 1500);
+  // senza nome vero, la riga del nome sale sotto AGAIN (sul telefono in fondo non la vede nessuno); con un nome vero torna sotto la classifica
+  var row = document.getElementById('namerow'), home = row && row.parentNode, rest = row && row.nextSibling;
+  var place = function () {
+    if (!row) return; var cb = document.getElementById('comeback');
+    if (auto() && cb) { if (row.nextSibling !== cb) { cb.parentNode.insertBefore(row, cb); row.classList.add('up'); } }
+    else if (row.parentNode !== home) { home.insertBefore(row, rest && rest.parentNode === home ? rest : null); row.classList.remove('up'); }
+  };
+  new MutationObserver(function () { if (document.body.dataset.mode === 'over') place(); }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 <!-- Lira: sfida a un amico a fine giro (solo righe nell'index: game.js non è toccato) -->
 <style>
 #daretop { margin: 0 auto 14px; max-width: 30em; font-size: 13px; line-height: 1.4; letter-spacing: .08em; font-weight: 700; color: var(--gold); }
