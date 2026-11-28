@@ -66,6 +66,8 @@ a{color:var(--cyan)}
  <p id="metxt"></p>
 </div>
 
+<div class="card" id="yday" hidden style="border-color:#2de2e6;margin-top:12px"><b style="font-family:Bungee;font-weight:400;color:var(--cyan);letter-spacing:1px">WELCOME BACK</b><p id="ydtxt" style="margin:6px 0 0"></p></div>
+
 <a class="ride" href="comet/?from=park" data-afsa-event="park_ride_click" data-afsa-prop-ride="comet"><div class="t">▶ RIDE THE COMET</div><div class="s">one thumb · about a minute a run · today's best ride counts for 7 days</div></a>
 <a class="ride r2" href="range/?from=park" data-afsa-event="park_ride_click" data-afsa-prop-ride="range" style="margin-top:14px"><div class="t" style="font-size:26px">▶ HIT THE RANGE</div><div class="s">a 60-second shooting gallery · new course every day</div><div class="s" id="rbeat"></div></a>
 
@@ -170,5 +172,19 @@ var n=Number(t.p||0).toLocaleString('en-US');
 el.innerHTML='🎯 THE RANGE · LAST WEEK\'S TOP GUN: <b style="color:#ffd23f">'+(mine===0?'YOU, ':'')+esc(cl(t.n))+'</b> · '+n+' pts'+(w.players>1?' · '+Number(w.players)+' shooters':'')+(mine>0?'<br>You came <b style="color:#ffd23f">#'+(mine+1)+'</b>. New week, new table: <b style="color:#2ee6d6">shoot →</b>':'<br><b style="color:#2ee6d6">Take the gun this week →</b>');
 el.style.display='block';try{if(typeof window.afsa==='function')window.afsa('event','topgun_seen',{me:mine>=0?String(mine+1):'no',where:'park'})}catch(e){}
 }).catch(function(){})})();
+</script>
+<script>/* 28/11 (#202): a returning player sees their own last score on each ride, and that today's tracks are new */
+(function(){try{var D=864e5,td=new Date().toISOString().slice(0,10),yd=new Date(Date.now()-D).toISOString().slice(0,10),old=new Date(Date.now()-6*D).toISOString().slice(0,10);
+var g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+var lab=function(d){return d===yd?'YESTERDAY':'ON '+new Date(d+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',timeZone:'UTC'}).toUpperCase()};
+var f=function(n){return Number(n).toLocaleString('en')};
+var cd=g('comet.days')||{},rd=g('range.days')||[],c=g('comet.last'),r=g('range.last'),parts=[],seen=[];
+var cToday=cd[td]>0,rToday=Array.isArray(rd)?rd.indexOf(td)>=0:false;
+if(r&&r.d===td)rToday=true;
+if(c&&c.d&&c.d<td&&c.d>=old&&c.s>0&&!cToday){parts.push('<a href="comet/?from=park-yday" style="color:inherit;text-decoration:none">☄️ '+lab(c.d)+' ON THE COMET YOU SCORED <b style="color:#ffd23f">'+f(Math.round(c.s))+'</b>. Track <b>#'+(Math.floor((Date.parse(td)-Date.parse('2026-11-11'))/D)+1)+'</b> is new today: <b style="color:#2ee6d6">beat it →</b></a>');seen.push('c')}
+if(r&&r.d&&r.d<td&&r.d>=old&&r.s>0&&!rToday){parts.push('<a href="range/?from=park-yday" style="color:inherit;text-decoration:none">🎯 '+lab(r.d)+' AT THE RANGE YOU SHOT <b style="color:#ffd23f">'+f(Math.round(r.s))+'</b>. Today\'s course is new: <b style="color:#2ee6d6">beat it →</b></a>');seen.push('r')}
+if(!parts.length)return;
+document.getElementById('ydtxt').innerHTML=parts.join('<br><br>');document.getElementById('yday').hidden=false;
+if(typeof window.afsa==='function')window.afsa('event','park_yday_seen',{rides:seen.join('')});}catch(e){}})();
 </script>
 </body></html>
