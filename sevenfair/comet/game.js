@@ -626,11 +626,21 @@ function board() {
   fetch(src + (CFG.api ? '' : (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000))).then((r) => r.json()).then((j) => { if (j && j.week) { boardData = j; if (mode === 'result') { drawBoard(); pushLine(); } if (mode === 'title') titleText(); } }).catch(() => { /* no board right now */ });
 }
 // the ride itself is sent, not just a number: the park re-runs it and counts what really happened
+/* 28/11: a name picked after the ride reaches the board now, not with the next ride: the same ride is sent again with the new name (the park re-runs it; best score stays) */
+let lastSent = null, renameT = 0;
+function renameSend() {
+  clearTimeout(renameT); renameT = setTimeout(() => {
+    if (!CFG.api || !lastSent || lastSent.n === riderName || /^RIDER-/.test(riderName)) return;
+    const body = JSON.stringify({ v: 1, r: 'comet', d: lastSent.d, n: riderName, t: token, s: lastSent.s, c: lastSent.c, i: lastSent.i }); lastSent.n = riderName;
+    try { fetch(CFG.api, { method: 'POST', body, keepalive: body.length < 60000 }).then((r) => r.json()).then((j) => { ev('name_sent', { ok: !!(j && j.ok) }); if (j && j.ok && j.week) { boardData = Object.assign(boardData || {}, { week: j.week }); you = j.you || you; if (mode === 'result') drawBoard(); } }).catch(() => { /* offline: it goes with the next ride */ }); } catch (e) { /* same */ }
+  }, 1200);
+}
 function submit(score, endP) {
   const done = (s) => { if (endP) { ev('ride_end', Object.assign({ sent: s }, endP)); endP = null; } };
   const inputs = S.encode(R.log);
   if (CFG.api) {
     const body = JSON.stringify({ v: 1, r: 'comet', d: rideDay, n: riderName, t: token, s: score, c: crown, i: inputs });
+    lastSent = { d: rideDay, s: score, c: crown, i: inputs, n: riderName };
     try {
       fetch(CFG.api, { method: 'POST', body, keepalive: body.length < 60000 }).then((r) => r.json()).then((j) => {
         done(j && j.ok ? 'ok' : 'refused'); if (!j || !j.ok) return; you = j.you; try { const l = store.get('last', {}); if (you && you.rank && l.d === rideDay) store.set('last', Object.assign(l, { r: you.rank, of: you.of })); if (you && you.rank && you.p > 0) store.set('wkr', { d: dayOf(Date.now()), r: you.rank, of: you.of, p: you.p }); } catch (e) { /* no memory */ } if (you && you.n && cleanName(you.n) !== riderName) { nameEl.value = ''; nameEl.placeholder = 'NAME NOT ALLOWED · PICK ANOTHER'; } boardData = Object.assign(boardData || {}, { week: (j.week || []) });
@@ -705,7 +715,7 @@ document.querySelectorAll('#crownrow button').forEach((b) => b.addEventListener(
 crownShow();
 const nameEl = $('name'); nameEl.value = riderName;
 nameEl.addEventListener('input', () => { const c = cleanName(nameEl.value); if (c !== nameEl.value.toUpperCase().slice(0, 14)) nameEl.value = c; });
-nameEl.addEventListener('change', () => { const was = riderName; riderName = cleanName(nameEl.value) || riderName; nameEl.value = riderName; store.set('name', riderName); if (riderName !== was && !/^RIDER-/.test(riderName)) ev('name_set', { ride_n: ridesDone }); nameAsk(); });
+nameEl.addEventListener('change', () => { const was = riderName; riderName = cleanName(nameEl.value) || riderName; nameEl.value = riderName; store.set('name', riderName); if (riderName !== was && !/^RIDER-/.test(riderName)) { ev('name_set', { ride_n: ridesDone }); renameSend(); } nameAsk(); });
 /* 27/11: a rider still called RIDER-XXXX is asked for a name: the board, the crown and "yesterday" show it */
 function nameAsk() {
   const row = $('namerow'); if (!row) return; const anon = /^RIDER-/.test(riderName) && !REC;
@@ -720,7 +730,7 @@ function nameAsk() {
 const DICE_A = ['NEON', 'LUNAR', 'SOLAR', 'COSMIC', 'ASTRO', 'NOVA', 'ORBIT', 'PIXEL', 'TURBO', 'VELVET', 'STAR', 'NIGHT'];
 const DICE_B = ['FOX', 'OWL', 'LYNX', 'MOTH', 'WOLF', 'HARE', 'CROW', 'KOI', 'YAK', 'ELK', 'BAT', 'RAY'];
 const diceName = () => { const r = (n) => Math.floor(Math.random() * n); return cleanName(DICE_A[r(DICE_A.length)] + ' ' + DICE_B[r(DICE_B.length)] + ' ' + (10 + r(90))); };
-if ($('namedice')) $('namedice').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); riderName = diceName(); nameEl.value = riderName; store.set('name', riderName); ev('name_set', { ride_n: ridesDone, via: 'dice' }); nameAsk();
+if ($('namedice')) $('namedice').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); riderName = diceName(); nameEl.value = riderName; store.set('name', riderName); ev('name_set', { ride_n: ridesDone, via: 'dice' }); renameSend(); nameAsk();
   const row = $('namerow'), st = document.querySelector('#result .stats'); if (row && st) { st.parentNode.insertBefore(row, st); row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 1600); } }); // stays in sight with the new name, still editable; back to the bottom next ride
 nameEl.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') nameEl.blur(); });
 $('again').addEventListener('click', (e) => { e.stopPropagation(); if (mode === 'result') { ev('again_click', { ride: 'comet', ride_n: ridesDone, framed: IN_ALLDLE ? 'y' : 'n' }); startRide(); } });
