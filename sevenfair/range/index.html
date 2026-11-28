@@ -277,7 +277,7 @@ body:not([data-mode="play"]) #fire, body:not([data-mode="play"]) #reload, body:n
   var fire = function () {
     var m = document.body.dataset.mode;
     try { var AS = window.alldle; if (AS && AS.screen && m && m !== lastM) AS.screen(m); } catch (e) {} lastM = m;
-    if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode('daily', { puzzleId: 'range-' + new Date().toISOString().slice(0, 10) }); } catch (e) {} }
+    if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode('daily', { puzzleId: 'range-' + new Date().toISOString().slice(0, 10), repeatable: true }); } catch (e) {} }
     if (m !== 'over') { done = false; return; }
     started = false;
     if (done) return; done = true;

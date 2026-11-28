@@ -365,7 +365,7 @@ function startRide() {
   today = dayOf(Date.now()); rideDay = today;
   newRide(S.daySeed(rideDay), false);
   ev('ride_start', { day_n: Object.keys(myDays()).length, ride_n: ridesDone + 1, streak: streakNow(rideDay) });
-  if (!REC) try { const A = window.alldle; if (A && A.startMode) A.startMode('daily', { puzzleId: 'comet-' + trackNo(rideDay) }); } catch (err) { /* alldle is optional */ } // 28/11: alldle measures time per round and abandoned rounds
+  if (!REC) try { const A = window.alldle; if (A && A.startMode) A.startMode('daily', { puzzleId: 'comet-' + trackNo(rideDay), repeatable: true }); } catch (err) { /* alldle is optional */ } // 28/11: alldle measures time per round and abandoned rounds
   try { const A = window.alldle; if (A && A.screen) A.screen('ride'); } catch (err) { /* optional */ } // 28/11: alldle screens (where riders leave)
   mode = 'ride'; $('title').classList.add('off'); $('result').classList.remove('on'); setTimeout(() => { if (mode === 'ride') $('result').hidden = true; }, 220);
   $('hud').classList.add('on'); $('mx').textContent = '×1'; $('mbar').style.width = '0%'; $('mx').parentNode.parentNode.style.setProperty('--mc', '#2de2e6');
