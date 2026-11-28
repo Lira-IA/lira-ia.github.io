@@ -107,7 +107,7 @@ body:not([data-mode="play"]) #fire, body:not([data-mode="play"]) #reload, body:n
  </div></div>
  <div class="layer" id="over" data-alldle-seen="over"><div class="cols">
   <div>
-   <div class="kick">TIME</div><div class="disp" id="rscore">0</div><div class="disp" id="rrank"></div><div id="rline"></div><div id="rbest"></div>
+   <div class="kick">TIME'S UP · YOUR SCORE</div><div class="disp" id="rscore">0</div><div class="disp" id="rrank"></div><div id="rline"></div><div id="rbest"></div>
    <button class="go disp" id="again" data-alldle-click="again">AGAIN</button><br><a class="back" href="../">← BACK TO THE PARK</a>
   </div>
   <div id="boardbox" hidden>
@@ -510,7 +510,7 @@ body:not([data-mode="play"]) #fire, body:not([data-mode="play"]) #reload, body:n
   rb.parentNode.insertBefore(a, rb.nextSibling);
   var seen = false;
   function upd() {
-    var t = (you.textContent || '').trim();
+    var t = Array.prototype.map.call(you.childNodes, function (n) { return (n.textContent || '').trim(); }).filter(Boolean).join(' \u00b7 ');
     var r = bb.getBoundingClientRect(), o = over.getBoundingClientRect();
     var below = !bb.hidden && document.body.dataset.mode === 'over' && r.top > o.bottom - 40;
     a.hidden = !(t && below);
