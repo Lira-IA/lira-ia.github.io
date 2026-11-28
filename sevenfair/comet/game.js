@@ -489,7 +489,8 @@ const IN_ALLDLE = (() => { try { if (window.top === window.self) return false; c
 let ritualSeen = false;
 function alldleLine() {
   const el = $('alldlebox'), st = document.querySelector('#result .stats'); if (!el || !st || !FROM_ALLDLE || REC) return;
-  if (el.previousElementSibling !== st) { st.parentNode.insertBefore(el, st.nextSibling); el.classList.add('top'); el.firstChild.firstChild.textContent = IN_ALLDLE ? '👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TRACK #' + (trackNo(dayOf(Date.now())) + 1) + ' TOMORROW · ' : 'NEW TRACK TOMORROW · ADD THE COMET TO YOUR ALLDLE RITUAL AND ALLDLE REMINDS YOU · '; if (IN_ALLDLE && el.children[1]) el.children[1].hidden = true; }
+  const ag = $('again'); if (IN_ALLDLE && ag && el.previousElementSibling !== ag) { ag.parentNode.insertBefore(el, ag.nextSibling); document.body.classList.add('inalldle'); el.classList.add('top'); el.firstChild.firstChild.textContent = '👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TRACK #' + (trackNo(dayOf(Date.now())) + 1) + ' TOMORROW · '; if (el.children[1]) el.children[1].hidden = true; }
+  else if (!IN_ALLDLE && el.previousElementSibling !== st) { st.parentNode.insertBefore(el, st.nextSibling); el.classList.add('top'); el.firstChild.firstChild.textContent = IN_ALLDLE ? '👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TRACK #' + (trackNo(dayOf(Date.now())) + 1) + ' TOMORROW · ' : 'NEW TRACK TOMORROW · ADD THE COMET TO YOUR ALLDLE RITUAL AND ALLDLE REMINDS YOU · '; if (IN_ALLDLE && el.children[1]) el.children[1].hidden = true; }
   if (!ritualSeen) { ritualSeen = true; ev('ritual_seen', { ride_n: ridesDone, framed: IN_ALLDLE ? 'y' : 'n' }); }
 }
 /* end of a ride: the streak and the countdown to tomorrow's track (updated every second while the result is shown) */
