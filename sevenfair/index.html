@@ -82,6 +82,7 @@ a{color:var(--cyan)}
 <h2>THE CASTLE</h2>
 <div class="card throne"><div class="seat" id="seat">?</div><p id="crown">The seat next to the queen is empty.</p></div>
 <div class="note" id="crec" style="margin:8px 0 2px">Every crown is written in <a href="crowns/">the crown record</a>.</div>
+<a id="rtopgun" href="range/" data-afsa-event="park_ride_click" data-afsa-prop-ride="range_topgun" style="display:none;margin:6px 0 2px;padding:9px 12px;border-radius:12px;border:1px solid #2ee6d6;color:#cfc6ff;text-decoration:none;font-size:13px;line-height:1.45"></a>
 <a id="tgpark" href="https://t.me/lira_100euro_bot?start=remind" target="_blank" rel="noopener" data-afsa-event="telegram_click" data-afsa-prop-where="park_banner" style="display:block;margin:10px 0 14px;padding:12px 14px;border-radius:14px;text-decoration:none;color:#fff;font-size:14px;line-height:1.4;background:linear-gradient(90deg,#229ed9,#6a4cff)">Every night at midnight UTC a new track opens. Get it in Telegram, with Monday's crown. <b style="white-space:nowrap">Remind me →</b></a>
 
 <a class="ride" href="castle/" data-afsa-event="park_ride_click" data-afsa-prop-ride="castle" style="background:transparent;border:2px solid #ffd23f;box-shadow:none;padding:12px;color:#ffd23f"><div class="t" style="font-size:20px;color:#ffd23f">🏰 ENTER THE CASTLE</div><div class="s" style="color:#cfc6ff">the queen on her throne · this week's top five at court</div></a>
@@ -154,5 +155,20 @@ fetch('https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park').then(r=>r.js
   document.getElementById('rbeat').innerHTML='score to beat: <b>'+fmt(gw[0].p)+'</b> by '+esc(gw[0].n);}
  const c=j.royal; if(c&&c.n){document.getElementById('seat').textContent='👑';document.getElementById('crown').innerHTML=`<b>${esc(c.n)}</b> sits next to the queen, crowned on ${c.since?new Date(c.since+'T12:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'}):''} with ${fmt(c.p)} points.`;}
 }).catch(()=>{document.getElementById('table').innerHTML='<div class="empty">Table not available right now.</div>';document.getElementById('rtable').innerHTML='<div class="empty">Table not available right now.</div>'});
+</script>
+<script>/* 28/11 (#184): next to the crown, The Range's top gun of last week from range_weeks.json */
+(function(){var el=document.getElementById('rtopgun');if(!el||!window.fetch)return;
+fetch('range_weeks.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(a){
+var ws=(a&&a.weeks)||[],w=ws[ws.length-1];if(!w||!w.top||!w.top.length)return;
+var st=Date.parse(w.w+'T00:00:00Z'),now=Date.now();if(!(now>=st&&now<st+7*864e5))return;
+var cl=function(x){return String(x||'').toUpperCase().replace(/[^A-Z0-9 \-]/g,'').trim()};
+var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var me='',tok='';try{me=cl(JSON.parse(localStorage.getItem('comet.name')||'""'));tok=JSON.parse(localStorage.getItem('comet.token')||'""')}catch(e){}
+if(!me&&typeof tok==='string'&&tok)me='SHOOTER-'+tok.slice(0,4).toUpperCase();
+var t=w.top[0],mine=-1;for(var k=0;k<w.top.length;k++)if(me&&cl(w.top[k].n)===me){mine=k;break}
+var n=Number(t.p||0).toLocaleString('en-US');
+el.innerHTML='🎯 THE RANGE · LAST WEEK\'S TOP GUN: <b style="color:#ffd23f">'+(mine===0?'YOU, ':'')+esc(cl(t.n))+'</b> · '+n+' pts'+(w.players>1?' · '+Number(w.players)+' shooters':'')+(mine>0?'<br>You came <b style="color:#ffd23f">#'+(mine+1)+'</b>. New week, new table: <b style="color:#2ee6d6">shoot →</b>':'<br><b style="color:#2ee6d6">Take the gun this week →</b>');
+el.style.display='block';try{if(typeof window.afsa==='function')window.afsa('event','topgun_seen',{me:mine>=0?String(mine+1):'no',where:'park'})}catch(e){}
+}).catch(function(){})})();
 </script>
 </body></html>
