@@ -709,12 +709,19 @@ nameEl.addEventListener('change', () => { const was = riderName; riderName = cle
 /* 27/11: a rider still called RIDER-XXXX is asked for a name: the board, the crown and "yesterday" show it */
 function nameAsk() {
   const row = $('namerow'); if (!row) return; const anon = /^RIDER-/.test(riderName) && !REC;
-  row.classList.toggle('ask', anon); row.firstChild.textContent = anon ? 'YOUR NAME ' : 'RIDER ';
-  if (anon && document.activeElement !== nameEl) { nameEl.value = ''; nameEl.placeholder = 'TYPE IT FOR THE BOARD'; }
+  row.classList.toggle('ask', anon); row.firstChild.textContent = anon ? 'NAME ' : 'RIDER ';
+  const dice = $('namedice'); if (dice) dice.hidden = !anon;
+  if (anon && document.activeElement !== nameEl) { nameEl.value = ''; nameEl.placeholder = 'TYPE A NAME'; }
   const st = document.querySelector('#result .stats'), home = $('crownrow');                 // asked: up, right under the score; named: back at the bottom
   if (anon && st && row.nextElementSibling !== st) st.parentNode.insertBefore(row, st);
   else if (!anon && home && row.previousElementSibling !== home) home.parentNode.insertBefore(row, home.nextSibling);
 }
+/* 28/11 #189: 2 riders in 15 typed a name; one tap gives a real one for the board and the crown */
+const DICE_A = ['NEON', 'LUNAR', 'SOLAR', 'COSMIC', 'ASTRO', 'NOVA', 'ORBIT', 'PIXEL', 'TURBO', 'VELVET', 'STAR', 'NIGHT'];
+const DICE_B = ['FOX', 'OWL', 'LYNX', 'MOTH', 'WOLF', 'HARE', 'CROW', 'KOI', 'YAK', 'ELK', 'BAT', 'RAY'];
+const diceName = () => { const r = (n) => Math.floor(Math.random() * n); return cleanName(DICE_A[r(DICE_A.length)] + ' ' + DICE_B[r(DICE_B.length)] + ' ' + (10 + r(90))); };
+if ($('namedice')) $('namedice').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); riderName = diceName(); nameEl.value = riderName; store.set('name', riderName); ev('name_set', { ride_n: ridesDone, via: 'dice' }); nameAsk();
+  const row = $('namerow'), st = document.querySelector('#result .stats'); if (row && st) { st.parentNode.insertBefore(row, st); row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 1600); } }); // stays in sight with the new name, still editable; back to the bottom next ride
 nameEl.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') nameEl.blur(); });
 $('again').addEventListener('click', (e) => { e.stopPropagation(); if (mode === 'result') { ev('again_click', { ride: 'comet', ride_n: ridesDone, framed: IN_ALLDLE ? 'y' : 'n' }); startRide(); } });
 $('share').addEventListener('click', (e) => {
