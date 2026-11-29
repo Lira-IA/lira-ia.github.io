@@ -126,6 +126,27 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
  <div class="layer" id="loading"><div><div class="kick">LOADING THE ALLEY</div><div id="track"><div id="bar"></div></div></div></div>
  <div id="fatal" hidden></div>
 </div>
+<script>/* 29/11 #274: 2 sessions out of 26 on alldle died on "Error creating WebGL context" with a dead screen. Say what happened and offer a way out. */
+(function () {
+  var shown = false;
+  function show() {
+    if (shown) return; shown = true;
+    try { if (typeof window.afsa === 'function') window.afsa('event', 'range_nogl', {}); } catch (e) {}
+    var d = document.createElement('div'); d.id = 'nogl';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#05070d;color:#e8ecf4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 15px/1.5 system-ui,sans-serif;letter-spacing:.04em';
+    d.innerHTML = '<div style="font-size:26px;font-weight:800;color:#ff5c9a;margin-bottom:10px">THE ALLEY WON\'T LIGHT UP</div>' +
+      '<div style="max-width:440px;opacity:.85">Your browser refused to start 3D graphics. It usually happens with hardware acceleration switched off, or with many 3D tabs open.</div>' +
+      '<div style="max-width:440px;opacity:.85;margin-top:8px">Close a few tabs and try again, or open it on your phone.</div>' +
+      '<button id="noglr" style="margin-top:18px;background:#ffd34d;color:#111;border:0;border-radius:10px;padding:12px 28px;font:800 16px system-ui;cursor:pointer">TRY AGAIN</button>' +
+      '<a href="../?from=range-nogl" target="_top" style="margin-top:14px;color:#5fe3f0">← BACK TO THE PARK</a>';
+    (document.body || document.documentElement).appendChild(d);
+    document.getElementById('noglr').onclick = function () { location.reload(); };
+  }
+  function isGL(m) { return /WebGL context|WebGL.*(not supported|unavailable)|creating WebGL/i.test(String(m || '')); }
+  window.addEventListener('error', function (e) { if (isGL(e && (e.message || (e.error && e.error.message)))) show(); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e && e.reason; if (isGL(r && (r.message || r))) show(); });
+  window.rangeNoGL = show;
+})();</script>
 <script>window.RANGE_CONFIG = { park: "SEVENFAIR", home: "../", api: "https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park" };</script>
 <script type="module" src="game.js?v=10"></script>
 <script>/* 29/11: who won yesterday's course, from yesterday.json (Lira's snapshot of the week board at 23:58 UTC) */
