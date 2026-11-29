@@ -594,7 +594,19 @@ function drawBoard() {
 function rankLine() {
   const el = $('rrank'); if (!you) { el.hidden = true; return; }
   el.hidden = false; el.classList.toggle('court', you.rank <= 5);
-  el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + chaseLine() + crownChase();
+  el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + (twoDayLine() || chaseLine()) + crownChase();
+}
+/* 29/11 (#312): 53 alldle riders, 0 came back on a 2nd day. On the 7-day board the days add up: show a first-day rider what one more day like today is worth */
+function twoDayLine() {
+  try {
+    const mine = myDays(), ds = Object.keys(mine);
+    if (ds.length !== 1 || !mine[dayOf(Date.now())] || !you || !(you.p > 0) || !(you.rank > 1)) return '';
+    const proj = you.p * 2, rows = ((boardData && boardData.week) || []).filter((r) => r && r.p > 0 && cleanName(r.n) !== cleanName(you.n));
+    const k = rows.filter((r) => r.p > proj).length + 1;
+    if (!(k < you.rank)) return '';
+    if (!twoDayLine.ev) { twoDayLine.ev = 1; ev('twoday_seen', { rank: you.rank, to: k }); }
+    return '<br>DAYS ADD UP: ONE MORE DAY LIKE TODAY = <span style="white-space:nowrap"><b>' + fmt(proj) + '</b> PTS → <b>#' + fmt(k) + '</b></span>';
+  } catch (e) { return ''; }
 }
 /* 27/11: the weekend before the crown, the top 5 see how far #1 is and how long is left (last 72h of the week) */
 function crownClock() {
