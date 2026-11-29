@@ -44,6 +44,14 @@
     if(!b.classList.contains('pill')){ b.classList.add('pill'); pad(); if(!covered()) return; }
     if(parkLink()){ b.remove(); host.style.paddingBottom=pb0?pb0+'px':''; }
   }
+  /* who holds or leads the crown, from the park's own numbers (never blocks the bar) */
+  try{ fetch('https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park').then(function(r){return r.json()}).then(function(j){
+    var sp=b.querySelector('.s'); if(!sp||!j) return; var r=j.royal||{}, w=(j.week||[])[0], fmt=function(x){return Number(x).toLocaleString('en-US')};
+    var esc=function(x){return String(x).replace(/[<>&"]/g,'').slice(0,24)};
+    var since=r.since?Date.parse(r.since+'T00:00:00Z'):0;
+    if(r.n&&since&&now.getTime()-since<2*864e5){ sp.textContent='👑 New crown: '+esc(r.n)+' won the week with '+fmt(r.p)+' pts · new week, new table'; }
+    else if(w&&w.n){ var dl=(8-now.getUTCDay())%7; sp.textContent='👑 '+esc(w.n)+' leads with '+fmt(w.p)+' pts · crown '+(dl<=1?'tonight, 00:00 UTC':'in '+dl+' days'); }
+  }).catch(function(){}); }catch(e){}
   setTimeout(check,300); setTimeout(check,2000);
   window.addEventListener('resize',function(){ setTimeout(check,200); });
 })();
