@@ -28,5 +28,6 @@
     var range = /\/range\//.test(location.pathname);
     a.setAttribute('data-gcal', '1'); a.removeAttribute('download');
     a.href = gurl(range); a.target = '_blank'; a.rel = 'noopener';
+    try { if (typeof window.afsa === 'function') window.afsa('event', 'gcal_click', { ride: range ? 'range' : 'comet' }); } catch (e) {}
   }, true);
 })();
