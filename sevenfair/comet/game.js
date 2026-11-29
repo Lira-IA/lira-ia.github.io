@@ -836,6 +836,7 @@ function fitTitle(bk, out, wk) {
   let items = out.map((h, i) => ({ h, i, r: rank(h) })), dropped = 0;
   while (items.length > 1 && !fits()) {
     let lo = 0; for (let k = 1; k < items.length; k++) if (items[k].r < items[lo].r || (items[k].r === items[lo].r && items[k].i > items[lo].i)) lo = k;
+    if (items[lo].r >= 4.5 && wk && !wk.hidden) { wk.hidden = true; dropped++; continue; }  // 29/11: in alldle's phone frame the week box pushed out 'YESTERDAY YOU SCORED'; the rival line already says where you stand
     items.splice(lo, 1); dropped++; bk.innerHTML = items.map((x) => x.h).join('<br>');
   }
   if (!fits() && wk && !wk.hidden) { wk.hidden = true; dropped++; }
