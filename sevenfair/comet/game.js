@@ -472,6 +472,7 @@ function showResult() {
   else if (!isBest) sub.innerHTML = 'Your best today: <b>' + fmt(before) + '</b>. ' + fmt(before - sc + 1) + ' short.';
   else sub.innerHTML = 'First ride on today\'s track. Now beat it.';
   if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>'; // 28/11: say what killed a new rider
+  { const bst = Math.max(sc, myDays()[rideDay] || 0), lost = dare && dare.day === rideDay && bst <= dare.score; const ag = $('again'); ag.textContent = 'RIDE AGAIN'; if (lost) { const sm = document.createElement('span'); sm.style.cssText = 'display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85'; sm.textContent = fmt(dare.score - bst + 1) + ' MORE TO BEAT ' + dare.name; ag.appendChild(sm); } } // 29/11: a lost dare stays on the big button
   shareLabel(); // 29/11: the share button is a dare with your number on it (3 shares in 7 days with 'SHARE MY RESULT')
   week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); installLine(); nameAsk();
   alldleLine();
