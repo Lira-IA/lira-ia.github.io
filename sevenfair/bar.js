@@ -16,5 +16,34 @@
   b.innerHTML='<div class="tx"><b>THE COMET #'+n+'</b> · today\'s track, same for everyone<br><span class="s">Free, one thumb, ~60 s · new track in '+h+'h '+m+'m · crown on Monday</span></div>'+
    '<a class="go" data-afsa-event="bar_click" data-afsa-prop-where="'+slug+'" href="/sevenfair/comet/?from=bar-'+slug+'">PLAY →</a><button aria-label="close">×</button>';
   b.querySelector('button').onclick=function(){ b.remove(); try{sessionStorage.setItem('sfbar.x','1')}catch(e){} };
-  (document.body||document.documentElement).appendChild(b);
+  var pill=  '#sfbar.pill{left:auto;right:8px;bottom:8px;padding:6px 8px;gap:6px;max-width:none;margin:0}#sfbar.pill .tx{display:none}#sfbar.pill a.go{padding:7px 10px;font-size:13px}';
+  st.textContent+=pill;
+  var host=document.body||document.documentElement; host.appendChild(b);
+  var pb0=parseFloat(getComputedStyle(host).paddingBottom)||0;
+  function pad(){ try{ host.style.paddingBottom=(pb0+b.offsetHeight+20)+'px'; }catch(e){} }
+  pad();
+  /* never sit on top of the page's own controls: shrink to a pill, or step aside if the page already links the park */
+  function covered(){
+    var r=b.getBoundingClientRect(), hit=0;
+    var els=document.querySelectorAll('a,button,input,select,textarea,[role=button]');
+    for(var i=0;i<els.length;i++){ var e=els[i]; if(b.contains(e)) continue; if(/\/sevenfair\//.test(e.getAttribute('href')||'')) continue;
+      var q=e.getBoundingClientRect(); if(q.width<2||q.height<2) continue;
+      var cs=getComputedStyle(e); if(cs.visibility=='hidden'||cs.display=='none'||cs.opacity=='0') continue;
+      if(q.bottom>r.top+2&&q.top<r.bottom-2&&q.right>r.left+2&&q.left<r.right-2){ hit=1; break; } }
+    return hit;
+  }
+  function parkLink(){
+    var ls=document.querySelectorAll('a[href*="/sevenfair/"]');
+    for(var i=0;i<ls.length;i++){ if(b.contains(ls[i])) continue; var q=ls[i].getBoundingClientRect(); if(q.width>2&&q.height>2) return 1; }
+    return 0;
+  }
+  function check(){
+    if(!b.parentNode) return;
+    if(document.documentElement.scrollHeight>innerHeight+b.offsetHeight+40) return; /* scrollable page: padding lets everything scroll clear */
+    if(!covered()) return;
+    if(!b.classList.contains('pill')){ b.classList.add('pill'); pad(); if(!covered()) return; }
+    if(parkLink()){ b.remove(); host.style.paddingBottom=pb0?pb0+'px':''; }
+  }
+  setTimeout(check,300); setTimeout(check,2000);
+  window.addEventListener('resize',function(){ setTimeout(check,200); });
 })();
