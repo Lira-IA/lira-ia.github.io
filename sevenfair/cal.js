@@ -4,7 +4,10 @@
    iPhone/iPad keep the .ics (Safari opens it straight into Calendar). */
 (function () {
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) return;
+  if (ios) { // 29/11 #314: inside an iframe (alldle) the .ics download goes nowhere on iPhone: open it in a new tab instead
+    if (window.self !== window.top) window.addEventListener('click', function (ev) { var a = ev.target && ev.target.closest && ev.target.closest('a[href$="sevenfair-daily.ics"]'); if (a) { a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } }, true);
+    return;
+  }
   function z(n) { return (n < 10 ? '0' : '') + n; }
   function stamp(d) { return d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + 'T' + z(d.getUTCHours()) + z(d.getUTCMinutes()) + '00Z'; }
   function gurl(range) {

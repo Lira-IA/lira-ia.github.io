@@ -226,9 +226,12 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     var u = 'https://lira-ia.github.io/sevenfair/range/?from=dare&c=' + s + (nm ? '&n=' + encodeURIComponent(nm) : '') + '&d=' + new Date().toISOString().slice(0, 10);
     var rk = /#(\d+) OF (\d+)/.exec(String(($('you') || {}).textContent || '')); var txt = (c > 0 && !(d && d !== today) && s > c ? (n ? n + ', ' : '') + 'I beat your ' + c.toLocaleString('en-US') + ' 😎 ' : '') + 'I scored ' + s.toLocaleString('en-US') + (rk ? ' (#' + rk[1] + ' of ' + rk[2] + ' this week)' : '') + ' at The Range, a 60-second shooting gallery in a park run by an AI. Same course for everyone today. Beat it:';
     var done = function () { b.textContent = 'LINK COPIED · SEND IT TO A FRIEND'; setTimeout(lab, 2600); };
-    if (navigator.share) { navigator.share({ text: txt, url: u }).catch(function () {}); }
-    else if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt + ' ' + u).then(done, function () { window.prompt('Copy this link', u); }); }
-    else { window.prompt('Copy this link', u); }
+    var fp = document.featurePolicy || document.permissionsPolicy; // 29/11 #314: in alldle's iframe web-share and prompt() are blocked
+    var shareOk = !!navigator.share && (window.self === window.top || (fp && fp.allowsFeature ? fp.allowsFeature('web-share') : false));
+    var show = function () { b.textContent = u.replace('https://', ''); b.style.fontSize = '11px'; b.style.wordBreak = 'break-all'; setTimeout(function () { b.style.fontSize = ''; b.style.wordBreak = ''; lab(); }, 9000); };
+    var copy = function () { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt + ' ' + u).then(done, show); } else show(); } catch (e) { show(); } };
+    if (shareOk) { navigator.share({ text: txt, url: u }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); }
+    else copy();
   });
 })();
 </script>
@@ -644,5 +647,5 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
   new MutationObserver(function () { setTimeout(function () { put(you, 'over'); }, 80); }).observe(you, { childList: true, characterData: true, subtree: true });
   if (tb) new MutationObserver(function () { setTimeout(function () { if (tb.querySelector('.rival:not(.tgin)')) put(tb, 'title'); }, 80); }).observe(tb, { childList: true, subtree: true });
 })();
-</script><script src="../cal.js?v=2" defer></script>
+</script><script src="../cal.js?v=3" defer></script>
 </body></html>

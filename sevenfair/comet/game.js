@@ -762,9 +762,9 @@ $('share').addEventListener('click', (e) => {
   try { if (R && !R.demo && R.score() === sc) { const m = Math.floor(R.s / S.U); text += '\n' + '🟪'.repeat(Math.min(15, Math.floor(m / 200))) + (R.dead ? '💥' : '') + ' ' + fmt(m) + ' m · ⭐' + R.stars + ' · ×' + R.best_mult; } } catch (err) { /* the first line is enough */ } // 27/11: a run you can paste, like a Wordle grid
   if (dare && dare.day === rideDay && sc > dare.score) text = dare.name + ', I beat your ' + fmt(dare.score) + ' 😎\n' + text; // 29/11: the reply to a dare
   text += '\nSame track for everyone today. Beat me 👇'; // 29/11
-  const done = (msg) => { const b = $('share'); b.textContent = msg; setTimeout(shareLabel, 1800); };
-  const copy = () => { ev('share_click', { method: 'copy', ride_n: ridesDone }); try { navigator.clipboard.writeText(text + '\n' + url).then(() => done('LINK COPIED · SEND IT TO A FRIEND'), () => done(url)); } catch (err) { done(url); } };
-  try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { ev('share_click', { method: 'native', ride_n: ridesDone }); navigator.share({ text: text + '\n' + url }).catch(() => { /* closed: nothing to do */ }); } else copy(); } catch (err) { copy(); }
+  const done = (msg, ms) => { const b = $('share'); b.textContent = msg; setTimeout(shareLabel, ms || 1800); };
+  const copy = () => { ev('share_click', { method: 'copy', ride_n: ridesDone }); try { navigator.clipboard.writeText(text + '\n' + url).then(() => done('LINK COPIED · SEND IT TO A FRIEND'), () => done(url, 9000)); } catch (err) { done(url, 9000); } };
+  try { const fp = document.featurePolicy || document.permissionsPolicy; const shareOk = !!navigator.share && (window.self === window.top || (fp && fp.allowsFeature ? fp.allowsFeature('web-share') : false)); /* 29/11 #314: inside alldle's iframe web-share is not allowed and share() fails silently */ if (shareOk && matchMedia('(pointer: coarse)').matches) { ev('share_click', { method: 'native', ride_n: ridesDone }); navigator.share({ text: text + '\n' + url }).catch((e) => { if (e && e.name !== 'AbortError') copy(); }); } else copy(); } catch (err) { copy(); }
 });
 function scoreCard(sc) {
   const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
