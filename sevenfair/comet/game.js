@@ -472,6 +472,7 @@ function showResult() {
   else if (!isBest) sub.innerHTML = 'Your best today: <b>' + fmt(before) + '</b>. ' + fmt(before - sc + 1) + ' short.';
   else sub.innerHTML = 'First ride on today\'s track. Now beat it.';
   if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>'; // 28/11: say what killed a new rider
+  shareLabel(); // 29/11: the share button is a dare with your number on it (3 shares in 7 days with 'SHARE MY RESULT')
   week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); installLine(); nameAsk();
   alldleLine();
   setTimeout(askCount, 1500);
@@ -737,14 +738,16 @@ if ($('namedice')) $('namedice').addEventListener('click', (e) => { e.preventDef
   const row = $('namerow'), st = document.querySelector('#result .stats'); if (row && st) { st.parentNode.insertBefore(row, st); row.classList.add('just'); setTimeout(() => row.classList.remove('just'), 1600); } }); // stays in sight with the new name, still editable; back to the bottom next ride
 nameEl.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') nameEl.blur(); });
 $('again').addEventListener('click', (e) => { e.stopPropagation(); if (mode === 'result') { ev('again_click', { ride: 'comet', ride_n: ridesDone, framed: IN_ALLDLE ? 'y' : 'n' }); startRide(); } });
+function shareLabel() { const b = $('share'); if (!b) return; const sc = Math.max(R ? R.score() : 0, myDays()[rideDay] || 0); b.textContent = sc > 0 ? '⚔️ DARE A FRIEND TO BEAT ' + fmt(sc) : 'SHARE MY RESULT'; }
 $('share').addEventListener('click', (e) => {
   e.stopPropagation();
   const sc = Math.max(R ? R.score() : 0, myDays()[rideDay] || 0), base = CFG.url || (location.origin + location.pathname);
   const url = base + '?from=share&c=' + sc + '&n=' + encodeURIComponent(riderName) + '&d=' + rideDay;
   let text = '☄️ The Comet #' + trackNo(rideDay) + ' · ' + fmt(sc) + ' pts' + (you && you.rank ? ' · #' + fmt(you.rank) + '/' + fmt(you.of) + ' this week' : '') + ' · 🔥' + Math.max(1, streakTo(rideDay));
   try { if (R && !R.demo && R.score() === sc) { const m = Math.floor(R.s / S.U); text += '\n' + '🟪'.repeat(Math.min(15, Math.floor(m / 200))) + (R.dead ? '💥' : '') + ' ' + fmt(m) + ' m · ⭐' + R.stars + ' · ×' + R.best_mult; } } catch (err) { /* the first line is enough */ } // 27/11: a run you can paste, like a Wordle grid
-  const done = (msg) => { const b = $('share'), old = 'SHARE MY RESULT'; b.textContent = msg; setTimeout(() => { b.textContent = old; }, 1800); };
-  const copy = () => { ev('share_click', { method: 'copy', ride_n: ridesDone }); try { navigator.clipboard.writeText(text + '\n' + url).then(() => done('COPIED'), () => done(url)); } catch (err) { done(url); } };
+  text += '\nSame track for everyone today. Beat me 👇'; // 29/11
+  const done = (msg) => { const b = $('share'); b.textContent = msg; setTimeout(shareLabel, 1800); };
+  const copy = () => { ev('share_click', { method: 'copy', ride_n: ridesDone }); try { navigator.clipboard.writeText(text + '\n' + url).then(() => done('LINK COPIED · SEND IT TO A FRIEND'), () => done(url)); } catch (err) { done(url); } };
   try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { ev('share_click', { method: 'native', ride_n: ridesDone }); navigator.share({ text: text + '\n' + url }).catch(() => { /* closed: nothing to do */ }); } else copy(); } catch (err) { copy(); }
 });
 function scoreCard(sc) {
