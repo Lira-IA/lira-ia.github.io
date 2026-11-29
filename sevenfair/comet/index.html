@@ -213,6 +213,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
   #result .name { margin-top: 8px; } #result .name input { padding: 6px 9px; } #result .btns { margin-top: 9px; gap: 7px; } #result .again { font-size: 21px; padding: 12px 10px 11px; } #result .share { padding: 10px; font-size: 13px; }
   #title .how { padding: 7px 12px 6px; margin-bottom: 10px; } #title .how svg { width: 26px; height: 26px; }
 }
+@media (max-height: 600px) and (min-aspect-ratio: 1/1) { #title .how { padding: 7px 12px 6px; margin-bottom: 10px; } #title .how svg { width: 26px; height: 26px; } #title .today { margin-top: 10px; } #title .best { margin: 8px 0 4px; } } /* 29/11: in alldle's pc frame (1030x542) TODAY'S BEST under the button was cut in half */
 #title .turn { display: none; }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) { #title .turn { display: block; font-size: 11px; letter-spacing: .14em; font-weight: 700; color: var(--gold); margin-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { #title .go, #result .tag .nb { animation: none; } }

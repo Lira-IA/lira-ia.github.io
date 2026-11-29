@@ -827,7 +827,7 @@ function lastWeekLine() {
    Keep the lines that make people ride today, drop the rest until the button fits */
 function fitTitle(bk, out, wk) {
   const go = $('go'); if (!go || bk.hidden || mode !== 'title') return;
-  const fits = () => go.getBoundingClientRect().bottom <= innerHeight - 6;
+  const fits = () => { const tb = $('tbest'); const b = (tb && tb.textContent.trim()) ? Math.max(go.getBoundingClientRect().bottom, tb.getBoundingClientRect().bottom) : go.getBoundingClientRect().bottom; return b <= innerHeight - 6; };
   if (fits()) return;
   /* 29/11: a rider who came back already knows the controls: hide the swipe box before dropping their own lines */
   const how = document.querySelector('#title .how'); let hh = 0;
