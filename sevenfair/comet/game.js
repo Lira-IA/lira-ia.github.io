@@ -624,7 +624,9 @@ function chaseLine() {
 function board() {
   $('crownrow').hidden = !CFG.api; rankLine(); drawBoard();
   const src = CFG.api || CFG.board; if (!src) return;
-  fetch(src + (CFG.api ? '' : (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000))).then((r) => r.json()).then((j) => { if (j && j.week) { boardData = j; if (mode === 'result') { drawBoard(); pushLine(); } if (mode === 'title') titleText(); } }).catch(() => { /* no board right now */ });
+  fetch(src + (CFG.api ? '' : (src.indexOf('?') < 0 ? '?' : '&') + 't=' + Math.floor(Date.now() / 60000))).then((r) => r.json()).then((j) => { if (j && j.week) { if (!j.yesterday && window.__ydf) j.yesterday = window.__ydf; boardData = j; if (mode === 'result') { drawBoard(); pushLine(); } if (mode === 'title') titleText(); } }).catch(() => { /* no board right now */ });
+  /* 29/11: until the park's GET carries 'yesterday', the day's winner comes from yesterday.json (written by Lira at 23:58 UTC from the week board) */
+  fetch('../yesterday.json?d=' + today).then((r) => r.json()).then((y) => { if (!y || !y.top) return; window.__ydf = y; if (boardData && !boardData.yesterday) { boardData.yesterday = y; if (mode === 'title') titleText(); } }).catch(() => {});
 }
 // the ride itself is sent, not just a number: the park re-runs it and counts what really happened
 /* 28/11: a name picked after the ride reaches the board now, not with the next ride: the same ride is sent again with the new name (the park re-runs it; best score stays) */
