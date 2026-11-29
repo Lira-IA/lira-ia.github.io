@@ -411,7 +411,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var line = function (where) {
     var s = streak(), t;
     if (s.today) t = s.n > 1 ? '🔥 <b>DAY ' + s.n + ' IN A ROW</b> AT SEVENFAIR · COME BACK TOMORROW FOR DAY ' + (s.n + 1) : '🔥 <b>DAY 1</b> AT SEVENFAIR · COME BACK TOMORROW TO START A STREAK';
-    else if (s.n > 0) { t = '🔥 <b>' + s.n + '-DAY STREAK</b> AT SEVENFAIR · SHOOT TODAY TO KEEP IT'; var ys = get('range.sc')[D(-1)]; if (where === 'title' && ys > 0) t += '<br>YESTERDAY YOU SHOT <b>' + Number(ys).toLocaleString('en-US') + '</b> · TODAY\'S COURSE IS NEW: BEAT IT'; }
+    else if (s.n > 0) { t = '🔥 <b>' + s.n + '-DAY STREAK</b> AT SEVENFAIR · SHOOT TODAY TO KEEP IT'; var ys = get('range.sc')[D(-1)]; if (where === 'title' && ys > 0 && !line.noYs) t += '<br>YESTERDAY YOU SHOT <b>' + Number(ys).toLocaleString('en-US') + '</b> · TODAY\'S COURSE IS NEW: BEAT IT'; }
     else return null;
     return { html: t, n: s.n, today: s.today };
   };
@@ -421,6 +421,14 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   if (rb) rb.parentNode.insertBefore(ol, rb.nextSibling);
   var paint = function (el, where) { var L = line(where); el.innerHTML = L ? L.html : ''; el.hidden = !L; return L; };
   var T = paint(tl, 'title'); if (T && T.n > 0) ev('range_streak_seen', { where: 'title', n: T.n, today: T.today ? 1 : 0 });
+  /* 29/11: the ride's own line (#tlast) said LAST TIME with the same number and a second, shorter streak. One line each on a small phone */
+  var dd = 0, dedupe = function () {
+    var g = document.getElementById('tlast'); if (!g) return dd++ < 40 && setTimeout(dedupe, 250);
+    var ys = get('range.sc')[D(-1)], lr = get('range.last'), f = g.firstChild;
+    if (ys > 0 && lr.d === D(-1) && f && f.nodeType === 3 && /^LAST TIME/.test(f.nodeValue)) { f.nodeValue = 'YESTERDAY YOU SHOT ' + Number(lr.s).toLocaleString('en-US') + " · TODAY'S COURSE IS NEW: BEAT IT"; line.noYs = 1; paint(tl, 'title'); }
+    var sp = g.querySelector('span'); if (sp && T && T.n > 0 && !T.today) sp.remove();
+  };
+  dedupe();
   var last = document.body.dataset.mode;
   var mark = function () {
     var d = D(0), r = get('range.days'), sc = parseInt(((document.getElementById('rscore') || {}).textContent || '').replace(/\D/g, ''), 10) || 0;
