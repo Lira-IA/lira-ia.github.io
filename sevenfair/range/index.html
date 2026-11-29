@@ -349,6 +349,10 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var inA = false; try { inA = window.top !== window.self && /alldle\.net/.test((location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer); } catch (e) {}
   var d = document.createElement('div'); d.id = 'alldlebox'; d.setAttribute('data-alldle-seen', 'ritual'); if (fromA || inA) d.className = 'top';
   d.innerHTML = inA ? '<span>👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TOMORROW’S COURSE · <a href="../privacy.html" style="color:inherit">PRIVACY</a></span>' : '<span>' + (fromA ? 'ADD THE RANGE TO YOUR ALLDLE RITUAL: IT REMINDS YOU TOMORROW' : 'PLAY DAILY GAMES ON ALLDLE? ADD THE RANGE TO YOUR RITUAL') + ' · <a href="../privacy.html" style="color:inherit">PRIVACY</a></span><a href="https://www.alldle.net/game/the-range?ref=badge" target="_blank" rel="noopener" aria-label="Play on Alldle"><img src="https://www.alldle.net/badge.svg?g=jj6rqrvij5japb7fwf3jywv4&variant=light&size=compact&content=text" alt="Play on Alldle" width="180" height="48" style="border:0;" /></a>';
+  /* 29/11 #324: Safari and iPhone browsers wipe a framed page's storage when they close; carry.js moves the rider along to a tab of its own */
+  var wk = false; try { var ua = navigator.userAgent || ''; wk = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Version\/[\d.]+.*Safari/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua)); } catch (e) {}
+  var keep = inA && wk;
+  if (keep) { var ks = document.createElement('span'); ks.id = 'keepline'; ks.style.cssText = 'color:var(--dim,#9aa);margin-top:8px'; ks.innerHTML = 'HEADS UP: IN THIS FRAME SAFARI FORGETS YOUR NAME AND YOUR DAYS WHEN IT CLOSES · <a href="/sevenfair/range/?from=alldle-keep" target="_blank" rel="noopener" style="color:#ffd23f">KEEP THEM: OPEN THE RANGE IN ITS OWN TAB →</a>'; d.appendChild(ks); ks.querySelector('a').addEventListener('click', function () { try { window.afsa && window.afsa('event', 'keep_click', { ride: 'range' }); } catch (e) {} }); }
   cb.parentNode.insertBefore(d, cb.nextSibling);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { d.addEventListener(e, function (x) { x.stopPropagation(); }); });
   var done = false, started = false, lastM = '';
@@ -362,6 +366,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     var sc = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
     try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode('daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + new Date().toISOString().slice(0, 10) })).catch(function () {}); } catch (e) {}
     if (fromA || inA) try { if (typeof window.afsa === 'function') window.afsa('event', 'ritual_seen', { ride: 'range', framed: inA ? 'y' : 'n' }); } catch (e) {}
+    if (keep) try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_seen', { ride: 'range' }); } catch (e) {}
   };
   if (window.MutationObserver) new MutationObserver(fire).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
 })();
