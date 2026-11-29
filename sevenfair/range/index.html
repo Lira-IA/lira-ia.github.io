@@ -620,10 +620,19 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     if (!me && typeof tok === 'string' && tok) me = 'SHOOTER-' + tok.slice(0, 4).toUpperCase();
     var t = w.top[0], mine = -1; for (var k = 0; k < w.top.length; k++) if (me && cl(w.top[k].n) === me) { mine = k; break; }
     var n = Number(t.p || 0).toLocaleString('en-US'), html;
-    if (mine === 0) html = 'LAST WEEK\'S TOP GUN: <b>YOU</b> · ' + n + ' PTS<br>THE BOARD MOVES EVERY DAY · KEEP IT';
+    if (mine === 0) html = 'LAST WEEK\'S TOP GUN: <b>YOU</b> · ' + n + ' PTS · <a href="./?from=topgun-share" id="tgshare" style="color:#ffd23f;text-decoration:underline">📣 SHOW IT OFF</a><br>THE BOARD MOVES EVERY DAY · KEEP IT';
     else html = 'LAST WEEK\'S TOP GUN: <b>' + esc(cl(t.n)) + '</b> · ' + n + ' PTS' + (mine > 0 ? '<br>YOU CAME <b>#' + (mine + 1) + '</b>' : '') + (w.players > 1 ? ' · ' + w.players + ' SHOOTERS' : '');
     var d = document.createElement('div'); d.id = 'topgun'; d.innerHTML = html; tb.parentNode.insertBefore(d, tb.nextSibling);
     try { if (typeof window.afsa === 'function') window.afsa('event', 'topgun_seen', { me: mine >= 0 ? String(mine + 1) : 'no' }); } catch (e) {}
+    var sh = document.getElementById('tgshare'); if (sh) sh.addEventListener('click', function (e) { /* 29/11 #328: the top gun shows it off */
+      e.preventDefault(); e.stopPropagation(); var url = new URL('./?from=topgun-share', location.href).href, text = '🎯 I was top gun of The Range last week: ' + n + ' pts. New course every day, come and beat it 👇', m = 'open';
+      var done = function (x) { var t = sh.textContent; sh.textContent = x; setTimeout(function () { sh.textContent = t; }, 9000); };
+      try { var fp = document.featurePolicy || document.permissionsPolicy, ok = !!navigator.share && (window.self === window.top || (fp && fp.allowsFeature ? fp.allowsFeature('web-share') : false));
+        if (ok && matchMedia('(pointer: coarse)').matches) { m = 'native'; navigator.share({ text: text, url: url }).catch(function () {}); }
+        else if (navigator.clipboard && navigator.clipboard.writeText) { m = 'copy'; navigator.clipboard.writeText(text + '\n' + url).then(function () { done('LINK COPIED · SEND IT'); }, function () { done(url); }); }
+        else window.open(url, '_blank', 'noopener'); } catch (err) { done(url); }
+      try { if (typeof window.afsa === 'function') window.afsa('event', 'crownshare_click', { ride: 'range', method: m }); } catch (e2) {}
+    });
   }).catch(function () {});
 })();
 </script>

@@ -811,13 +811,25 @@ function rivalLine() {
   const gap = w[i - 1].p - w[i].p;
   return 'THIS WEEK YOU ARE <b>#' + (i + 1) + '</b> · <b>' + cleanName(w[i - 1].n) + '</b> IS ' + (gap > 0 ? '<b>' + fmt(gap) + '</b> PTS' : 'JUST') + ' AHEAD' + crownLeft();
 }
+/* 29/11 #328: share the crown (native share on phones outside frames, else copy, else open the page) */
+function showOff(el, text, url, ride) {
+  const done = (m) => { showOff.msg = { m, t: Date.now() }; el.textContent = m; };
+  let method = 'open';
+  try {
+    const fp = document.featurePolicy || document.permissionsPolicy; const ok = !!navigator.share && (window.self === window.top || (fp && fp.allowsFeature ? fp.allowsFeature('web-share') : false));
+    if (ok && matchMedia('(pointer: coarse)').matches) { method = 'native'; navigator.share({ text, url }).catch(() => {}); }
+    else if (navigator.clipboard && navigator.clipboard.writeText) { method = 'copy'; navigator.clipboard.writeText(text + '\n' + url).then(() => done('LINK COPIED · SEND IT'), () => done(url)); }
+    else window.open(url, '_blank', 'noopener');
+  } catch (err) { done(url); }
+  ev('crownshare_click', { ride, method, framed: IN_ALLDLE ? 'y' : 'n' });
+}
 /* 27/11: who wears the crown right now (royal in the park's GET), so a newcomer sees there is a person to dethrone */
 function royalLine() {
   const r = boardData && boardData.royal;
   if (!r || !r.n || !(r.p > 0)) return '';
   const nm = cleanName(r.n), me = nm === riderName, fresh = r.since === dayOf(Date.now());
   const who = /NICK/i.test(nm) ? 'TAKEN' : '<b>' + nm + '</b>';
-  if (me) return '👑 <b>YOU WEAR THE CROWN</b>' + (fresh ? ' · SINCE TODAY' : '');
+  if (me) return '👑 <b>YOU WEAR THE CROWN</b>' + (fresh ? ' · SINCE TODAY' : '') + ' · <a href="../crowns/?from=crown-share" class="crownshare" style="color:#ffd23f;text-decoration:underline;pointer-events:auto;padding:4px 2px">' + (showOff.msg && Date.now() - showOff.msg.t < 9000 ? String(showOff.msg.m).replace(/[&<>"]/g, '') : '📣 SHOW IT OFF') + '</a>';
   if (fresh) return '👑 NEW CROWN TODAY: ' + who + ' WITH <b>' + fmt(r.p) + '</b> PTS';
   const sd = r.since ? new Date(r.since + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toUpperCase() : '';
   return '👑 CROWN: ' + who + ' · <b>' + fmt(r.p) + '</b> PTS' + (sd ? ' · SINCE ' + sd : '');
@@ -896,6 +908,7 @@ function titleText() {
     else if (!ridden && y === 1) out.push('🔥 RIDE TODAY TO START A <b>2-DAY STREAK</b>');
     else if (ridden && streakTo(today) >= 2) out.push('🔥 <b>' + streakTo(today) + '-DAY STREAK</b> · COME BACK TOMORROW');
     bk.hidden = REC || !out.length; bk.innerHTML = out.join('<br>');
+    const cs = bk.querySelector('.crownshare'); if (cs && !cs.dataset.on) { cs.dataset.on = 1; if (!titleText.cs) { titleText.cs = 1; ev('crownshare_seen', { ride: 'comet' }); } cs.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); showOff(cs, '👑 I wear the crown of Sevenfair this week (' + fmt((boardData.royal || {}).p || 0) + ' pts on The Comet). Come and take it 👇', new URL('../crowns/?from=crown-share', location.href).href, 'comet'); }); } // 29/11 #328: the winner can show the crown to friends
     fitTitle(bk, out, wk);
   }
   const d = $('dare');
