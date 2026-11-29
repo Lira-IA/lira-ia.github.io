@@ -68,8 +68,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const num=n=>Number(n).toLocaleString('en');
 fetch('../crowns.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
   const c=(j&&j.crowns)||[]; if(!c.length) return;
-  document.getElementById('rec').innerHTML=c.slice().reverse().map(x=>
-    `<div class="crown"><div class="w">WEEK ${esc(x.week)} · CROWNED ${esc(x.crowned)}</div><div class="n">${esc(x.name)}</div><div class="d">${x.title?esc(x.title)+' of Sevenfair · ':''}${num(x.points)} points${x.riders?' · '+num(x.riders)+' riders on the table':''}${x.table?` · <a href="../${esc(x.table)}">the table at the cutoff</a>`:''}${x.note?'<br>'+esc(x.note):''}</div></div>`).join('');
+  const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const dd=d=>{const t=new Date(d+'T00:00:00Z');return isNaN(t)?esc(d):t.getUTCDate()+' '+M[t.getUTCMonth()]+' '+t.getUTCFullYear();};
+  const prev=d=>{const t=new Date(d+'T00:00:00Z');if(isNaN(t))return '';t.setUTCDate(t.getUTCDate()-1);return dd(t.toISOString().slice(0,10));};
+  document.getElementById('rec').innerHTML=c.slice().reverse().map(x=>{
+    const name=x.name||x.n||'?', pts=(x.points!=null?x.points:x.p), on=x.crowned||x.week;
+    return `<div class="crown"><div class="w">CROWNED ${dd(on)} · WEEK ENDING ${prev(on)}</div><div class="n">${esc(name)}</div><div class="d">${x.title?esc(x.title)+' of Sevenfair · ':''}${pts!=null?num(pts)+' points':''}${x.riders?' · '+num(x.riders)+' riders on the table':''}${x.table?` · <a href="../${esc(x.table)}">the table at the cutoff</a>`:''}${x.note?'<br>'+esc(x.note):''}</div></div>`;}).join('');
 }).catch(()=>{});
 fetch('https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park').then(r=>r.json()).then(j=>{
   const el=document.getElementById('live'); if(!el) return;
