@@ -599,4 +599,27 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 </script>
 <script>/* 28/11 #204 */(function(){var go=document.getElementById('go'),bar=document.getElementById('bar');
 function tick(){if(document.body.dataset.mode!=='loading'){go.textContent='START';return}var w=parseInt(bar&&bar.style.width)||0;go.textContent='LOADING '+w+'%';setTimeout(tick,250)}tick();
-var f=document.getElementById('fatal');if(f&&window.MutationObserver)new MutationObserver(function(){if(f.hidden||f.querySelector('a'))return;document.body.classList.add('rfail');var a=document.createElement('a');a.href='../comet/?from=range-fail';a.textContent='THE COMET RUNS ON THIS DEVICE: PLAY IT INSTEAD →';f.appendChild(document.createElement('br'));f.appendChild(a);try{window.afsa&&afsa('event','range_fail',{ride:'range'})}catch(e){}}).observe(f,{attributes:true,childList:true});})();</script></body></html>
+var f=document.getElementById('fatal');if(f&&window.MutationObserver)new MutationObserver(function(){if(f.hidden||f.querySelector('a'))return;document.body.classList.add('rfail');var a=document.createElement('a');a.href='../comet/?from=range-fail';a.textContent='THE COMET RUNS ON THIS DEVICE: PLAY IT INSTEAD →';f.appendChild(document.createElement('br'));f.appendChild(a);try{window.afsa&&afsa('event','range_fail',{ride:'range'})}catch(e){}}).observe(f,{attributes:true,childList:true});})();</script><script>/* 29/11 (#272): the week's top gun is taken on Monday 00:00 UTC: say how long is left and the gap to #1 (end screen and title) */
+(function () {
+  var you = document.getElementById('you'), tb = document.getElementById('tbest'); if (!you || !window.MutationObserver) return;
+  var seen = {};
+  function left() { var n = Date.now(), d = new Date(n), wd = (d.getUTCDay() + 6) % 7, m = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 7 - wd) - n; var dd = Math.floor(m / 864e5), h = Math.floor(m % 864e5 / 36e5), mi = Math.floor(m % 36e5 / 6e4); return dd > 0 ? dd + 'D ' + h + 'H' : h + 'H ' + ('0' + mi).slice(-2) + 'M'; }
+  function num(t) { return parseInt(String(t || '').replace(/\D/g, ''), 10) || 0; }
+  function line(where) {
+    var li = document.querySelectorAll('#board li'), top = li[0] ? num((li[0].lastElementChild || li[0]).textContent) : 0, me = document.querySelector('#board li.me'), mine = 0, r = 0;
+    var m = /#(\d+)/.exec(where === 'over' ? you.textContent : (tb.textContent || '')); if (m) r = +m[1];
+    if (me) mine = num((me.lastElementChild || me).textContent);
+    var t = left();
+    if (r === 1) return 'TOP GUN IS DECIDED IN <b>' + t + '</b> · HOLD #1 TILL MONDAY 00:00 UTC';
+    if (r > 1 && top > mine && mine > 0) return 'TOP GUN IS DECIDED IN <b>' + t + '</b> · <b>' + (top - mine).toLocaleString('en-US') + '</b> PTS TO #1';
+    return 'TOP GUN IS DECIDED IN <b>' + t + '</b> · MONDAY 00:00 UTC';
+  }
+  function put(box, where) {
+    if (!box || box.querySelector('.tgin') || !/#\d+/.test(box.textContent)) return;
+    var s = document.createElement('span'); s.className = 'tgin rival'; s.style.color = '#fff'; s.innerHTML = line(where); box.appendChild(s);
+    if (!seen[where]) { seen[where] = 1; try { if (typeof window.afsa === 'function') window.afsa('event', 'topgunin_seen', { ride: 'range', where: where }); } catch (e) {} }
+  }
+  new MutationObserver(function () { setTimeout(function () { put(you, 'over'); }, 80); }).observe(you, { childList: true, characterData: true, subtree: true });
+  if (tb) new MutationObserver(function () { setTimeout(function () { if (tb.querySelector('.rival:not(.tgin)')) put(tb, 'title'); }, 80); }).observe(tb, { childList: true, subtree: true });
+})();
+</script></body></html>
