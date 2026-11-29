@@ -21,6 +21,7 @@
     var el=document.querySelector(sel); if(!el||document.getElementById('sfcard')) return;
     if(el.hidden||!el.textContent.trim()||el.textContent.trim().length<40) return;
     el.appendChild(card());
+    try{ if(typeof window.afsa==='function') window.afsa('event','card_seen',{where:tag}); else { window.afsa=window.afsa||{}; window.afsa.q=window.afsa.q||[]; window.afsa.q.push(['event','card_seen',{where:tag}]); } }catch(e){}
   }
   function start(){ var el=document.querySelector(sel); if(!el) return;
     new MutationObserver(function(){ setTimeout(check,300); }).observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']}); check(); }
