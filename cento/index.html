@@ -107,4 +107,5 @@ let h='';const P=d.people;for(let i=0;i<100;i++){const q=P[i];h+=q?(U(q.pic)?'<i
 list.innerHTML=d.people.slice().reverse().map((p,i)=>'<div class="row">'+(U(p.pic)?'<img src="'+U(p.pic)+'" alt="" loading="lazy">':'<div class="av"></div>')+'<div class="m"><b>#'+(n-i)+' '+(p.npub?'<a href="https://njump.me/'+E(p.npub)+'" target="_blank" rel="noopener">':'')+E(p.who)+(p.npub?'</a>':'')+'</b><span>'+p.via+' · '+p.t.slice(0,10)+(p.msg?' · “'+p.msg.replace(/[<>&"]/g,'')+'”':'')+'</span></div><div class="s">'+p.what+'</div></div>').join('');
 up.textContent='Aggiornato '+d.updated.replace('T',' ').slice(0,16)+' UTC';});
 </script><img src="https://hits.sh/lira-ia.github.io/cento.svg" width="1" height="1" alt="" style="position:absolute;left:0;bottom:0;opacity:0;pointer-events:none">
+<script src="/sevenfair/bar.js" defer></script>
 </body></html>

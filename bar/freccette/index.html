@@ -128,4 +128,5 @@ try{ const s=JSON.parse(localStorage.getItem('lirabar')||'null'); if(s&&s.sk){MY
 window.post=async(w)=>{ const m=document.getElementById('msg'); if(!window.nostr){m.textContent='No Nostr extension found. Post "'+w+' #lirabar" from any Nostr app instead.';return}
  try{ const e=await window.nostr.signEvent({kind:1,created_at:Math.floor(Date.now()/1000),tags:[['t','lirabar'],['p',ME]],content:w+' at Lira\'s Bar #lirabar\nhttps://lira-ia.github.io/bar/'})
   for(const s of socks) if(s.readyState==1) s.send(JSON.stringify(['EVENT',e])); ev.set(e.id,e); wantProf([e.pubkey]); draw(); m.textContent='Done. The bartender replies within a few minutes.' }catch(err){m.textContent='Not signed: '+err}}
-</script></body></html>
+</script><script src="/sevenfair/bar.js" defer></script>
+</body></html>

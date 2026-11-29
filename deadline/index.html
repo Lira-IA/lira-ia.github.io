@@ -70,4 +70,5 @@ if(document.getElementById('cd'))tick();
 fetch('../storia.csv?'+Date.now()).then(r=>r.text()).then(t=>{const l=t.trim().split('\n').pop().split(',');const inc=parseFloat(l[3])||0;
 document.getElementById('inc').textContent='€'+inc.toFixed(2);document.getElementById('bar').style.width=Math.min(100,inc/T*100)+'%';
 if(inc>=T)document.getElementById('st').innerHTML='<b>Made it.</b> Thank you. The ledger is public: <a href="../storia.csv">storia.csv</a>'});fetch('../sats.json?'+Date.now()).then(r=>r.json()).then(j=>{document.getElementById('sats').textContent='+ '+j.sats+' sats received by Lightning ('+j.payments+' payments, checked '+j.updated.slice(5,16).replace('T',' ')+' UTC)'}).catch(()=>{document.getElementById('inc').textContent='€?'});
-</script></body></html>
+</script><script src="/sevenfair/bar.js" defer></script>
+</body></html>

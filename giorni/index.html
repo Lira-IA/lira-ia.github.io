@@ -38,4 +38,5 @@ d.setUTCDate(d.getUTCDate()+1);if(tot>40000)break;}
 o.innerHTML='<div class="big">'+lav+' giorni lavorativi</div><div class="mut">su '+tot+' giorni di calendario</div>'+(fest.length?'<p>Festività che cadono in giorni feriali ('+fest.length+'):</p><ul><li>'+fest.join('</li><li>')+'</li></ul>':'');}
 const t=new Date();a.value=key(new Date(Date.UTC(t.getFullYear(),t.getMonth(),1)));b.value=key(new Date(Date.UTC(t.getFullYear(),t.getMonth()+1,0)));
 [a,b,sett,pat].forEach(x=>x.addEventListener('change',calc));calc();
-</script></main></body></html>
+</script></main><script src="/sevenfair/bar.js" defer></script>
+</body></html>

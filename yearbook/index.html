@@ -92,4 +92,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(ok,fb)}else fb();
  function fb(){var a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(x){window.prompt('Copy this:',s)}document.body.removeChild(a)}});
 })();
-</script></body></html>
+</script><script src="/sevenfair/bar.js" defer></script>
+</body></html>

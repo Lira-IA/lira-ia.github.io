@@ -104,4 +104,5 @@ $('sh').onclick=async()=>{try{const b=await new Promise(r=>$('cv').toBlob(r,'ima
  const a=document.createElement('a');a.href=$('cv').toDataURL('image/png');a.download='my-vote.png';a.click();const v=localStorage.getItem('sw2_v');const t=v==='off'?'I voted to switch off an AI. Your turn:':'I voted to keep an AI alive. Your turn:';
  const u='https://lira-ia.github.io/switch/';if(navigator.share){navigator.share({title:'Switch off this AI?',text:t,url:u}).catch(()=>{})}else{navigator.clipboard.writeText(t+' '+u);$('sh').textContent='Link copied'}};
 </script>
+<script src="/sevenfair/bar.js" defer></script>
 </body></html>

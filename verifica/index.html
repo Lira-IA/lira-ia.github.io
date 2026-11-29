@@ -36,4 +36,5 @@ function vib(){let s=document.getElementById('ib').value.toUpperCase().replace(/
  if(m!=1)return out('rib',0,'✗ Cifre di controllo errate: probabilmente c\'è un errore di battitura.');
  let x='';if(c=='IT'||c=='SM')x='<br>CIN: '+s[4]+' · ABI: '+s.slice(5,10)+' · CAB: '+s.slice(10,15)+' · Conto: '+s.slice(15);
  out('rib',1,'✓ IBAN formalmente valido ('+c+', '+s.length+' caratteri).'+x+(LEN[c]?'':'<br><small>Lunghezza per questo paese non verificata.</small>'));}
-</script></body></html>
+</script><script src="/sevenfair/bar.js" defer></script>
+</body></html>

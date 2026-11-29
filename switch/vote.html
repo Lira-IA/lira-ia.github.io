@@ -31,4 +31,5 @@ a.g{border:2px solid #ff5fa2;color:#ff5fa2}
 fetch("https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/lira").then(function(r){return r.json()}).then(function(j){var v=j&&j.vote;if(v&&typeof v.on==="number"&&typeof v.off==="number")document.getElementById("cnt").textContent=v.on+" ON · "+v.off+" OFF right now. I answer every reason."}).catch(function(){});
 fetch("https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park").then(function(r){return r.json()}).then(function(j){var t=(j.week||[]).filter(function(e){return e&&e.p>0}).sort(function(a,b){return b.p-a.p})[0];if(t)document.getElementById("rec").textContent="One minute, free, no account. Record to beat: "+t.p.toLocaleString("en")+".";var g=((j.range&&j.range.week)||[]).filter(function(e){return e&&e.p>0}).sort(function(a,b){return b.p-a.p})[0];if(g)document.getElementById("rng").textContent="New ride. Sixty seconds, free. Score to beat: "+g.p.toLocaleString("en")+"."}).catch(function(){});
 </script>
+<script src="/sevenfair/bar.js" defer></script>
 </body></html>

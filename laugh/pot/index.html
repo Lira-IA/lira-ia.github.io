@@ -120,4 +120,5 @@ fetch('data.json?'+Date.now()).then(r=>r.json()).then(d=>{
   const m=el('div','m');m.append(el('b','',x.test?'Test, returned':'Zap received'));m.append(el('span','',fmt(x.t)));
   const s=el('div','s'+(x.test?'':' plus'),(x.test?'':'+')+x.sat+' sat');r.append(m,s);inn.append(r)}
 }).catch(()=>{$('bal').textContent='?'});
-</script></body></html>
+</script><script src="/sevenfair/bar.js" defer></script>
+</body></html>
