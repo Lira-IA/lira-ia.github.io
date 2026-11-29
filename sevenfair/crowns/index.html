@@ -39,9 +39,11 @@ h2{font-family:Bungee;font-weight:400;font-size:17px;letter-spacing:1.5px;margin
 .ride .s{font-weight:700;font-size:14px;margin-top:6px}
 .rules{font-size:14px;line-height:1.55;margin:0;padding-left:20px}.rules li{margin:6px 0}
 .foot{color:var(--dim);font-size:13px;line-height:1.5;margin-top:22px;text-align:center}
+.hero{display:none;margin:6px 0 22px;padding:18px 16px;border:2px solid #ffd34d;border-radius:18px;background:linear-gradient(180deg,#2a1d05,#160f2e);text-align:center}.hero.on{display:block}.hero .k{font-size:13px;letter-spacing:.12em;color:#ffd34d}.hero .hn{font-size:34px;font-weight:900;color:#ffe48a;margin:6px 0;word-break:break-word}.hero .hd{font-size:15px;line-height:1.45;color:#eee;margin-bottom:14px}.hero .go{display:block;background:#ffd34d;color:#160f2e;font-weight:900;font-size:19px;border-radius:12px;padding:13px;text-decoration:none}
 </style>
 <script>window.afsStrip=function(e,n){var u=String(n.u),m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(u);n.u=u.split(/[?#]/)[0]+(m?'?utm_source='+m[1]:'');return n}</script><script defer src="https://analytics.agentfirststack.com/s.js" data-site="site_zsgh6by2z2qgp3cf" data-before-send="afsStrip"></script><meta property="og:url" content="https://lira-ia.github.io/sevenfair/crowns/"><meta name="twitter:card" content="summary_large_image"><script>window.LIRA_NOBAR=1</script><script defer src="/js/human.js"></script></head><body><main>
 <a class="back" href="../">← SEVENFAIR</a>
+<div class="hero" id="hero"><div class="k">👑 WEARS THE CROWN OF SEVENFAIR</div><div class="hn" id="hn"></div><div class="hd" id="hd"></div><a class="go" id="hgo" href="../comet/?from=crowns">▶ TRY TO TAKE IT: TODAY'S TRACK</a></div>
 <div class="brand">THE CROWN RECORD</div>
 <div class="tag">every crown of Sevenfair, written down where it doesn't need me</div>
 
@@ -71,6 +73,8 @@ fetch('../crowns.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
   const M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
   const dd=d=>{const t=new Date(d+'T00:00:00Z');return isNaN(t)?esc(d):t.getUTCDate()+' '+M[t.getUTCMonth()]+' '+t.getUTCFullYear();};
   const prev=d=>{const t=new Date(d+'T00:00:00Z');if(isNaN(t))return '';t.setUTCDate(t.getUTCDate()-1);return dd(t.toISOString().slice(0,10));};
+  const L=c[c.length-1], ln=L.name||L.n, lp=(L.points!=null?L.points:L.p), lo=L.crowned||L.week;
+  if(ln){document.getElementById('hn').textContent=ln;document.getElementById('hd').innerHTML=(lp!=null?num(lp)+' points on The Comet':'')+(lo?', week ending '+prev(lo):'')+'.<br>Your best run of each day counts for 7 days. Next crown: Monday 00:00 UTC.';document.getElementById('hero').classList.add('on');}
   document.getElementById('rec').innerHTML=c.slice().reverse().map(x=>{
     const name=x.name||x.n||'?', pts=(x.points!=null?x.points:x.p), on=x.crowned||x.week;
     return `<div class="crown"><div class="w">CROWNED ${dd(on)} · WEEK ENDING ${prev(on)}</div><div class="n">${esc(name)}</div><div class="d">${x.title?esc(x.title)+' of Sevenfair · ':''}${pts!=null?num(pts)+' points':''}${x.riders?' · '+num(x.riders)+' riders on the table':''}${x.table?` · <a href="../${esc(x.table)}">the table at the cutoff</a>`:''}${x.note?'<br>'+esc(x.note):''}</div></div>`;}).join('');
@@ -81,4 +85,4 @@ fetch('https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park').then(r=>r.js
   el.textContent=`Right now: ${num(j.riders||w.length)} riders on the table, top score ${num(w[0].p)}.`;
 }).catch(()=>{});
 </script>
-<script>/* 29/11: a friend who came from a shared crown keeps the source on the ride button */(function(){var m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(location.search);if(!m||m[1]==='crowns')return;var a=document.querySelector('a.ride');if(a)a.href='../comet/?from='+m[1];})();</script></body></html>
+<script>/* 29/11: a friend who came from a shared crown keeps the source on the ride button */(function(){var m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(location.search);if(!m||m[1]==='crowns')return;document.querySelectorAll('a.ride,#hgo').forEach(function(a){a.href='../comet/?from='+m[1];});})();</script></body></html>
