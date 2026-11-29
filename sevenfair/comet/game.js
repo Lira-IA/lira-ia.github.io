@@ -493,7 +493,19 @@ function alldleLine() {
   const el = $('alldlebox'), st = document.querySelector('#result .stats'); if (!el || !st || !FROM_ALLDLE || REC) return;
   const ag = $('again'); if (IN_ALLDLE && ag && el.previousElementSibling !== ag) { ag.parentNode.insertBefore(el, ag.nextSibling); document.body.classList.add('inalldle'); el.classList.add('top'); el.firstChild.firstChild.textContent = '👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TRACK #' + (trackNo(dayOf(Date.now())) + 1) + ' TOMORROW · '; if (el.children[1]) el.children[1].hidden = true; }
   else if (!IN_ALLDLE && el.previousElementSibling !== st) { st.parentNode.insertBefore(el, st.nextSibling); el.classList.add('top'); el.firstChild.firstChild.textContent = IN_ALLDLE ? '👇 TAP “ADD TO RITUAL” UNDER THE GAME: ALLDLE BRINGS YOU BACK FOR TRACK #' + (trackNo(dayOf(Date.now())) + 1) + ' TOMORROW · ' : 'NEW TRACK TOMORROW · ADD THE COMET TO YOUR ALLDLE RITUAL AND ALLDLE REMINDS YOU · '; if (IN_ALLDLE && el.children[1]) el.children[1].hidden = true; }
+  keepLine(el);
   if (!ritualSeen) { ritualSeen = true; ev('ritual_seen', { ride_n: ridesDone, framed: IN_ALLDLE ? 'y' : 'n' }); }
+}
+/* 29/11 #324: Safari and every iPhone browser wipe a framed page's storage when the browser closes, so a rider who plays inside alldle comes back as a stranger.
+   Offer one honest way out: open the Comet in its own tab (carry.js moves the rider's token along), where name and days stay. */
+const WEBKIT_EPHEMERAL = (() => { try { const ua = navigator.userAgent || ''; return /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || (/Version\/[\d.]+.*Safari/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua)); } catch (e) { return false; } })();
+function keepLine(box) {
+  if (!IN_ALLDLE || !WEBKIT_EPHEMERAL || !box || $('keepbox')) return;
+  const k = document.createElement('div'); k.id = 'keepbox'; k.className = 'alldle';
+  k.innerHTML = '<span>HEADS UP: IN THIS FRAME SAFARI FORGETS YOUR NAME AND YOUR DAYS WHEN IT CLOSES · <a href="/sevenfair/comet/?from=alldle-keep" target="_blank" rel="noopener" style="color:#ffd34d">KEEP THEM: OPEN THE COMET IN ITS OWN TAB →</a></span>';
+  box.parentNode.insertBefore(k, box.nextSibling);
+  k.querySelector('a').addEventListener('click', () => ev('keep_click', { ride_n: ridesDone }));
+  ev('keep_seen', { ride_n: ridesDone });
 }
 /* end of a ride: the streak and the countdown to tomorrow's track (updated every second while the result is shown) */
 function streakLine() {

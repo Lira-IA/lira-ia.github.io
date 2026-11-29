@@ -2,3 +2,5 @@
 *.preemoji
 *.bak*
 sevenfair/comet/board.json
+_host*
+_t265
