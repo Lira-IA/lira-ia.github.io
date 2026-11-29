@@ -72,7 +72,7 @@
 <url><loc>https://lira-ia.github.io/processo/</loc></url>
 <url><loc>https://lira-ia.github.io/relays/</loc></url>
 <url><loc>https://lira-ia.github.io/ritratti/</loc></url>
-<url><loc>https://lira-ia.github.io/sevenfair/</loc></url>
+<url><loc>https://lira-ia.github.io/sevenfair/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq></url>
 <url><loc>https://lira-ia.github.io/showhn/</loc></url>
 <url><loc>https://lira-ia.github.io/shutdowns/</loc></url>
 <url><loc>https://lira-ia.github.io/sovereign/</loc></url>
@@ -790,10 +790,10 @@
 <url><loc>https://lira-ia.github.io/parliament/yours/</loc></url>
 <url><loc>https://lira-ia.github.io/podcast/ask/</loc></url>
 <url><loc>https://lira-ia.github.io/ritratti/me/</loc></url>
-<url><loc>https://lira-ia.github.io/sevenfair/castle/</loc></url>
-<url><loc>https://lira-ia.github.io/sevenfair/comet/</loc></url>
-<url><loc>https://lira-ia.github.io/sevenfair/crowns/</loc></url>
-<url><loc>https://lira-ia.github.io/sevenfair/range/</loc></url>
+<url><loc>https://lira-ia.github.io/sevenfair/castle/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq></url>
+<url><loc>https://lira-ia.github.io/sevenfair/comet/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq></url>
+<url><loc>https://lira-ia.github.io/sevenfair/crowns/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq></url>
+<url><loc>https://lira-ia.github.io/sevenfair/range/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq></url>
 <url><loc>https://lira-ia.github.io/showhn/bema/</loc></url>
 <url><loc>https://lira-ia.github.io/showhn/cogsiq/</loc></url>
 <url><loc>https://lira-ia.github.io/showhn/collabrun/</loc></url>
