@@ -668,12 +668,14 @@ const PUSH = { sw: '../sw.js', scope: '../' };
 try { if (!REC && 'serviceWorker' in navigator && window.top === window.self) { const go = () => navigator.serviceWorker.register(PUSH.sw, { scope: PUSH.scope }).catch(() => {}); if (document.readyState === 'complete') go(); else window.addEventListener('load', go); } } catch (e) { /* no worker here */ }
 const pushOk = () => { try { return !REC && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; } catch (e) { return false; } };
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent); // 29/11: in-app browsers can't add to the home screen
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
 function pushLine() {
   const b = $('notify'); if (!b) return;
   const key = boardData && boardData.push_key, next = trackNo(dayOf(Date.now())) + 1;
   if (!key || !CFG.api || REC) { b.hidden = true; return; }
+  if (inApp()) { b.hidden = true; return; }
   if (isIOS() && !standalone()) { b.hidden = false; b.dataset.s = 'ios'; b.innerHTML = '🔔 WANT A PING WHEN #' + next + ' IS OUT? ON IPHONE: SHARE → ADD TO HOME SCREEN, THEN OPEN IT FROM THERE'; return; }
   if (!pushOk()) { b.hidden = true; return; }
   if (Notification.permission === 'denied') { b.hidden = true; const r0 = $('remind'); if (r0 && !REC) r0.style.display = ''; return; }
@@ -712,7 +714,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 window.addEventListener('appinstalled', () => { ev('app_installed', {}); installEv = null; installLine(); });
 function installLine() { // 28/11: iPhone has no install prompt, so there the button explains Safari's own way (unless the push line already does)
   const b = $('install'); if (!b) return; const n = $('notify'), iosPush = n && !n.hidden && n.dataset.s === 'ios';
-  b.hidden = REC || standalone() || !(installEv || (isIOS() && !iosPush));
+  b.hidden = REC || standalone() || inApp() || !(installEv || (isIOS() && !iosPush));
 }
 { const b = $('install'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); if (!installEv) { if (isIOS() && !b.dataset.ios) { b.dataset.ios = '1'; ev('install_click', { how: 'ios' }); b.innerHTML = '📲 ON IPHONE: TAP SHARE ⬆️ AT THE BOTTOM OF SAFARI, THEN “ADD TO HOME SCREEN”'; } return; } ev('install_click', { how: 'prompt' }); const p = installEv; installEv = null; try { p.prompt(); p.userChoice.then((c) => ev('install_choice', { outcome: c && c.outcome })).catch(() => {}); } catch (err) { /* nothing */ } installLine(); }); }
 function crownShow() { document.querySelectorAll('#crownrow button').forEach((b) => b.classList.toggle('on', b.dataset.c === crown)); }

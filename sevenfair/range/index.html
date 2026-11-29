@@ -320,7 +320,8 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var w = document.createElement('div'); w.appendChild(b);
   var host = cb.id === 'tocomet' ? cb.parentNode : cb; host.parentNode.insertBefore(w, host.nextSibling);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (x) { x.stopPropagation(); }); });
-  var show = function () { b.hidden = standalone || !(evt || ios); };
+  var inapp = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent); // 29/11: in-app browsers can't add to the home screen
+  var show = function () { b.hidden = standalone || inapp || !(evt || ios); };
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); evt = e; show(); });
   window.addEventListener('appinstalled', function () { ev('app_installed', { ride: 'range' }); evt = null; standalone = true; show(); });
   b.addEventListener('click', function () {
