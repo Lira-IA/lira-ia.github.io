@@ -883,7 +883,7 @@ function titleText() {
   }
 }
 const fine = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch (e) { return false; } })();
-if (fine) { document.querySelectorAll('#title .how [data-key]').forEach((el) => { el.textContent = el.dataset.key; }); $('go').textContent = 'PRESS SPACE'; }
+if (fine) { document.querySelectorAll('#title .how [data-key]').forEach((el) => { el.textContent = el.dataset.key; }); $('go').textContent = 'PRESS SPACE'; let framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; } if (framed) { /* 29/11 #275: in alldle's frame the page has no keyboard focus, so SPACE scrolled alldle instead: ask for a click until the frame has focus */ const lab = () => { if (mode === 'title') $('go').textContent = document.hasFocus() ? 'PRESS SPACE' : 'CLICK TO RIDE'; }; lab(); window.addEventListener('focus', lab); window.addEventListener('blur', lab); } }
 $('parkname').textContent = CFG.park; titleText(); if (CFG.api) board();
 /* email (27/11): one email a day when the new track opens, double opt-in. Shown only when the park_mail function answers email_ok */
 const MAILAPI = CFG.mailApi || (CFG.api ? CFG.api.replace(/\/park\/?$/, '/park_mail') : '');
