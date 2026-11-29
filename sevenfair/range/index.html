@@ -168,6 +168,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 <!-- Lira: sfida a un amico a fine giro (solo righe nell'index: game.js non è toccato) -->
 <style>
 #daretop { margin: 0 auto 14px; max-width: 30em; font-size: 13px; line-height: 1.4; letter-spacing: .08em; font-weight: 700; color: var(--gold); }
+#darevs { margin: 6px auto 2px; font-size: 12px; letter-spacing: .14em; font-weight: 700; color: var(--cyan); } #darevs b { color: var(--gold); }
 #dare { display: inline-block; margin-top: 14px; padding: 9px 16px 8px; border: 1px solid rgba(45,226,230,.6); border-radius: 6px; font-size: 12px; letter-spacing: .18em; font-weight: 700; color: var(--cyan); }
 @media (max-height: 430px) { #dare { margin-top: 8px; padding: 6px 12px 5px; } #daretop { margin-bottom: 6px; font-size: 11px; } }
 </style>
@@ -189,7 +190,12 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var br = document.createElement('br');
   again.parentNode.insertBefore(br, again.nextSibling); again.parentNode.insertBefore(b, br.nextSibling);
   var lab = function () { var s = parseInt(String(($('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0; b.textContent = s > 0 ? '⚔️ DARE A FRIEND TO BEAT ' + s.toLocaleString('en-US') : LABEL; }; // 29/11: the number is on the button
-  if ($('rscore') && window.MutationObserver) new MutationObserver(lab).observe($('rscore'), { childList: true, characterData: true, subtree: true });
+  var vs = function () { // 29/11: a friend who came from a dare sees how it went, and gets a reason to send it back
+    if (!(c > 0) || (d && d !== today)) return; var s = parseInt(String(($('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0; var el = $('darevs');
+    if (!el) { el = document.createElement('div'); el.id = 'darevs'; var r = $('rscore'); if (!r) return; r.parentNode.insertBefore(el, r.nextSibling); }
+    var who = n || 'YOUR FRIEND'; el.innerHTML = s > c ? 'YOU BEAT ' + who + ' BY <b>' + (s - c).toLocaleString('en-US') + '</b> · SEND IT BACK' : '<b>' + (c - s + 1).toLocaleString('en-US') + '</b> MORE TO BEAT ' + who + ' · AGAIN?';
+  };
+  if ($('rscore') && window.MutationObserver) new MutationObserver(function () { lab(); vs(); }).observe($('rscore'), { childList: true, characterData: true, subtree: true });
   ['pointerdown', 'touchstart', 'mousedown'].forEach(function (e) { b.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   b.addEventListener('click', function (ev) {
     ev.stopPropagation();
