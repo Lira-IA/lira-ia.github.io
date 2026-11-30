@@ -485,6 +485,55 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   if (window.MutationObserver) new MutationObserver(on).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
 })();
 </script>
+<!-- Lira 30/11 (#338): something you only get by coming back. 2nd day shot: gold sight. 3rd day: sheriff's star in the HUD. Looks only: score and rules unchanged -->
+<style>
+body.rgold #cross i { background: #ffd23f; box-shadow: 0 0 4px rgba(255,190,40,.95), 0 0 1px #000; }
+body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { background: #fff; transform: scale(1.9); } 100% { background: #ffd23f; transform: none; } }
+#rstar { position: absolute; right: 100%; top: 2px; margin-right: 10px; font-size: 30px; line-height: 1; color: #ffd23f; text-shadow: 0 0 10px rgba(255,180,30,.9), 0 2px 6px rgba(0,0,0,.9); }
+#rstar[hidden] { display: none; }
+.runlock { margin: 6px auto 0; max-width: 30em; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: var(--dim, #9aa); line-height: 1.5; }
+.runlock b { color: #ffd23f; } .runlock[hidden] { display: none; }
+@media (max-height: 430px) { .runlock { margin-top: 4px; font-size: 10px; } #rstar { font-size: 24px; } }
+</style>
+<script>
+(function () {
+  var D = function (o) { return new Date(Date.now() + o * 864e5).toISOString().slice(0, 10); };
+  var days = function () { var r; try { r = JSON.parse(localStorage.getItem('range.days')); } catch (e) {} if (!r) return []; return Array.isArray(r) ? r : Object.keys(r); };
+  var ev = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) {} };
+  var sb = document.getElementById('score'), star = document.createElement('span'); star.id = 'rstar'; star.textContent = '★'; star.hidden = true; star.title = "SHERIFF'S STAR: 3 DAYS AT THE RANGE";
+  if (sb && sb.parentNode) sb.parentNode.insertBefore(star, sb.parentNode.firstChild);
+  var looks = function () { var n = days().length; document.body.classList.toggle('rgold', n >= 2); star.hidden = n < 3; return n; };
+  var mk = function (id, after) { var el = document.createElement('div'); el.className = 'runlock'; el.id = id; el.hidden = true; var a = document.getElementById(after); if (a) a.parentNode.insertBefore(el, a.nextSibling); return el; };
+  var tl = mk('runlock_t', 'rstreak_t'), ol = mk('runlock_o', 'rstreak_o');
+  var title = function () {
+    var p = days(), n = p.length, today = p.indexOf(D(0)) >= 0, t = '';
+    if (!today && n === 1) t = '🔓 SHOOT TODAY TO UNLOCK THE <b>GOLD SIGHT</b>';
+    else if (!today && n === 2) t = '🔓 SHOOT TODAY TO EARN THE <b>SHERIFF\'S STAR</b>';
+    else if (n >= 3) t = '★ YOU WEAR THE <b>SHERIFF\'S STAR</b>';
+    else if (n === 2) t = '✨ <b>GOLD SIGHT</b> ON · A 3RD DAY EARNS THE <b>SHERIFF\'S STAR</b>';
+    tl.innerHTML = t; tl.hidden = !t;
+  };
+  var over = function () {
+    var p = days(), n = p.length, today = p.indexOf(D(0)) >= 0, t = '';
+    if (n <= 1) t = '🔓 SHOOT TOMORROW TO UNLOCK THE <b>GOLD SIGHT</b>';
+    else if (n === 2) t = (today && p[p.length - 1] === D(0) ? '✨ <b>GOLD SIGHT UNLOCKED</b> · ' : '') + '🔓 A 3RD DAY EARNS THE <b>SHERIFF\'S STAR</b>';
+    else if (n === 3 && p[p.length - 1] === D(0)) t = '★ <b>SHERIFF\'S STAR UNLOCKED</b> · IT STAYS IN YOUR CORNER';
+    var was = 0; try { was = +localStorage.getItem('range.looks') || 0; } catch (e) {}
+    looks(); ol.innerHTML = t; ol.hidden = !t;
+    if (t) ev('unlock_seen', { n: n, up: n > was && n >= 2 && n <= 3 ? 1 : 0, g: 'range' });
+    try { localStorage.setItem('range.looks', String(Math.max(was, n))); } catch (e) {}
+  };
+  looks(); title();
+  var last = document.body.dataset.mode, shown = 0;
+  var on = function () {
+    var m = document.body.dataset.mode; if (m === last) return; last = m;
+    if (m === 'over') { shown = 0; setTimeout(function () { if (!shown) { shown = 1; over(); } }, 120); }
+    if (m === 'title') { looks(); title(); }
+    if (m === 'play') looks();
+  };
+  if (window.MutationObserver) new MutationObserver(on).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 <!-- Lira 28/11: dentro un iframe (alldle) il puntatore non si blocca: offrire la finestra intera a chi usa il mouse -->
 <style>
 #rtab { display: inline-block; margin-top: 10px; padding: 7px 12px 6px; border: 1px solid rgba(45,226,230,.6); border-radius: 6px; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: var(--cyan, #2de2e6); text-decoration: none; background: rgba(45,226,230,.06); }
