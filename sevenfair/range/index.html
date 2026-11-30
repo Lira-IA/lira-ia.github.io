@@ -719,8 +719,9 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
 <style>#rmquick { display: flex; gap: 8px; margin: 8px auto 0; max-width: 26em; } #rmquick a.rmb { flex: 1; display: block; text-decoration: none; text-align: center; font-weight: 700; border: 1.5px solid var(--gold, #ffd23f); border-radius: 12px; color: #fff; background: rgba(255,210,63,.12); font-size: 13px; letter-spacing: .06em; padding: 12px 6px; } #rmquick a.rmb:hover { background: rgba(255,210,63,.22); } @media (max-height: 430px) { #rmquick { margin-top: 6px; } #rmquick a.rmb { padding: 6px 4px; } }</style>
 <script>
 (function () {
-  if (window.innerHeight > 620) return;
-  var row = document.querySelector('#comeback .rmrow'), anchor = document.getElementById('dare'); if (!row || !anchor) return;
+  var row = document.querySelector('#comeback .rmrow'), anchor = document.getElementById('dare'); if (!row) return;
+  row.setAttribute('data-alldle-seen', 'remind'); // alldle counts who saw the ask, as on the Comet
+  if (window.innerHeight > 620 || !anchor) return;
   row.id = 'rmquick'; var w = document.createElement('div'); w.id = 'comeback-q'; w.appendChild(row);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   anchor.parentNode.insertBefore(w, anchor.nextSibling);
