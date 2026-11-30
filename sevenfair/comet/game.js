@@ -489,7 +489,7 @@ function showResult() {
   { const bst = Math.max(sc, myDays()[rideDay] || 0), lost = dare && dare.day === rideDay && bst <= dare.score; const ag = $('again'); ag.textContent = 'RIDE AGAIN'; if (lost) { const sm = document.createElement('span'); sm.style.cssText = 'display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85'; sm.textContent = fmt(dare.score - bst + 1) + ' MORE TO BEAT ' + dare.name; ag.appendChild(sm); } } // 29/11: a lost dare stays on the big button
   shareLabel(); // 29/11: the share button is a dare with your number on it (3 shares in 7 days with 'SHARE MY RESULT')
   week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); installLine(); nameAsk();
-  alldleLine();
+  alldleLine(); lemmyLine();
   setTimeout(askCount, 1500);
   const el = $('result'); el.hidden = false; void el.offsetWidth; el.classList.add('on');
   const big = $('rscore'), t0 = performance.now(); (function up(now) { const k = clamp((now - t0) / 650, 0, 1), e = 1 - Math.pow(1 - k, 3); big.textContent = fmt(sc * e); if (k < 1 && mode === 'result') requestAnimationFrame(up); else big.textContent = fmt(sc); })(t0);
@@ -502,6 +502,15 @@ function showResult() {
 const FROM_ALLDLE = (() => { try { const q = new URLSearchParams(location.search).get('from') || ''; const anc = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : ''; return /^alldle/.test(q) || /alldle\.net/.test(document.referrer + ' ' + anc); } catch (e) { return false; } })();
 /* 28/11: inside alldle's own frame the "Add to Ritual" button sits right under the game: point at it instead of opening alldle in a new tab */
 const IN_ALLDLE = (() => { try { if (window.top === window.self) return false; const anc = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : ''; return /alldle\.net/.test(anc + ' ' + document.referrer); } catch (e) { return false; } })();
+/* 30/11 #436: lemmy-daily is the best source of new riders (5 of 10 today). Tell them where tomorrow's track shows up: the same community, every morning. */
+const FROM_LEMMY = (() => { try { return /^lemmy/.test(new URLSearchParams(location.search).get('from') || ''); } catch (e) { return false; } })();
+let lemmySeen = false;
+function lemmyLine() {
+  const st = document.querySelector('#result .stats'); if (!st || !FROM_LEMMY || REC) return;
+  let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="https://lemmy.zip/c/dailygames" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> AROUND 01:00 UTC · SUBSCRIBE THERE AND IT FINDS YOU</span>'; el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); }); }
+  if (el.previousElementSibling !== st) st.parentNode.insertBefore(el, st.nextSibling);
+  if (!lemmySeen) { lemmySeen = true; ev('card_seen', { where: 'lemmy-result' }); }
+}
 let ritualSeen = false;
 function alldleLine() {
   const el = $('alldlebox'), st = document.querySelector('#result .stats'); if (!el || !st || !FROM_ALLDLE || REC) return;
