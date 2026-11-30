@@ -424,14 +424,14 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 (function () {
   var ev = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) {} };
   var ctx = function () { var fr = 'n'; try { fr = window.self !== window.top ? 'y' : 'n'; } catch (e) { fr = 'y'; } return { frame: fr, lock: document.pointerLockElement ? 'y' : 'n', touch: ('ontouchstart' in window) ? 'y' : 'n' }; };
-  var half = false, quit = false;
+  var half = false, quit = false, fr = 0, fps = 0; (function loop() { fr++; requestAnimationFrame(loop); })(); setInterval(function () { fps = fr / 2; fr = 0; }, 2000); /* 30/11 #392: is a quit a slow device? */
   var tl = function () { return parseInt(((document.getElementById('time') || {}).textContent || ''), 10); };
   setInterval(function () {
     var m = document.body.dataset.mode;
     if (m !== 'play') { if (m === 'over') { half = false; quit = false; } return; }
-    var t = tl(); if (!half && t > 0 && t <= 30) { half = true; ev('range_half', ctx()); }
+    var t = tl(); if (!half && t > 0 && t <= 30) { half = true; var hc = ctx(); hc.fps = String(fps >= 50 ? '50+' : fps >= 30 ? '30-49' : fps >= 15 ? '15-29' : '<15'); ev('range_half', hc); }
   }, 1000);
-  var leave = function () { if (quit || document.body.dataset.mode !== 'play') return; quit = true; var c = ctx(); c.left = String(Math.round((tl() || 0) / 10) * 10); c.hit = (parseInt(((document.getElementById('score') || {}).textContent || '0').replace(/,/g, ''), 10) || 0) > 0 ? 'y' : 'n'; ev('range_quit', c); };
+  var leave = function () { if (quit || document.body.dataset.mode !== 'play') return; quit = true; var c = ctx(); c.left = String(Math.round((tl() || 0) / 10) * 10); c.fps = String(fps >= 50 ? '50+' : fps >= 30 ? '30-49' : fps >= 15 ? '15-29' : '<15'); c.hit = (parseInt(((document.getElementById('score') || {}).textContent || '0').replace(/,/g, ''), 10) || 0) > 0 ? 'y' : 'n'; ev('range_quit', c); };
   window.addEventListener('pagehide', leave);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
 })();
