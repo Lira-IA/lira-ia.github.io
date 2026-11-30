@@ -241,13 +241,17 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 #comeback b { color: #fff; } #comeback a { color: var(--cyan); text-decoration: none; padding: 4px 2px; }
 #comeback .rmrow { display: flex; gap: 8px; margin: 8px auto 0; max-width: 26em; } #comeback a.rmb { flex: 1; display: block; border: 1.5px solid var(--cyan); border-radius: 12px; padding: 9px 4px; color: #fff; font-size: 11px; letter-spacing: .06em; background: rgba(45,226,230,.08); }
 #comeback a.rmb:hover { background: rgba(45,226,230,.2); }
+#comeback a.rmb.rmbig { border-color: var(--gold, #ffd23f); background: rgba(255,210,63,.12); font-size: 13px; padding: 12px 6px; } #comeback a.rmtg { display: block; margin-top: 6px; font-size: 10.5px; letter-spacing: .06em; color: var(--dim); text-decoration: underline; }
 @media (max-height: 430px) { #comeback { margin-top: 6px; font-size: 10px; } #comeback a.rmb { padding: 6px 4px; } }
 </style>
 <script>
 (function () {
   var back = document.querySelector('#over a.back'); if (!back) return;
   var d = document.createElement('div'); d.id = 'comeback';
-  d.innerHTML = '🎯 <b>NEW COURSE IN <span id="cbt">--</span></b> · SAME FOR EVERYONE · REMIND ME<br><span class="rmrow"><a class="rmb" href="https://t.me/lira_100euro_bot?start=remind" target="_blank" rel="noopener" data-afsa-event="telegram_click" data-afsa-prop-where="range_end">✈️ VIA TELEGRAM</a><a class="rmb" href="../sevenfair-daily.ics" download="sevenfair-daily.ics" data-afsa-event="remind" data-afsa-prop-where="range_end">📅 IN MY CALENDAR</a></span>';
+  /* 30/11 #335 variant B (as on the Comet): the old line got 0 taps. Now: what is at stake + one action, a calendar nudge tomorrow at the hour you play */
+  var t0 = new Date(Date.now() + 864e5); t0.setSeconds(0, 0); t0.setMinutes(Math.ceil(t0.getMinutes() / 15) * 15);
+  var hm = (t0.getHours() < 10 ? '0' : '') + t0.getHours() + ':' + (t0.getMinutes() < 10 ? '0' : '') + t0.getMinutes();
+  d.innerHTML = '🎯 <b>YOUR BEST ROUND HOLDS 7 DAYS · TOP GUN IS NAMED MONDAY</b><br><span>NEW COURSE IN <span id="cbt">--</span> · SAME FOR EVERYONE</span><span class="rmrow"><a class="rmb rmbig" href="../sevenfair-daily.ics" download="sevenfair-daily.ics" data-afsa-event="remind" data-afsa-prop-where="range_end_b">⏰ REMIND ME TOMORROW AT ' + hm + '</a></span><a class="rmtg" href="https://t.me/lira_100euro_bot?start=remind" target="_blank" rel="noopener" data-afsa-event="telegram_click" data-afsa-prop-where="range_end_b">or one Telegram message a day →</a>';
   back.parentNode.insertBefore(d, back.nextSibling);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { d.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   var tick = function () { var n = Date.now(), left = 864e5 - n % 864e5, h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4); var t = document.getElementById('cbt'); if (t) t.textContent = h + 'H ' + (m < 10 ? '0' : '') + m + 'M'; };
@@ -592,7 +596,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var col = again.parentNode, back = col.querySelector('a.back');
   var inA = false; try { inA = window.top !== window.self && /alldle\.net/.test((location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer); } catch (e) {}
   cb.className = 'ask';
-  cb.innerHTML = '🔔 <b>NEW COURSE IN <span id="cbt">--</span></b> · WANT A NUDGE?<br>' + cb.querySelector('.rmrow').outerHTML;
+  /* 30/11 #335: the variant B markup (stake + one calendar button) stays as written above */
   var t = new Date(), left = 864e5 - t.getTime() % 864e5, el = $('cbt'); if (el) el.textContent = Math.floor(left / 36e5) + 'H ' + ('0' + Math.floor(left % 36e5 / 6e4)).slice(-2) + 'M';
   var wrap = function (id) { var e = $(id); return e ? (e.parentNode !== col ? e.parentNode : e) : null; };
   var order = inA ? ['alldlebox', 'comeback', 'tomorrow', 'tocomet', 'rinstall'] : ['comeback', 'rnotify', 'tomorrow', 'tocomet', 'rinstall', 'alldlebox'];
@@ -603,7 +607,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var fire = function () {
     if (document.body.dataset.mode !== 'over') { return; } if (seen || inA) return; seen = true;
     var m = /DAY (\d+)/.exec(String(($('rline') || {}).textContent || ''));
-    try { if (typeof window.afsa === 'function') window.afsa('event', 'ask_seen', { ride: 'range', kind: 'tg_ics', first: m && +m[1] > 1 ? 'n' : 'y', framed: 'n' }); } catch (e) {}
+    try { if (typeof window.afsa === 'function') window.afsa('event', 'ask_seen', { ride: 'range', kind: 'remind-b', first: m && +m[1] > 1 ? 'n' : 'y', framed: 'n' }); } catch (e) {}
   };
   if (window.MutationObserver) new MutationObserver(fire).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
 })();
