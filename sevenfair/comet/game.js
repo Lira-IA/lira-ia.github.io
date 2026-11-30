@@ -968,7 +968,8 @@ if (MAILAPI && !REC) {
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* fine */ }
     }
   } catch (e) { /* no query */ }
-  fetch(MAILAPI).then((r) => r.json()).then((j) => { if (j && j.email_ok && store.get('mail', '') !== 'on') { const m = $('rmmail'); if (m) m.hidden = false; } }).catch(() => { /* no email yet */ });
+  /* 30/11: no clean sender yet (Atomic Mail suspended 27/11): the EMAIL offer stays hidden even when park_mail is live, until CFG.mailOn */
+  if (CFG.mailOn) fetch(MAILAPI).then((r) => r.json()).then((j) => { if (j && j.email_ok && store.get('mail', '') !== 'on') { const m = $('rmmail'); if (m) m.hidden = false; } }).catch(() => { /* no email yet */ });
 }
 {
   const a = $('rmmaila'), f = $('mailf'), inp = $('mailin'), msg = $('mailmsg');
