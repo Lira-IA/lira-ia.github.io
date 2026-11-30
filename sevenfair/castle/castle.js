@@ -322,10 +322,10 @@ function info() {
   const left = nextMonday(), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 36e5), mm = Math.floor(left % 36e5 / 6e4), cd = '<i>' + (dd ? dd + 'd ' : '') + hh + 'h ' + mm + 'm</i>';
   const week = (data && data.week) || [], royal = data && data.royal, n = data && data.riders;
   const t = {
-    hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.',
+    hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.' + (royal ? '<br>👑 Crowned ' + (royal.since === new Date().toISOString().slice(0, 10) ? 'today' : 'this week') + ': <b>' + cleanName(royal.n) + '</b> · ' + fmt(royal.p) + ' pts' : ''),
     court: week.length ? 'The week\'s best five stand in the court' + (n > 5 ? ', out of <b>' + fmt(n) + '</b> riders' : '') + '. Points last 7 days: stop riding and someone takes your place.' : 'The court is empty. The first five riders of the week stand here, by name. Points last 7 days.',
     queen: (royal ? '<b>' + cleanName(royal.n) + '</b> wears the crown this week. ' : 'Nobody has worn the crown yet. ') + 'On Monday it passes to whoever leads: ' + cd + ' to go.',
-    rides: 'One ride is open: <b>The Comet</b>. The same track for everyone each day. The other doors open as the rides are built.',
+    rides: 'Two rides are open: <b>The Comet</b>, a one-thumb run through space, and <b>The Range</b>, a 60-second shooting gallery. A new course for both every day, the same for everyone.',
   };
   $('info').innerHTML = t[station];
 }
