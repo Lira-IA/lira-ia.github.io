@@ -380,6 +380,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 <style>
 #rnotify { display: inline-block; margin-top: 10px; padding: 7px 12px 6px; border: 1px solid rgba(120,220,255,.55); border-radius: 6px; background: none; font: inherit; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: #8fe3ff; cursor: pointer; }
 #rnotify[hidden] { display: none; } #rnotify u { text-decoration: underline; }
+#tpush { display: block; margin: 10px auto 0; padding: 7px 12px 6px; border: 1px solid rgba(120,220,255,.55); border-radius: 6px; background: rgba(0,0,0,.35); font: inherit; font-size: 11px; letter-spacing: .12em; font-weight: 700; color: #8fe3ff; cursor: pointer; } #tpush[hidden] { display: none; } #tpush u { text-decoration: underline; }
 @media (max-height: 430px) { #rnotify { margin-top: 6px; padding: 5px 10px 4px; font-size: 10px; } }
 </style>
 <script>
@@ -403,21 +404,36 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     b.innerHTML = on ? '🔔 YOU GET A PING WHEN THE NEW COURSES ARE OUT · <u>TURN OFF</u>' : '🔔 <u>PING ME WHEN TOMORROW\'S COURSES ARE OUT</u> · ONCE A DAY, NO ACCOUNT';
   };
   var post = function (body) { return fetch(cfg.pushApi || cfg.api.replace(/\/park\/?$/, '/park_push'), { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); }); };
-  b.addEventListener('click', function () {
+  var tap = function (b, where) {
     var s = b.dataset.s; if (!key || !ok()) return;
     navigator.serviceWorker.register('../sw.js', { scope: '../' }).then(function (reg) { return navigator.serviceWorker.ready.then(function () { return reg; }); }).then(function (reg) {
       if (s === 'on') return reg.pushManager.getSubscription().then(function (sub) { if (sub) { post({ a: 'push_unsub', e: sub.endpoint }).catch(function () {}); return sub.unsubscribe(); } }).then(function () { set('push', ''); ev('push_off', { ride: 'range' }); line(); });
-      ev('push_prompt', { ride: 'range' });
+      ev('push_prompt', { ride: 'range', where: where });
       return Notification.requestPermission().then(function (perm) {
-        if (perm !== 'granted') { ev('push_denied', { ride: 'range' }); line(); return; }
+        if (perm !== 'granted') { ev('push_denied', { ride: 'range', where: where }); line(); tline(); return; }
         b.innerHTML = '🔔 ONE MOMENT…';
         return reg.pushManager.getSubscription().then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) }); }).then(function (sub) {
           var j = sub.toJSON(); return post({ a: 'push_sub', e: j.endpoint, k: j.keys && j.keys.p256dh, s: j.keys && j.keys.auth });
-        }).then(function (out) { if (!out || !out.ok) throw new Error('refused'); set('push', new Date().toISOString().slice(0, 10)); ev('push_on', { ride: 'range' }); line(); });
+        }).then(function (out) { if (!out || !out.ok) throw new Error('refused'); set('push', new Date().toISOString().slice(0, 10)); ev('push_on', { ride: 'range', where: where }); line(); tline(); });
       });
-    }).catch(function () { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; });
-  });
-  fetch(cfg.api + (cfg.api.indexOf('?') < 0 ? '?' : '&') + 'pk=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.push_key) { key = j.push_key; line(); } }).catch(function () {});
+    }).catch(function () { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; b.dataset.err = '1'; });
+  };
+  b.addEventListener('click', function () { tap(b, 'result'); });
+  /* 30/11 (#401): back on day 2+, the same offer on the title screen, before the round; hidden if it would push START off screen */
+  var tb = document.createElement('button'); tb.id = 'tpush'; tb.type = 'button'; tb.hidden = true; tb.className = 'tpush';
+  var tbh = document.getElementById('tbest'); if (tbh) tbh.parentNode.insertBefore(tb, tbh.nextSibling);
+  ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { tb.addEventListener(e, function (x) { x.stopPropagation(); }); });
+  var back = function () { var t = new Date().toISOString().slice(0, 10), r, c; try { r = JSON.parse(localStorage.getItem('range.days')); } catch (e) {} try { c = JSON.parse(localStorage.getItem('comet.played')); } catch (e) {} var d = (r ? (Array.isArray(r) ? r : Object.keys(r)) : []).concat(Array.isArray(c) ? c : []); return d.some(function (x) { return x < t; }); };
+  var tseen = false, tline = function () {
+    var show = !!(key && tb.parentNode && back() && !(ios && !standalone) && ok() && Notification.permission === 'default' && !get('push'));
+    if (tb.dataset.s === 'busy' || tb.dataset.err === '1') show = true;
+    else if (show) tb.innerHTML = '🔔 <u>PING ME WHEN TOMORROW\'S COURSES ARE OUT</u>';
+    tb.hidden = !show;
+    if (show && document.body.dataset.mode === 'title') { var g = document.getElementById('go'); if (g && g.getBoundingClientRect().bottom > innerHeight - 6) { tb.hidden = true; return; } if (!tseen) { tseen = true; ev('push_seen', { ride: 'range', where: 'title' }); } }
+  };
+  tb.addEventListener('click', function () { tb.dataset.err = ''; tb.dataset.s = 'off'; tap(tb, 'title'); });
+  if (window.MutationObserver) new MutationObserver(function () { if (document.body.dataset.mode === 'title') tline(); }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+  fetch(cfg.api + (cfg.api.indexOf('?') < 0 ? '?' : '&') + 'pk=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }).then(function (j) { if (j && j.push_key) { key = j.push_key; line(); tline(); } }).catch(function () {});
 })();
 </script>
 <!-- Lira 28/11 (#106): where do players leave a round? range_half at 30 s left, range_quit if the page is left mid-round -->

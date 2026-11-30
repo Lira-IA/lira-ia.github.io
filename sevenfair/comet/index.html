@@ -105,6 +105,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
 #title .today .cd { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 700; }
 #title .dare { margin-top: 10px; padding: 9px 14px; border-radius: 12px; background: rgba(28,10,48,.92); box-shadow: 0 4px 18px rgba(0,0,0,.5); border: 1px solid rgba(255,210,63,.5); font-size: 15px; font-weight: 700; max-width: 320px; }
 #title .dare b { color: var(--gold); }
+#title .tpush { margin-top: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(10,8,34,.62); border: 1px solid var(--line); color: #fff; font: inherit; font-size: 13px; cursor: pointer; max-width: 320px; } #title .tpush u { text-decoration: none; color: var(--cyan); font-weight: 700; } #title .tpush[hidden] { display: none; }
 #title .grow { flex: 1; }
 #title .how { display: flex; gap: 16px; justify-content: center; margin-bottom: 16px; font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--ink); padding: 10px 16px 9px; border-radius: 16px; background: rgba(10,8,34,.66); border: 1px solid var(--line); }
 #title .how div { display: grid; justify-items: center; gap: 5px; }
@@ -247,6 +248,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
     <div class="today wk" id="wk" hidden></div>
     <div class="today wk" id="back" hidden></div>
     <div class="dare" id="dare" hidden></div>
+    <button class="tpush" id="tpush" hidden></button>
     <div class="turn">TURN YOUR PHONE UPRIGHT FOR THE BEST RIDE</div>
     <div class="grow"></div>
     <div class="how">

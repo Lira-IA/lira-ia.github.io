@@ -733,8 +733,8 @@ function pushLine() {
   b.innerHTML = on ? '🔔 YOU GET A PING WHEN A NEW TRACK IS OUT · <u>TURN OFF</u>' : '🔔 <u>NOTIFY ME WHEN TRACK #' + next + ' IS OUT</u> · ONCE A DAY, NO ACCOUNT';
   const r = $('remind'); if (r) r.style.display = 'none';
 }
-async function pushToggle() {
-  const b = $('notify'), s = b.dataset.s, key = boardData && boardData.push_key;
+async function pushToggle(b = $('notify'), where = 'result') {
+  const s = b.dataset.s, key = boardData && boardData.push_key;
   if (s === 'ios' || s === 'denied' || !key || !pushOk()) return;
   const post = (body) => fetch(CFG.pushApi || CFG.api.replace(/\/park\/?$/, '/park_push'), { method: 'POST', body: JSON.stringify(body) }).then((r) => r.json()); // 27/11: sub/unsub go to the park_push function
   try {
@@ -745,18 +745,29 @@ async function pushToggle() {
       if (sub) { post({ a: 'push_unsub', e: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
       store.set('push', ''); ev('push_off', {}); pushLine(); return;
     }
-    ev('push_prompt', { streak: streakTo(dayOf(Date.now())) });
+    ev('push_prompt', { streak: streakTo(dayOf(Date.now())), where });
     const perm = await Notification.requestPermission();
-    if (perm !== 'granted') { ev('push_denied', {}); pushLine(); return; }
+    if (perm !== 'granted') { ev('push_denied', { where }); pushLine(); titlePush(); return; }
     b.innerHTML = '🔔 ONE MOMENT…';
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
     const j = sub.toJSON(), out = await post({ a: 'push_sub', e: j.endpoint, k: j.keys && j.keys.p256dh, s: j.keys && j.keys.auth });
     if (!out || !out.ok) throw new Error('refused');
-    store.set('push', dayOf(Date.now())); ev('push_on', {}); pushLine();
+    store.set('push', dayOf(Date.now())); ev('push_on', { where }); pushLine(); titlePush();
   } catch (e) { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; }
 }
 { const b = $('notify'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); pushToggle(); }); }
+/* 30/11 (#401): a rider back on day 2+ gets the same ping offer on the title, before riding; hidden once on, denied, or if it would push TAP TO RIDE off screen */
+function titlePush() {
+  const b = $('tpush'); if (!b) return;
+  const key = boardData && boardData.push_key, back = played().some((d) => d < today);
+  let show = !!(key && CFG.api && !REC && back && !inApp() && !(isIOS() && !standalone()) && pushOk() && Notification.permission === 'default' && !store.get('push', ''));
+  if (show && b.dataset.busy !== '1' && b.dataset.err !== '1') { const t = '🔔 <u>PING ME WHEN TRACK #' + (trackNo(today) + 1) + ' IS OUT</u>'; if (b.innerHTML !== t) b.innerHTML = t; }
+  if (b.dataset.busy === '1' || b.dataset.err === '1') show = true;
+  b.hidden = !show;
+  if (show && mode === 'title') { const go = $('go'); if (go && go.getBoundingClientRect().bottom > innerHeight - 6) { b.hidden = true; return; } if (!titlePush.seen) { titlePush.seen = 1; ev('push_seen', { where: 'title', streak: streakTo(yesterday(today)) }); } }
+}
+{ const b = $('tpush'); if (b) b.addEventListener('click', async (e) => { e.stopPropagation(); e.preventDefault(); b.dataset.s = 'off'; b.dataset.busy = '1'; b.dataset.err = ''; await pushToggle(b, 'title'); b.dataset.busy = ''; if (/DID NOT WORK/.test(b.textContent)) b.dataset.err = '1'; titlePush(); }); }
 /* install (27/11): the Comet on the home screen, offered only when the browser says it can be installed */
 let installEv = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEv = e; if (mode === 'result') installLine(); });
@@ -943,6 +954,7 @@ function titleText() {
   if (dare) { d.hidden = false; d.innerHTML = dare.day === today ? dare.name + ' scored <b>' + fmt(dare.score) + '</b> on this track. Beat it.' : dare.name + '\'s dare was on an older track. Set a new one.'; }
   const b = myDays()[today], rt = boardData && boardData.today && boardData.today.riders >= 5 ? fmt(boardData.today.riders) + ' RIDERS TODAY' : '';
   $('tbest').innerHTML = (b ? 'YOUR BEST TODAY <b>' + fmt(b) + '</b>' : '') + (b && rt ? ' · ' : '') + rt;
+  titlePush();
   if (!b && !dare && boardData && boardData.today) {
     const tb = $('tbest'), db = dayBest();
     if (db) { tb.textContent = "TODAY'S BEST "; const bb = document.createElement('b'); bb.textContent = fmt(db); tb.appendChild(bb); tb.appendChild(document.createTextNode(' · BEAT IT')); }
