@@ -368,7 +368,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     started = false;
     if (done) return; done = true;
     var sc = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
-    try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode('daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + new Date().toISOString().slice(0, 10) })).catch(function () {}); } catch (e) {}
+    try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode('daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + new Date().toISOString().slice(0, 10), resultGrid: (function () { try { var ln = String((document.getElementById('rline') || {}).textContent || ''), h = /(\d+) hits/.exec(ln), a = /(\d+)% accuracy/.exec(ln), k = /best streak (\d+)/.exec(ln); if (!h || !a) return undefined; var t = Math.max(0, Math.min(10, Math.round(+a[1] / 10))); return ('🟩'.repeat(t) + '⬛'.repeat(10 - t) + '\n🎯 ' + h[1] + '  ⚡ ' + (k ? k[1] : 0)).slice(0, 400); } catch (e) { return undefined; } })() })).catch(function () {}); } catch (e) {}
     if (fromA || inA) try { if (typeof window.afsa === 'function') window.afsa('event', 'ritual_seen', { ride: 'range', framed: inA ? 'y' : 'n' }); } catch (e) {}
     if (keep) try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_seen', { ride: 'range' }); } catch (e) {}
   };
