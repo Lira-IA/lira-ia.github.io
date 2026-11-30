@@ -417,7 +417,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
         b.innerHTML = '🔔 ONE MOMENT…';
         return reg.pushManager.getSubscription().then(function (sub) { return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) }); }).then(function (sub) {
           var j = sub.toJSON(); return post({ a: 'push_sub', e: j.endpoint, k: j.keys && j.keys.p256dh, s: j.keys && j.keys.auth });
-        }).then(function (out) { if (!out || !out.ok) throw new Error('refused'); set('push', new Date().toISOString().slice(0, 10)); ev('push_on', { ride: 'range', where: where }); line(); tline(); });
+        }).then(function (out) { if (!out || !out.ok) throw new Error('refused'); set('push', new Date().toISOString().slice(0, 10)); ev('push_on', { ride: 'range', where: where }); try { caches.open('sevenfair-pref').then(function (k) { return k.put('/sevenfair/__ride', new Response('range')); }).catch(function () {}); } catch (e) {} line(); tline(); });
       });
     }).catch(function () { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; b.dataset.err = '1'; });
   };

@@ -756,7 +756,7 @@ async function pushToggle(b = $('notify'), where = 'result') {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
     const j = sub.toJSON(), out = await post({ a: 'push_sub', e: j.endpoint, k: j.keys && j.keys.p256dh, s: j.keys && j.keys.auth });
     if (!out || !out.ok) throw new Error('refused');
-    store.set('push', dayOf(Date.now())); ev('push_on', { where }); pushLine(); titlePush();
+    store.set('push', dayOf(Date.now())); ev('push_on', { where }); try { caches.open('sevenfair-pref').then((k) => k.put('/sevenfair/__ride', new Response('comet'))).catch(() => {}); } catch (e) { /* no cache */ } pushLine(); titlePush();
   } catch (e) { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; }
 }
 { const b = $('notify'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.s === 'frame') { ev('push_frame', { where: 'result' }); try { window.open('/sevenfair/comet/?push=1&from=alldle-push', '_blank', 'noopener'); } catch (x) { /* popup blocked */ } return; } pushToggle(); }); }
