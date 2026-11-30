@@ -66,6 +66,7 @@ a{color:var(--cyan)}
 </div>
 
 <div class="card" id="yday" hidden style="border-color:#2de2e6;margin-top:12px"><b style="font-family:Bungee;font-weight:400;color:var(--cyan);letter-spacing:1px">WELCOME BACK</b><p id="ydtxt" style="margin:6px 0 0"></p></div>
+<button id="gpush" type="button" hidden style="display:block;width:100%;margin-top:10px;padding:11px 14px;border-radius:14px;border:1px solid #2de2e6;background:rgba(10,8,34,.6);color:#fff;font:inherit;font-size:14px;cursor:pointer"></button>
 
 <a class="ride" href="comet/?from=park" data-afsa-event="park_ride_click" data-afsa-prop-ride="comet"><div class="t">▶ RIDE THE COMET</div><div class="s">one thumb · about a minute a run · today's best ride counts for 7 days</div></a>
 <a class="ride r2" href="range/?from=park" data-afsa-event="park_ride_click" data-afsa-prop-ride="range" style="margin-top:14px"><div class="t" style="font-size:26px">▶ HIT THE RANGE</div><div class="s">a 60-second shooting gallery · new course every day</div><div class="s" id="rbeat"></div></a>
@@ -194,5 +195,32 @@ if(r&&r.d&&r.d<td&&r.d>=old&&r.s>0&&!rToday){parts.push('<a href="range/?from=pa
 if(!parts.length)return;
 document.getElementById('ydtxt').innerHTML=parts.join('<br><br>');document.getElementById('yday').hidden=false;
 if(typeof window.afsa==='function')window.afsa('event','park_yday_seen',{rides:seen.join('')});}catch(e){}})();
+</script>
+<script>/* 30/11 (#404): a player back on day 2+ can ask for the daily "new track" ping here too (same sw.js and park_push as the rides) */
+(function(){try{
+var b=document.getElementById('gpush');if(!b)return;var td=new Date().toISOString().slice(0,10);
+var g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+var cp=g('comet.played'),rp=g('range.days');cp=Array.isArray(cp)?cp:[];rp=Array.isArray(rp)?rp:(rp&&typeof rp==='object'?Object.keys(rp):[]);
+var back=cp.concat(rp).some(function(d){return d<td});
+var framed=true;try{framed=window.top!==window.self}catch(e){}
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),sa=false;try{sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){}
+var ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+var ev=function(n,p){try{if(typeof window.afsa==='function')window.afsa('event',n,p||{})}catch(e){}};
+if(!back||framed||(ios&&!sa)||!ok||Notification.permission!=='default'||g('comet.push')||localStorage.getItem('range.push'))return;
+var API='https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park',key='';
+var b64u=function(s){var p='='.repeat((4-s.length%4)%4),r=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o};
+fetch(API+'?pk='+Math.floor(Date.now()/600000)).then(function(r){return r.json()}).then(function(j){if(!j||!j.push_key)return;key=j.push_key;
+ b.innerHTML='🔔 <b style="color:var(--cyan)">PING ME WHEN THE NEW TRACKS ARE OUT</b> · once a day, no account';b.hidden=false;ev('push_seen',{where:'gate'});}).catch(function(){});
+b.addEventListener('click',function(){if(!key)return;ev('push_prompt',{where:'gate'});
+ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){return navigator.serviceWorker.ready.then(function(){return reg})}).then(function(reg){
+  return Notification.requestPermission().then(function(perm){
+   if(perm!=='granted'){ev('push_denied',{where:'gate'});b.hidden=true;return}
+   b.textContent='🔔 ONE MOMENT…';
+   return reg.pushManager.getSubscription().then(function(sub){return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)})}).then(function(sub){var j=sub.toJSON();
+    return fetch(API+'_push',{method:'POST',body:JSON.stringify({a:'push_sub',e:j.endpoint,k:j.keys&&j.keys.p256dh,s:j.keys&&j.keys.auth})}).then(function(r){return r.json()})}).then(function(out){
+    if(!out||!out.ok)throw new Error('refused');try{localStorage.setItem('comet.push',JSON.stringify(td));localStorage.setItem('range.push',td)}catch(e){}
+    ev('push_on',{where:'gate'});b.textContent='🔔 DONE · YOU GET A PING WHEN THE NEW TRACKS ARE OUT';b.disabled=true;})})
+ }).catch(function(){b.textContent='🔔 THAT DID NOT WORK IN THIS BROWSER · TRY AGAIN'})});
+}catch(e){}})();
 </script>
 </body></html>
