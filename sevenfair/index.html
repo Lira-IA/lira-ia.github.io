@@ -168,7 +168,7 @@ var me='',tok='';try{me=cl(JSON.parse(localStorage.getItem('comet.name')||'""'))
 if(!me&&typeof tok==='string'&&tok)me='SHOOTER-'+tok.slice(0,4).toUpperCase();
 var t=w.top[0],mine=-1;for(var k=0;k<w.top.length;k++)if(me&&cl(w.top[k].n)===me){mine=k;break}
 var n=Number(t.p||0).toLocaleString('en-US');
-el.innerHTML='🎯 THE RANGE · LAST WEEK\'S TOP GUN: <b style="color:#ffd23f">'+(mine===0?'YOU, ':'')+esc(cl(t.n))+'</b> · '+n+' pts'+(w.players>1?' · '+Number(w.players)+' shooters':'')+(mine>0?'<br>You came <b style="color:#ffd23f">#'+(mine+1)+'</b>. New week, new table: <b style="color:#2ee6d6">shoot →</b>':'<br><b style="color:#2ee6d6">Take the gun this week →</b>');
+el.innerHTML='🎯 THE RANGE · LAST WEEK\'S TOP GUN: <b style="color:#ffd23f">'+(mine===0?'YOU, ':'')+esc(cl(t.n))+'</b> · '+n+' pts'+(w.players>1?' · '+Number(w.players)+' shooters':'')+(mine>0?'<br>You came <b style="color:#ffd23f">#'+(mine+1)+'</b>. Your best round counts 7 days: <b style="color:#2ee6d6">shoot →</b>':'<br><b style="color:#2ee6d6">Take the gun this week →</b>');
 el.style.display='block';try{if(typeof window.afsa==='function')window.afsa('event','topgun_seen',{me:mine>=0?String(mine+1):'no',where:'park'})}catch(e){}
 }).catch(function(){})})();
 </script>
