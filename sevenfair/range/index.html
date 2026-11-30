@@ -369,6 +369,8 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     lc.addEventListener('click', function (x) { x.stopPropagation();
       var s = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0, td = new Date().toISOString().slice(0, 10), g = '🎯 The Range · ' + td + ' · ' + s.toLocaleString('en-US') + ' pts';
       try { var ml = /(\d+) hits · (\d+)% accuracy · best streak (\d+)/.exec(String((document.getElementById('rline') || {}).textContent || '')); if (ml) { var q = Math.max(0, Math.min(5, Math.round(+ml[2] / 20))); g += '\n' + '🟨'.repeat(q) + '⬛'.repeat(5 - q) + ' ' + ml[2] + '% · ' + ml[1] + ' hits · 🔥' + ml[3]; } } catch (e) {}
+      /* 1/12 #448: day streak, the way the other games on !dailygames show it */
+      try { var st = 1, rr = JSON.parse(localStorage.getItem('range.days')), ds = rr ? (Array.isArray(rr) ? rr : Object.keys(rr)) : [], t0 = Date.parse(td + 'T00:00:00Z'); for (var i = 1; i < 400 && ds.indexOf(new Date(t0 - i * 864e5).toISOString().slice(0, 10)) >= 0; i++) st++; g += '\n📅 ' + st + '-day streak'; } catch (e) {}
       var txt = '```\n' + g + '\n```\nhttps://lira-ia.github.io/sevenfair/range/?from=lemmy-grid', th = 'https://lemmy.zip/c/dailygames';
       try { if (/^https:\/\/[^/]+\/post\/\d+/.test(document.referrer)) th = document.referrer; } catch (e) {}
       try { if (typeof window.afsa === 'function') window.afsa('event', 'bar_click', { where: 'lemmy-copy-range' }); } catch (e) {}
