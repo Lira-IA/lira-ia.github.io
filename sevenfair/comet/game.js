@@ -621,7 +621,10 @@ function drawBoard() {
   const el = $('board'), rows = (boardData && boardData.week) || [];
   if (!rows.length) { el.hidden = true; return; }
   el.hidden = false; let html = ''; const mine = you ? you.n : riderName;
-  rows.slice(0, 8).forEach((r, i) => { const n = cleanName(r.n); html += '<li class="' + (n === mine ? 'me' : '') + '"><span>' + (i + 1) + '. ' + n + (i === 0 ? ' 👑' : '') + '</span><span>' + fmt(r.p) + '</span></li>'; });
+  rows.slice(0, 8).forEach((r, i) => { const n = cleanName(r.n); const dn = Math.min(7, Number(r.d) || 0); html += '<li class="' + (n === mine ? 'me' : '') + '"><span>' + (i + 1) + '. ' + n + (i === 0 ? ' 👑' : '') + (dn >= 2 ? ' <b style="color:#ffd23f">★' + dn + '</b>' : '') + '</span><span>' + fmt(r.p) + '</span></li>'; });
+  /* 30/11 (#387): every rider on the board has ridden 1 day. Show the days next to the names, and that a 2nd day is what puts the ★ there */
+  const st = rows.slice(0, 8).filter((r) => Number(r.d) >= 2).length; html += '<li style="opacity:.8;font-size:.85em;justify-content:center"><span>' + (st ? '★N = DAYS RIDDEN THIS WEEK. ' + st + ' OF THE TOP 8 CAME BACK' : 'NOBODY HERE HAS RIDDEN 2 DAYS YET · COME BACK TOMORROW FOR THE FIRST <b style="color:#ffd23f">★2</b>') + '</span></li>';
+  if (!drawBoard.ev) { drawBoard.ev = 1; ev('stars_seen', { where: 'comet', stars: st }); }
   if (you && you.rank > 8) html += '<li class="me"><span>' + you.rank + '. ' + cleanName(you.n) + '</span><span>' + fmt(you.p) + '</span></li>';
   $('blist').innerHTML = html;
 }
