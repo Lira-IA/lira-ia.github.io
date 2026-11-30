@@ -507,7 +507,22 @@ const FROM_LEMMY = (() => { try { return /^lemmy/.test(new URLSearchParams(locat
 let lemmySeen = false;
 function lemmyLine() {
   const st = document.querySelector('#result .stats'); if (!st || !FROM_LEMMY || REC) return;
-  let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="https://lemmy.zip/c/dailygames" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> AROUND 01:00 UTC · SUBSCRIBE THERE AND IT FINDS YOU</span>'; el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); }); }
+  let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="https://lemmy.zip/c/dailygames" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> AROUND 01:00 UTC · SUBSCRIBE THERE AND IT FINDS YOU</span>'; el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); });
+    /* 30/11 #441: !dailygames lives on pasted results. One tap: the grid in a code block (as the community asks), then the thread opens */
+    const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'share'; cb.id = 'lemmycopy'; cb.style.cssText = 'display:block;margin:10px auto 0;font-size:12px'; cb.textContent = '📋 COPY MY RESULT FOR !DAILYGAMES';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach((k) => cb.addEventListener(k, (e) => e.stopPropagation()));
+    cb.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const sc = Math.max(R ? R.score() : 0, myDays()[rideDay] || 0); let g = '☄️ The Comet #' + trackNo(rideDay) + ' · ' + fmt(sc) + ' pts · 🔥' + Math.max(1, streakTo(rideDay));
+      try { if (R && !R.demo && R.score() === sc) { const m = Math.floor(R.s / S.U); g += '\n' + '🟪'.repeat(Math.max(1, Math.min(15, Math.floor(m / 200)))) + (R.dead ? '💥' : '🏁') + ' ' + fmt(m) + ' m · ⭐' + R.stars; } } catch (err) { /* first line is enough */ }
+      const txt = '```\n' + g + '\n```\n' + (CFG.url || (location.origin + location.pathname)) + '?from=lemmy-grid';
+      let th = 'https://lemmy.zip/c/dailygames'; try { if (/^https:\/\/[^/]+\/post\/\d+/.test(document.referrer)) th = document.referrer; } catch (err) {}
+      ev('bar_click', { where: 'lemmy-copy' });
+      const ok = () => { cb.textContent = 'COPIED · PASTE IT AS A COMMENT ON TODAY’S POST'; setTimeout(() => { cb.textContent = '📋 COPY MY RESULT FOR !DAILYGAMES'; }, 6000); };
+      try { navigator.clipboard.writeText(txt).then(ok, () => { cb.textContent = g; }); } catch (err) { cb.textContent = g; }
+      try { window.open(th, '_blank', 'noopener'); } catch (err) {}
+    });
+    el.appendChild(cb); }
   if (el.previousElementSibling !== st) st.parentNode.insertBefore(el, st.nextSibling);
   if (!lemmySeen) { lemmySeen = true; ev('card_seen', { where: 'lemmy-result' }); }
 }
