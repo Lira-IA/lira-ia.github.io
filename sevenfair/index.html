@@ -172,6 +172,14 @@ el.innerHTML='🎯 THE RANGE · LAST WEEK\'S TOP GUN: <b style="color:#ffd23f">'
 el.style.display='block';try{if(typeof window.afsa==='function')window.afsa('event','topgun_seen',{me:mine>=0?String(mine+1):'no',where:'park'})}catch(e){}
 }).catch(function(){})})();
 </script>
+<script>/* 30/11 (#339): what each ride unlocks if you play today (gold cart/crown on the Comet, gold sight/star on the Range). Looks only */
+(function(){try{var td=new Date().toISOString().slice(0,10),g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+var cp=g('comet.played'),rp=g('range.days');cp=Array.isArray(cp)?cp:[];rp=Array.isArray(rp)?rp:(rp&&typeof rp==='object'?Object.keys(rp):[]);
+var line=function(p,a,b,aw,bw){var n=p.length,t=p.indexOf(td)>=0;if(!n)return'';if(n>=3)return'<b>'+aw+' · '+bw+'</b> are yours';if(t)return n===2?'<b>'+aw+'</b> is yours · come back tomorrow for '+b:'come back tomorrow to unlock '+a;return'🔓 play today to unlock '+(n===1?a:b)};
+var put=function(sel,h,ride,n){var a=document.querySelector(sel);if(!a||!h)return;var d=document.createElement('div');d.className='s';d.style.fontWeight='700';if(ride==='range')d.style.color='#ffe7a3';d.innerHTML=h;a.appendChild(d);try{if(typeof window.afsa==='function')window.afsa('event','unlock_seen',{g:'park',ride:ride,n:n})}catch(e){}};
+put('a.ride[data-afsa-prop-ride="comet"]',line(cp,'the <b>GOLD CART</b>','a <b>CROWN</b> on your rider','✨ GOLD CART','👑 CROWN'),'comet',cp.length);
+put('a.ride[data-afsa-prop-ride="range"]',line(rp,'the <b>GOLD SIGHT</b>','the <b>SHERIFF\'S STAR</b>','✨ GOLD SIGHT','★ STAR'),'range',rp.length);
+}catch(e){}})();</script>
 <script>/* 28/11 (#202): a returning player sees their own last score on each ride, and that today's tracks are new */
 (function(){try{var D=864e5,td=new Date().toISOString().slice(0,10),yd=new Date(Date.now()-D).toISOString().slice(0,10),old=new Date(Date.now()-6*D).toISOString().slice(0,10);
 var g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
