@@ -727,4 +727,17 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
   anchor.parentNode.insertBefore(w, anchor.nextSibling);
 })();
 </script>
+<script>/* 30/11 #372: under START, the same rider and score written three times (week best, last week's top gun, yesterday) reads as clutter: keep the top gun line, hide yesterday when it only repeats it */
+(function () {
+  var tb = document.getElementById('tbest'); if (!tb || !window.MutationObserver) return;
+  var box = tb.parentNode, key = function (el) { var t = (el.textContent || '').toUpperCase(), n = (t.match(/[\d,]{3,}/) || [''])[0]; return /\bYOU\b|THAT WAS YOU/.test(t) ? '' : n; };
+  var run = function () {
+    var seen = {}, b = key(tb); if (b) seen[b] = (tb.textContent || '').toUpperCase();
+    ['topgun', 'tyday'].forEach(function (id) { var el = document.getElementById(id); if (!el) return; var k = key(el), t = (el.textContent || '').toUpperCase();
+      var dup = false; if (k && seen[k]) { var nm = t.match(/TOP GUN:\s*([A-Z0-9 \-]+?)\s*·/); dup = !!(nm && seen[k].indexOf(nm[1].trim()) >= 0); }
+      if (id === 'topgun') dup = false; el.style.display = dup ? 'none' : ''; if (!dup && k) seen[k] = t; });
+  };
+  new MutationObserver(run).observe(box, { childList: true, subtree: true, characterData: true }); run();
+})();
+</script>
 </body></html>
