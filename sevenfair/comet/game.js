@@ -230,6 +230,20 @@ const head = box(0.4, 0.38, 0.4, lam(cartCol.clone().offsetHSL(0.5, 0, 0.05)), 0
 box(0.42, 0.1, 0.06, lam(0x111122), 0, 0.74, -0.2, rider);
 const armL = add(new THREE.Group(), rider), armR = add(new THREE.Group(), rider); armL.position.set(-0.32, 0.42, 0); armR.position.set(0.32, 0.42, 0);
 box(0.13, 0.46, 0.13, lam(0xf2f2ff), 0, 0.2, -0.05, armL); box(0.13, 0.46, 0.13, lam(0xf2f2ff), 0, 0.2, -0.05, armR);
+/* 30/11 #337: something you only get by coming back. Day 2 played: the gold cart. Day 3: a crown on your rider. Looks only, never points (sim.js untouched) */
+const crownHat = new THREE.Group(); crownHat.visible = false; head.add(crownHat);
+{ const cm = lam(0xffd23f, 0x7a4f00); box(0.46, 0.1, 0.46, cm, 0, 0.25, 0, crownHat); for (const [x, z] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18], [0, -0.18], [0, 0.18]]) box(0.08, 0.16, 0.08, cm, x, 0.37, z, crownHat); }
+let looksN = 0;
+function applyLooks() { looksN = REC ? 0 : played().length; if (looksN >= 2) { bodyMat.color.setHex(0xffd23f); bodyMat.emissive.setHex(0xa86e00); } crownHat.visible = looksN >= 3; return looksN; }
+applyLooks();
+function unlockLine() {
+  if (REC) return '';
+  const p = played(), n = p.length, t = dayOf(Date.now()), newToday = p[p.length - 1] === t;
+  if (n <= 1) return '🔓 RIDE TOMORROW TO UNLOCK THE <b>GOLD CART</b>';
+  if (n === 2) return (newToday ? '✨ <b>GOLD CART UNLOCKED</b> · ' : '') + '🔓 A 3RD DAY PUTS A <b>CROWN ON YOUR RIDER</b>';
+  if (n === 3 && newToday) return '👑 <b>CROWN UNLOCKED</b> · IT STAYS ON YOUR RIDER';
+  return '';
+}
 const under = add(new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4.2), glowMat(0x2de2e6, 0.5)), cart); under.rotation.x = -Math.PI / 2; under.position.y = 0.06;
 const beamTexL = tex(64, 128, (c, w, h) => { const g = c.createLinearGradient(0, h, 0, 0); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(w * 0.38, h); c.lineTo(w * 0.62, h); c.lineTo(w, 0); c.lineTo(0, 0); c.fill(); });
 const headlight = add(new THREE.Mesh(new THREE.PlaneGeometry(4.4, 15, 1, 8), bend(basic({ map: beamTexL, color: 0xcfe8ff, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending, depthWrite: false }))), cart);
@@ -460,7 +474,7 @@ function showResult() {
   if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); } catch (err) { /* optional */ }
   const sc = R.score(), days = store.get('days', {}), before = days[rideDay] || 0, isBest = sc > before;
   if (!REC && !R.demo) try { const A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode('daily', { won: true, score: Math.min(999999, Math.round(sc)), puzzleId: 'comet-' + trackNo(rideDay) })).catch(() => {}); } catch (err) { /* alldle is optional */ } // 28/11: rounds count for alldle's daily ritual and streaks
-  if (!REC) { markPlayed(rideDay); const l = store.get('last', {}); store.set('last', l.d === rideDay ? Object.assign(l, { s: Math.max(l.s || 0, sc) }) : { d: rideDay, s: sc }); }
+  if (!REC) { markPlayed(rideDay); const was = looksN; applyLooks(); const u = unlockLine(); if (u) ev('unlock_seen', { n: looksN, up: looksN > was && looksN >= 2 ? 1 : 0 }); const l = store.get('last', {}); store.set('last', l.d === rideDay ? Object.assign(l, { s: Math.max(l.s || 0, sc) }) : { d: rideDay, s: sc }); }
   if (isBest) { days[rideDay] = sc; const keep = {}; for (const d of weekDays(dayOf(Date.now()))) if (days[d]) keep[d] = days[d]; if (days[rideDay]) keep[rideDay] = days[rideDay]; store.set('days', keep); }
   $('hud').classList.remove('on');
   $('rtrack').textContent = "THE COMET #" + trackNo(rideDay) + " · TODAY'S TRACK";
@@ -512,7 +526,8 @@ function streakLine() {
   const el = $('rstreak'); if (!el) return;
   if (REC) { el.hidden = true; return; }
   const now = Date.now(), d = dayOf(now), n = streakTo(d), left = Date.parse(d) + DAY - now;
-  el.hidden = false; el.innerHTML = '🔥 STREAK <b>' + Math.max(1, n) + '</b> · TRACK #' + (trackNo(d) + 1) + ' IN <span class="cd">' + hms(left) + '</span>';
+  const u = unlockLine();
+  el.hidden = false; el.innerHTML = '🔥 STREAK <b>' + Math.max(1, n) + '</b> · TRACK #' + (trackNo(d) + 1) + ' IN <span class="cd">' + hms(left) + '</span>' + (u ? '<br>' + u : '');
 }
 /* end of a ride: a real peek at tomorrow's track, generated from tomorrow's seed with the same Course the ride uses */
 function trackFacts(day, M) {
@@ -877,7 +892,7 @@ function fitTitle(bk, out, wk) {
   /* 29/11: a rider who came back already knows the controls: hide the swipe box before dropping their own lines */
   const how = document.querySelector('#title .how'); let hh = 0;
   if (how && how.style.display !== 'none' && played().some((d) => d < today)) { how.style.display = 'none'; hh = 1; if (fits()) { if (!fitTitle.ev) { fitTitle.ev = 1; ev('title_fit', { dropped: 0, how: 1, h: innerHeight }); } return; } }
-  const rank = (h) => /DROP OFF|LEFT THE 7-DAY|YOU WEAR|NEW CROWN/.test(h) ? 6 : /THIS WEEK YOU|LEAD/.test(h) ? 5 : /YESTERDAY YOU/.test(h) ? 4.5 : /STREAK/.test(h) ? 4 : /YESTERDAY #/.test(h) ? 3 : /LAST TIME/.test(h) ? 2 : 1;
+  const rank = (h) => /DROP OFF|LEFT THE 7-DAY|YOU WEAR|NEW CROWN/.test(h) ? 6 : /THIS WEEK YOU|LEAD/.test(h) ? 5 : /YESTERDAY YOU/.test(h) ? 4.5 : /STREAK|UNLOCK/.test(h) ? 4 : /YESTERDAY #/.test(h) ? 3 : /LAST TIME/.test(h) ? 2 : 1;
   let items = out.map((h, i) => ({ h, i, r: rank(h) })), dropped = 0;
   while (items.length > 1 && !fits()) {
     let lo = 0; for (let k = 1; k < items.length; k++) if (items[k].r < items[lo].r || (items[k].r === items[lo].r && items[k].i > items[lo].i)) lo = k;
@@ -911,8 +926,9 @@ function titleText() {
     if (!ridden && l && l.d === yesterday(today) && l.s > 0) { out.push('YESTERDAY YOU SCORED <b>' + fmt(l.s) + '</b>' + ' · BEAT IT ON <b>#' + trackNo(today) + '</b>'); if (!titleText.yl) { titleText.yl = 1; ev('ylast_seen', { s: Math.round(l.s) }); } }  // 28/11: a rider back the next day sees their own number
     else if (!rv && l && l.d && l.d < today && l.s > 0) out.push('LAST TIME: <b>#' + trackNo(l.d) + '</b> · ' + fmt(l.s) + ' pts' + (l.r ? ' · #' + fmt(l.r) + ' of ' + fmt(l.of) : ''));  // the box above already names today's track
     if (rv) { out.push(rv); if (!titleText.rv) { titleText.rv = 1; ev('rival_seen', { rank: rv.indexOf('LEAD') > 0 ? 1 : 2 }); } }
-    if (!ridden && y >= 2) out.push('🔥 <b>' + y + '-DAY STREAK</b>, RIDE TODAY TO KEEP IT');
-    else if (!ridden && y === 1) out.push('🔥 RIDE TODAY TO START A <b>2-DAY STREAK</b>');
+    if (!ridden && y >= 2) out.push('🔥 <b>' + y + '-DAY STREAK</b>, RIDE TODAY TO KEEP IT' + (played().length === 2 ? ' · 🔓 <b>CROWN</b>' : ''));
+    else if (!ridden && y === 1) out.push('🔥 RIDE TODAY TO START A <b>2-DAY STREAK</b>' + (played().length === 1 ? ' · 🔓 <b>GOLD CART</b>' : played().length === 2 ? ' · 🔓 <b>CROWN</b>' : ''));
+    if (!ridden && y === 0 && (played().length === 1 || played().length === 2)) out.push('🔓 RIDE TODAY TO UNLOCK ' + (played().length === 1 ? 'THE <b>GOLD CART</b>' : 'A <b>CROWN ON YOUR RIDER</b>'));
     else if (ridden && streakTo(today) >= 2) out.push('🔥 <b>' + streakTo(today) + '-DAY STREAK</b> · COME BACK TOMORROW');
     bk.hidden = REC || !out.length; bk.innerHTML = out.join('<br>');
     const cs = bk.querySelector('.crownshare'); if (cs && !cs.dataset.on) { cs.dataset.on = 1; if (!titleText.cs) { titleText.cs = 1; ev('crownshare_seen', { ride: 'comet' }); } cs.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); showOff(cs, '👑 I wear the crown of Sevenfair this week (' + fmt((boardData.royal || {}).p || 0) + ' pts on The Comet). Come and take it 👇', new URL('../crowns/?from=crown-share', location.href).href, 'comet'); }); } // 29/11 #328: the winner can show the crown to friends
