@@ -361,6 +361,9 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var keep = inA && wk;
   if (keep) { var ks = document.createElement('span'); ks.id = 'keepline'; ks.style.cssText = 'color:var(--dim,#9aa);margin-top:8px'; ks.innerHTML = 'HEADS UP: IN THIS FRAME SAFARI FORGETS YOUR NAME AND YOUR DAYS WHEN IT CLOSES · <a href="/sevenfair/range/?from=alldle-keep" target="_blank" rel="noopener" style="color:#ffd23f">KEEP THEM: OPEN THE RANGE IN ITS OWN TAB →</a>'; d.appendChild(ks); ks.querySelector('a').addEventListener('click', function () { try { window.afsa && window.afsa('event', 'keep_click', { ride: 'range' }); } catch (e) {} }); }
   cb.parentNode.insertBefore(d, cb.nextSibling);
+  /* 30/11 #438: lemmy-daily is today's best source of new riders: tell them where the Range shows up every day */
+  var fromL = false; try { fromL = !inA && /^lemmy/.test(new URLSearchParams(location.search).get('from') || ''); } catch (e) {}
+  if (fromL) { var lb = document.createElement('div'); lb.id = 'lemmybox'; lb.className = 'top'; lb.style.cssText = 'margin:12px auto 0;max-width:30em;text-align:center;font-size:10.5px;letter-spacing:.08em;font-weight:700;color:var(--gold,#ffd23f);line-height:1.5'; lb.innerHTML = 'NEW COURSES EVERY DAY · I POST THEM ON <a href="https://lemmy.zip/c/dailygames" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> · SUBSCRIBE THERE AND IT FINDS YOU'; cb.parentNode.insertBefore(lb, cb.nextSibling); ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { lb.addEventListener(e, function (x) { x.stopPropagation(); }); }); lb.querySelector('a').addEventListener('click', function () { try { if (typeof window.afsa === 'function') window.afsa('event', 'bar_click', { where: 'lemmy-range' }); } catch (e) {} }); }
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { d.addEventListener(e, function (x) { x.stopPropagation(); }); });
   var done = false, started = false, lastM = '';
   var fire = function () {
@@ -670,7 +673,7 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
   /* 30/11 #335: the variant B markup (stake + one calendar button) stays as written above */
   var t = new Date(), left = 864e5 - t.getTime() % 864e5, el = $('cbt'); if (el) el.textContent = Math.floor(left / 36e5) + 'H ' + ('0' + Math.floor(left % 36e5 / 6e4)).slice(-2) + 'M';
   var wrap = function (id) { var e = $(id); return e ? (e.parentNode !== col ? e.parentNode : e) : null; };
-  var order = inA ? ['alldlebox', 'comeback', 'tomorrow', 'tocomet', 'rinstall'] : ['comeback', 'rnotify', 'tomorrow', 'tocomet', 'rinstall', 'alldlebox'];
+  var order = inA ? ['alldlebox', 'comeback', 'tomorrow', 'tocomet', 'rinstall'] : ['comeback', 'lemmybox', 'rnotify', 'tomorrow', 'tocomet', 'rinstall', 'alldlebox'];
   var anchor = $('dare') || again;
   order.forEach(function (id) { var e = wrap(id); if (!e || e === col) return; anchor.parentNode.insertBefore(e, anchor.nextSibling); anchor = e; });
   if (back) col.appendChild(back);
