@@ -757,7 +757,9 @@ function pushLine() {
   if (Notification.permission === 'denied') { b.hidden = true; const r0 = $('remind'); if (r0 && !REC) r0.style.display = ''; return; }
   const on = store.get('push', '') && Notification.permission === 'granted';
   b.hidden = false; b.dataset.s = on ? 'on' : 'off';
-  b.innerHTML = on ? '🔔 YOU GET A PING WHEN A NEW TRACK IS OUT · <u>TURN OFF</u>' : '🔔 <u>NOTIFY ME WHEN TRACK #' + next + ' IS OUT</u> · ONCE A DAY, NO ACCOUNT';
+  const best = myDays()[dayOf(Date.now())] || 0;  // 1/12 #457: a real button with what is at stake (17 saw the text line on 30/11, 0 taps)
+  b.innerHTML = on ? '🔔 YOU GET A PING WHEN A NEW TRACK IS OUT · <u>TURN OFF</u>' : '🔔 <u>PING ME WHEN TRACK #' + next + ' OPENS</u><small>' + (best ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · #' + next + ' ADDS ON TOP' : 'ONE PING A DAY') + ' · NO ACCOUNT</small>';
+  if (!on && pushLine.seen !== ridesDone) { pushLine.seen = ridesDone; ev('push_seen', { where: 'result', first: Object.keys(myDays()).length <= 1 ? 'y' : 'n' }); }
   const r = $('remind'); if (r) r.style.display = 'none';
 }
 async function pushToggle(b = $('notify'), where = 'result') {
