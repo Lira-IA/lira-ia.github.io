@@ -719,12 +719,15 @@ const pushOk = () => { try { return !REC && 'serviceWorker' in navigator && 'Pus
 const isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|Snapchat|Line\//i.test(navigator.userAgent); // 29/11: in-app browsers can't add to the home screen
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+const PUSH_ASK = /[?&]push=1/.test(location.search) && !FRAMED;  // 30/11 #402: opened from alldle's frame to switch the ping on
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
 function pushLine() {
   const b = $('notify'); if (!b) return;
   const key = boardData && boardData.push_key, next = trackNo(dayOf(Date.now())) + 1;
   if (!key || !CFG.api || REC) { b.hidden = true; return; }
   if (inApp()) { b.hidden = true; return; }
+  if (FRAMED && !isIOS()) { b.hidden = false; b.dataset.s = 'frame'; b.innerHTML = '🔔 <u>GET A PING WHEN TRACK #' + next + ' IS OUT</u> ↗ · OPENS THE PARK IN A NEW TAB'; const r = $('remind'); if (r) r.style.display = 'none'; return; }  // 30/11 #402: a framed page can't ask for notifications
   if (isIOS() && !standalone()) { b.hidden = false; b.dataset.s = 'ios'; b.innerHTML = '🔔 WANT A PING WHEN #' + next + ' IS OUT? ON IPHONE: SHARE → ADD TO HOME SCREEN, THEN OPEN IT FROM THERE'; return; }
   if (!pushOk()) { b.hidden = true; return; }
   if (Notification.permission === 'denied') { b.hidden = true; const r0 = $('remind'); if (r0 && !REC) r0.style.display = ''; return; }
@@ -756,12 +759,12 @@ async function pushToggle(b = $('notify'), where = 'result') {
     store.set('push', dayOf(Date.now())); ev('push_on', { where }); pushLine(); titlePush();
   } catch (e) { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; }
 }
-{ const b = $('notify'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); pushToggle(); }); }
+{ const b = $('notify'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.s === 'frame') { ev('push_frame', { where: 'result' }); try { window.open('/sevenfair/comet/?push=1&from=alldle-push', '_blank', 'noopener'); } catch (x) { /* popup blocked */ } return; } pushToggle(); }); }
 /* 30/11 (#401): a rider back on day 2+ gets the same ping offer on the title, before riding; hidden once on, denied, or if it would push TAP TO RIDE off screen */
 function titlePush() {
   const b = $('tpush'); if (!b) return;
-  const key = boardData && boardData.push_key, back = played().some((d) => d < today);
-  let show = !!(key && CFG.api && !REC && back && !inApp() && !(isIOS() && !standalone()) && pushOk() && Notification.permission === 'default' && !store.get('push', ''));
+  const key = boardData && boardData.push_key, back = PUSH_ASK || played().some((d) => d < today);
+  let show = !!(key && CFG.api && !REC && !FRAMED && back && !inApp() && !(isIOS() && !standalone()) && pushOk() && Notification.permission === 'default' && !store.get('push', ''));
   if (show && b.dataset.busy !== '1' && b.dataset.err !== '1') { const t = '🔔 <u>PING ME WHEN TRACK #' + (trackNo(today) + 1) + ' IS OUT</u>'; if (b.innerHTML !== t) b.innerHTML = t; }
   if (b.dataset.busy === '1' || b.dataset.err === '1') show = true;
   b.hidden = !show;

@@ -397,7 +397,10 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var key = '', b = document.createElement('button'); b.id = 'rnotify'; b.type = 'button'; b.hidden = true;
   var w = document.createElement('div'); w.appendChild(b); host.parentNode.insertBefore(w, host.nextSibling);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (x) { x.stopPropagation(); }); });
+  var framed = true; try { framed = window.top !== window.self; } catch (e) {}
+  var ask = /[?&]push=1/.test(location.search) && !framed;  // 30/11 #402: opened from alldle's frame to switch the ping on
   var line = function () {
+    if (key && framed && !ios) { b.hidden = false; b.dataset.s = 'frame'; b.innerHTML = '🔔 <u>GET A PING WHEN TOMORROW\'S COURSES ARE OUT</u> ↗ · OPENS THE PARK IN A NEW TAB'; return; }  // a framed page can't ask for notifications
     if (!key || (ios && !standalone) || !ok() || Notification.permission === 'denied') { b.hidden = true; return; }
     var on = get('push') && Notification.permission === 'granted';
     b.hidden = false; b.dataset.s = on ? 'on' : 'off';
@@ -418,14 +421,14 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
       });
     }).catch(function () { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; b.dataset.err = '1'; });
   };
-  b.addEventListener('click', function () { tap(b, 'result'); });
+  b.addEventListener('click', function () { if (b.dataset.s === 'frame') { ev('push_frame', { ride: 'range', where: 'result' }); try { window.open('/sevenfair/range/?push=1&from=alldle-push', '_blank', 'noopener'); } catch (e) {} return; } tap(b, 'result'); });
   /* 30/11 (#401): back on day 2+, the same offer on the title screen, before the round; hidden if it would push START off screen */
   var tb = document.createElement('button'); tb.id = 'tpush'; tb.type = 'button'; tb.hidden = true; tb.className = 'tpush';
   var tbh = document.getElementById('tbest'); if (tbh) tbh.parentNode.insertBefore(tb, tbh.nextSibling);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { tb.addEventListener(e, function (x) { x.stopPropagation(); }); });
   var back = function () { var t = new Date().toISOString().slice(0, 10), r, c; try { r = JSON.parse(localStorage.getItem('range.days')); } catch (e) {} try { c = JSON.parse(localStorage.getItem('comet.played')); } catch (e) {} var d = (r ? (Array.isArray(r) ? r : Object.keys(r)) : []).concat(Array.isArray(c) ? c : []); return d.some(function (x) { return x < t; }); };
   var tseen = false, tline = function () {
-    var show = !!(key && tb.parentNode && back() && !(ios && !standalone) && ok() && Notification.permission === 'default' && !get('push'));
+    var show = !!(key && tb.parentNode && !framed && (ask || back()) && !(ios && !standalone) && ok() && Notification.permission === 'default' && !get('push'));
     if (tb.dataset.s === 'busy' || tb.dataset.err === '1') show = true;
     else if (show) tb.innerHTML = '🔔 <u>PING ME WHEN TOMORROW\'S COURSES ARE OUT</u>';
     tb.hidden = !show;
