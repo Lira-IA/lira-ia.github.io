@@ -575,11 +575,18 @@ function nextLine() {
 /* 28/11: one ask for tomorrow, right under RIDE AGAIN, with the time left: the same ask was in the peek and at the bottom */
 function askHead() {
   const rh = $('rmhd'); if (!rh) return; const now = Date.now(), left = Date.parse(dayOf(now)) + DAY - now, n = trackNo(dayOf(now)) + 1;
-  rh.textContent = '🔔 TRACK #' + n + ' IN ' + Math.floor(left / 36e5) + 'H ' + String(Math.floor(left % 36e5 / 6e4)).padStart(2, '0') + 'M · WANT A NUDGE?';
+  /* 29/11 #329 variant B: 0 taps on 11 views of 'WANT A NUDGE?' with two equal buttons. Now the ask says what is at stake
+     (today's points + tomorrow's add up) and offers one action: a calendar nudge tomorrow at the hour you play */
+  const mine = myDays(), best = mine[dayOf(now)] || 0, nd = Object.keys(mine).length;
+  const t = new Date(now + DAY); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
+  const hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+  const lead = best ? (nd <= 1 ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · TRACK #' + n + ' ADDS ON TOP' : 'DAY ' + nd + ' BANKED · TRACK #' + n + ' ADDS ON TOP') : 'TRACK #' + n + ' IS A NEW TRACK';
+  rh.innerHTML = '🔔 ' + lead + '<small>OPENS IN ' + Math.floor(left / 36e5) + 'H ' + String(Math.floor(left % 36e5 / 6e4)).padStart(2, '0') + 'M · SAME TRACK FOR EVERYONE</small>';
+  const ct = $('rmcalt'); if (ct) ct.textContent = 'REMIND ME TOMORROW AT ' + hm;
 }
 let askSeen = '';
 function askCount() { // counted once per result screen: which ask was shown, to a first-day rider or not
-  if (REC) return; const r = $('remind'), nb = $('notify'), kind = nb && !nb.hidden ? 'push-' + nb.dataset.s : r && r.style.display !== 'none' && r.offsetParent ? 'remind' : 'none';
+  if (REC) return; const r = $('remind'), nb = $('notify'), kind = nb && !nb.hidden ? 'push-' + nb.dataset.s : r && r.style.display !== 'none' && r.offsetParent ? 'remind-b' : 'none';
   const k = ridesDone + kind; if (askSeen === k) return; askSeen = k;
   ev('ask_seen', { kind, first: Object.keys(myDays()).length <= 1 ? 'y' : 'n', framed: IN_ALLDLE ? 'y' : 'n' });
 }
