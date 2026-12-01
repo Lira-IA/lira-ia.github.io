@@ -507,9 +507,19 @@ const IN_ALLDLE = (() => { try { if (window.top === window.self) return false; c
 /* 30/11 #436: lemmy-daily is the best source of new riders (5 of 10 today). Tell them where tomorrow's track shows up: the same community, every morning. */
 const FROM_LEMMY = (() => { try { return /^lemmy/.test(new URLSearchParams(location.search).get('from') || ''); } catch (e) { return false; } })();
 let lemmySeen = false;
+/* 1/12 #494: the post names only riders in the week's top 50 (the board the server shows): say so, and say how far #50 is */
+function lemmyTop() {
+  const el = document.querySelector('#lemmybox .lbtop'); if (!el) return;
+  const w = (boardData && boardData.week) || [], rk = you && you.rank, last = w.length >= 50 ? w[49] : null;
+  let t = "THAT POST NAMES WHO RODE TODAY IN THE WEEK'S TOP 50";
+  if (rk && rk <= 50) t += ' · YOU ARE #' + rk + ' · LOOK FOR <b class="lbname"></b>';
+  else if (rk && last && you.p) t += ' · #50 HAS ' + fmt(last.p) + ' PTS, YOU HAVE ' + fmt(you.p) + ' · EVERY DAY ADDS UP';
+  else t += ' · LOOK FOR <b class="lbname"></b>';
+  el.innerHTML = t; const nb = el.querySelector('.lbname'); if (nb) nb.textContent = riderName;
+}
 function lemmyLine() {
   const st = document.querySelector('#result .stats'); if (!st || !FROM_LEMMY || REC) return;
-  let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="' + LEMMY_C + '" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> EVERY DAY · SUBSCRIBE THERE AND IT FINDS YOU' + (Date.now() >= Date.UTC(2026, 11, 1) ? '<br>THAT POST NAMES EVERYONE WHO RODE TODAY · LOOK FOR <b class="lbname"></b>' : '') + '</span>'; { const nb = el.querySelector('.lbname'); if (nb) nb.textContent = riderName; } /* 1/12 #451: the snapshots start 30/11, first named post 2/12 */ el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); });
+  let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="' + LEMMY_C + '" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> EVERY DAY · SUBSCRIBE THERE AND IT FINDS YOU' + (Date.now() >= Date.UTC(2026, 11, 1) ? '<br><span class="lbtop"></span>' : '') + '</span>'; /* 1/12 #451: the snapshots start 30/11, first named post 2/12 */ el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); });
     /* 30/11 #441: !dailygames lives on pasted results. One tap: the grid in a code block (as the community asks), then the thread opens */
     const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'share'; cb.id = 'lemmycopy'; cb.style.cssText = 'display:block;margin:10px auto 0;font-size:12px'; cb.textContent = '📋 COPY MY RESULT FOR !DAILYGAMES';
     ['pointerdown', 'touchstart', 'mousedown'].forEach((k) => cb.addEventListener(k, (e) => e.stopPropagation()));
@@ -526,6 +536,7 @@ function lemmyLine() {
     });
     el.appendChild(cb); }
   if (el.previousElementSibling !== st) st.parentNode.insertBefore(el, st.nextSibling);
+  lemmyTop();
   if (!lemmySeen) { lemmySeen = true; ev('card_seen', { where: 'lemmy-result' }); }
 }
 let ritualSeen = false;
@@ -724,7 +735,7 @@ function submit(score, endP) {
     try {
       fetch(CFG.api, { method: 'POST', body, keepalive: body.length < 60000 }).then((r) => r.json()).then((j) => {
         done(j && j.ok ? 'ok' : 'refused'); if (!j || !j.ok) return; you = j.you; try { const l = store.get('last', {}); if (you && you.rank && l.d === rideDay) store.set('last', Object.assign(l, { r: you.rank, of: you.of })); if (you && you.rank && you.p > 0) store.set('wkr', { d: dayOf(Date.now()), r: you.rank, of: you.of, p: you.p }); } catch (e) { /* no memory */ } if (you && you.n && cleanName(you.n) !== riderName) { nameEl.value = ''; nameEl.placeholder = 'NAME NOT ALLOWED · PICK ANOTHER'; } boardData = Object.assign(boardData || {}, { week: (j.week || []) });
-        if (mode === 'result') { rankLine(); drawBoard(); if (you && you.rank <= 5) SFX.best(); }
+        if (mode === 'result') { rankLine(); drawBoard(); lemmyTop(); if (you && you.rank <= 5) SFX.best(); }
       }).catch(() => { done('err'); /* offline: the ride still counts on this phone */ });
     } catch (e) { /* same */ }
     return;
