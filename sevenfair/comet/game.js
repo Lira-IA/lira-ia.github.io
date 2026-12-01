@@ -358,6 +358,7 @@ const unlock = () => { if (!AU.on) return; auInit(); if (AU.ctx && mode === 'rid
 for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) window.addEventListener(ev, unlock, { passive: true });
 
 // ---------- state ----------
+let fpsN = 0, fpsT = 0;
 let mode = 'title';            // title | ride | crash | result | paused
 let R = null, prevS = 0, acc = 0, lastT = 0, clock = 0;
 let today = dayOf(Date.now()), rideDay = today;
@@ -495,6 +496,7 @@ function showResult() {
   const big = $('rscore'), t0 = performance.now(); (function up(now) { const k = clamp((now - t0) / 650, 0, 1), e = 1 - Math.pow(1 - k, 3); big.textContent = fmt(sc * e); if (k < 1 && mode === 'result') requestAnimationFrame(up); else big.textContent = fmt(sc); })(t0);
   if (isBest && before > 0) SFX.best();
   const endP = { score: sc < 100 ? '0-99' : sc < 500 ? '100-499' : sc < 2000 ? '500-1999' : '2000+', ride_n: ridesDone };
+  { const f = fpsT > 0.5 ? fpsN / fpsT : 0; endP.fps = f === 0 ? '?' : f >= 50 ? '50+' : f >= 30 ? '30-49' : f >= 15 ? '15-29' : '<15'; fpsN = 0; fpsT = 0; }
   try { const cr = R.course.rows[R.ri - 1], k = cr && cr.k >= 0 ? cr.k : -1; endP.cause = R.cause === S.GATE ? 'gate' : R.cause === S.HURDLE ? 'wall' : R.cause === S.BEAM ? 'beam' : 'other'; endP.obs = k < 0 ? '?' : k < 6 ? '0-5' : k === 6 ? '6 first wall' : k < 12 ? '7-11' : k === 12 ? '12 first beam' : k < 18 ? '13-17' : k < 30 ? '18-29' : k < 48 ? '30-47' : '48+'; } catch (err) { /* 1/12: where a ride ends, to see why 35% of first rides stop under 500 */ }
   if (isBest || (CFG.api && !you)) submit(sc, endP);    // every new best, and the first ride of a visit so the rider sees their place
   else ev('ride_end', Object.assign({ sent: 'no' }, endP));
@@ -1203,6 +1205,7 @@ let recT = 0;
 function frame(now) {
   if (!REC) requestAnimationFrame(frame);
   if (!lastT) lastT = now;
+  if (mode === 'ride' && now > lastT) { fpsN++; fpsT += Math.min(0.5, (now - lastT) / 1000); } // 1/12 #536: frame rate during the ride
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   if (mode === 'paused') return;
   clock += dt;
