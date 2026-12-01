@@ -240,7 +240,7 @@ function unlockLine() {
   if (REC) return '';
   const p = played(), n = p.length, t = dayOf(Date.now()), newToday = p[p.length - 1] === t;
   if (n <= 1) return '🔓 RIDE TOMORROW TO UNLOCK THE <b>GOLD CART</b>';
-  if (n === 2) return (newToday ? '✨ <b>GOLD CART UNLOCKED</b> · ' : '') + '🔓 A 3RD DAY PUTS A <b>CROWN ON YOUR RIDER</b>';
+  if (n === 2) return CHALLENGE_ON ? (newToday ? '✨ <b>GOLD CART UNLOCKED</b>' : '') : (newToday ? '✨ <b>GOLD CART UNLOCKED</b> · ' : '') + '🔓 A 3RD DAY PUTS A <b>CROWN ON YOUR RIDER</b>';
   if (n === 3 && newToday) return '👑 <b>CROWN UNLOCKED</b> · IT STAYS ON YOUR RIDER';
   return '';
 }
@@ -684,7 +684,7 @@ function challengeLine() {
     const n = Object.keys(myDays()).length, today = !!myDays()[dayOf(Date.now())];
     if (!challengeLine.ev) { challengeLine.ev = 1; ev('challenge_seen', { days: Math.min(3, n) }); }
     if (n >= 3) return '<br>🎯 WEEK CHALLENGE <b style="color:#ffd23f">DONE</b> · ' + n + ' DAYS · YOUR NAME IS IN TOMORROW\'S POST';
-    return '<br>🎯 WEEK CHALLENGE: RIDE 3 DIFFERENT DAYS · <b style="color:#ffd23f">' + n + '/3</b>' + (today ? ' · NEXT: TOMORROW\'S TRACK' : '');
+    return '<br>🎯 WEEK CHALLENGE: RIDE 3 DIFFERENT DAYS · <b style="color:#ffd23f">' + n + '/3</b>' + (today ? ' · NEXT: TOMORROW\'S TRACK' : '') + (played().length < 3 ? ' · DAY 3 = 👑 ON YOUR RIDER' : '');
   } catch (e) { return ''; }
 }
 /* 29/11 (#312): 53 alldle riders, 0 came back on a 2nd day. On the 7-day board the days add up: show a first-day rider what one more day like today is worth */
