@@ -149,7 +149,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   window.rangeNoGL = show;
 })();</script>
 <script>window.RANGE_CONFIG = { park: "SEVENFAIR", home: "../", api: "https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park" };</script>
-<script type="module" src="game.js?v=17"></script>
+<script type="module" src="game.js?v=18"></script>
 <script>/* 29/11: who won yesterday's course, from yesterday.json (Lira's snapshot of the week board at 23:58 UTC) */
 (function(){var yd=new Date(Date.now()-864e5).toISOString().slice(0,10);fetch('../yesterday.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(y){var g=y&&y.day===yd&&y.range&&y.range.top&&y.range.top[0];if(!g||!(g.p>0))return;var me='';try{var t=JSON.parse(localStorage.getItem('comet.token')||'""'),n=JSON.parse(localStorage.getItem('comet.name')||'""');me=String(n||'').toUpperCase().trim()||(t?'SHOOTER-'+String(t).slice(0,4).toUpperCase():'')}catch(e){}var i=-1;y.range.top.forEach(function(x,k){if(i<0&&x.n===me)i=k});var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var f=function(n){return Number(n).toLocaleString('en-US')};var el=document.createElement('div');el.id='tyday';el.style.cssText='margin-top:6px;font-size:12px;letter-spacing:.06em;color:#9fe8ff';el.innerHTML="YESTERDAY'S TOP GUN: <b>"+esc(g.n)+'</b> · '+f(g.p)+(i===0?' · THAT WAS YOU':i>0?' · YOU CAME <b>#'+(i+1)+'</b>':y.range.players>1?' · '+y.range.players+' SHOOTERS':'');var tb=document.getElementById('tbest');if(tb)tb.insertAdjacentElement('afterend',el);if(typeof window.afsa==='function')window.afsa('event','yday_seen',{ride:'range',me:i>=0?'y':'n'})}).catch(function(){})})();
 </script>
