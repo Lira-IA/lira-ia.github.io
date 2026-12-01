@@ -511,6 +511,9 @@ let lemmySeen = false;
 function lemmyTop() {
   const el = document.querySelector('#lemmybox .lbtop'); if (!el) return;
   const w = (boardData && boardData.week) || [], rk = you && you.rank, last = w.length >= 50 ? w[49] : null;
+  const yn = boardData && boardData.yesterday && Array.isArray(boardData.yesterday.names);
+  /* 1/12 #501: once the GET carries yesterday.names (proposal #13) the post names every rider of the day, not just the top 50 */
+  if (yn) { el.innerHTML = 'THAT POST NAMES EVERYONE WHO RODE TODAY · LOOK FOR <b class="lbname"></b>'; const nb0 = el.querySelector('.lbname'); if (nb0) nb0.textContent = riderName; return; }
   let t = "THAT POST NAMES WHO RODE TODAY IN THE WEEK'S TOP 50";
   if (rk && rk <= 50) t += ' · YOU ARE #' + rk + ' · LOOK FOR <b class="lbname"></b>';
   else if (rk && last && you.p) t += ' · #50 HAS ' + fmt(last.p) + ' PTS, YOU HAVE ' + fmt(you.p) + ' · EVERY DAY ADDS UP';
