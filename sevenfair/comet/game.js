@@ -779,12 +779,19 @@ const standalone = () => { try { return matchMedia('(display-mode: standalone)')
 const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 const PUSH_ASK = /[?&]push=1/.test(location.search) && !FRAMED;  // 30/11 #402: opened from alldle's frame to switch the ping on
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+function rmPushLine(b) { // 2/12 #597: the ping as one line inside the remind box
+  const r = $('remind'); let pl = $('rmpush'); if (pl || !r) return pl;
+  pl = document.createElement('a'); pl.id = 'rmpush'; pl.className = 'rmtg'; pl.href = '#';
+  const row = r.querySelector('.rmrow'); row && row.nextSibling ? r.insertBefore(pl, row.nextSibling) : r.appendChild(pl);
+  pl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); if (b.dataset.s === 'frame') { ev('push_frame', { where: 'result-line' }); try { window.open('/sevenfair/comet/?push=1&from=alldle-push', '_blank', 'noopener'); } catch (x) { /* popup blocked */ } return; } pushToggle(b, 'result-line'); });
+  return pl;
+}
 function pushLine() {
   const b = $('notify'); if (!b) return; { const p0 = $('rmpush'); if (p0) p0.hidden = true; }
   const key = boardData && boardData.push_key, next = trackNo(dayOf(Date.now())) + 1;
   if (!key || !CFG.api || REC) { b.hidden = true; return; }
   if (inApp()) { b.hidden = true; return; }
-  if (FRAMED && !isIOS()) { b.hidden = false; b.dataset.s = 'frame'; b.innerHTML = '🔔 <u>GET A PING WHEN TRACK #' + next + ' IS OUT</u> ↗ · OPENS THE PARK IN A NEW TAB'; const r = $('remind'); if (r) r.style.display = 'none'; return; }  // 30/11 #402: a framed page can't ask for notifications
+  if (FRAMED && !isIOS()) { b.hidden = true; b.dataset.s = 'frame'; const r = $('remind'); if (r && !REC) r.style.display = ''; const pf = rmPushLine(b); if (pf) { pf.hidden = false; pf.textContent = '🔔 or a browser ping when track #' + next + ' opens ↗ (new tab)'; } return; }  // 30/11 #402: a framed page can't ask for notifications; 2/12 #599: on alldle the remind box stays (seen-remind riders came back 5x more)
   if (isIOS() && !standalone()) { b.hidden = false; b.dataset.s = 'ios'; b.innerHTML = '🔔 WANT A PING WHEN #' + next + ' IS OUT? ON IPHONE: SHARE → ADD TO HOME SCREEN, THEN OPEN IT FROM THERE'; return; }
   if (!pushOk()) { b.hidden = true; return; }
   if (Notification.permission === 'denied') { b.hidden = true; const r0 = $('remind'); if (r0 && !REC) r0.style.display = ''; return; }
@@ -793,7 +800,7 @@ function pushLine() {
      Now the box always shows, and the ping is one more line inside it */
   b.dataset.s = on ? 'on' : 'off'; b.hidden = true;
   const r = $('remind'); if (r && !REC) r.style.display = '';
-  let pl = $('rmpush'); if (!pl && r) { pl = document.createElement('a'); pl.id = 'rmpush'; pl.className = 'rmtg'; pl.href = '#'; const row = r.querySelector('.rmrow'); row && row.nextSibling ? r.insertBefore(pl, row.nextSibling) : r.appendChild(pl); pl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pushToggle(b, 'result-line'); }); }
+  const pl = rmPushLine(b);
   if (pl) pl.hidden = false;
   if (pl) pl.textContent = on ? '🔔 browser ping is on · turn off' : '🔔 or a browser ping when track #' + next + ' opens →';
   if (!on && pushLine.seen !== ridesDone) { pushLine.seen = ridesDone; ev('push_seen', { where: 'result-line', first: Object.keys(myDays()).length <= 1 ? 'y' : 'n' }); }
