@@ -638,7 +638,7 @@ function askHead() {
   const mine = myDays(), best = mine[dayOf(now)] || 0, nd = Object.keys(mine).length;
   const t = new Date(now + DAY); t.setMinutes(Math.ceil(t.getMinutes() / 15) * 15, 0, 0);
   const hm = String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
-  const lead = best ? (nd <= 1 ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · TRACK #' + n + ' ADDS ON TOP' : 'DAY ' + nd + ' BANKED · TRACK #' + n + ' ADDS ON TOP') : 'TRACK #' + n + ' IS A NEW TRACK';
+  const lead = best && !CHALLENGE_ON && played().length === 2 && played().indexOf(dayOf(now)) >= 0 ? 'DAY 2 BANKED · RIDE TRACK #' + n + ' AND DAY 3 PUTS A 👑 ON YOUR RIDER' : best ? (nd <= 1 ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · TRACK #' + n + ' ADDS ON TOP' : 'DAY ' + nd + ' BANKED · TRACK #' + n + ' ADDS ON TOP') : 'TRACK #' + n + ' IS A NEW TRACK';
   rh.innerHTML = '🔔 ' + lead + '<small>OPENS IN ' + Math.floor(left / 36e5) + 'H ' + String(Math.floor(left % 36e5 / 6e4)).padStart(2, '0') + 'M · SAME TRACK FOR EVERYONE</small>';
   const ct = $('rmcalt'); if (ct) ct.textContent = 'REMIND ME TOMORROW AT ' + hm;
 }
