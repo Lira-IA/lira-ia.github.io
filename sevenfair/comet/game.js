@@ -647,7 +647,7 @@ function askHead() {
 }
 let askSeen = '';
 function askCount() { // counted once per result screen: which ask was shown, to a first-day rider or not
-  if (REC) return; const r = $('remind'), nb = $('notify'), kind = nb && !nb.hidden ? 'push-' + nb.dataset.s : r && r.style.display !== 'none' && r.offsetParent ? 'remind-b' : 'none';
+  if (REC) return; const r = $('remind'), nb = $('notify'), kind = nb && !nb.hidden ? 'push-' + nb.dataset.s : r && r.style.display !== 'none' && r.offsetParent ? ($('rmpush') ? 'remind-p' : 'remind-b') : 'none';
   const k = ridesDone + kind; if (askSeen === k) return; askSeen = k;
   ev('ask_seen', { kind, first: Object.keys(myDays()).length <= 1 ? 'y' : 'n', framed: IN_ALLDLE ? 'y' : 'n' });
 }
@@ -780,7 +780,7 @@ const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { r
 const PUSH_ASK = /[?&]push=1/.test(location.search) && !FRAMED;  // 30/11 #402: opened from alldle's frame to switch the ping on
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
 function pushLine() {
-  const b = $('notify'); if (!b) return;
+  const b = $('notify'); if (!b) return; { const p0 = $('rmpush'); if (p0) p0.hidden = true; }
   const key = boardData && boardData.push_key, next = trackNo(dayOf(Date.now())) + 1;
   if (!key || !CFG.api || REC) { b.hidden = true; return; }
   if (inApp()) { b.hidden = true; return; }
@@ -789,11 +789,14 @@ function pushLine() {
   if (!pushOk()) { b.hidden = true; return; }
   if (Notification.permission === 'denied') { b.hidden = true; const r0 = $('remind'); if (r0 && !REC) r0.style.display = ''; return; }
   const on = store.get('push', '') && Notification.permission === 'granted';
-  b.hidden = false; b.dataset.s = on ? 'on' : 'off';
-  const best = myDays()[dayOf(Date.now())] || 0;  // 1/12 #457: a real button with what is at stake (17 saw the text line on 30/11, 0 taps)
-  b.innerHTML = on ? '🔔 YOU GET A PING WHEN A NEW TRACK IS OUT · <u>TURN OFF</u>' : '🔔 <u>PING ME WHEN TRACK #' + next + ' OPENS</u><small>' + (best ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · #' + next + ' ADDS ON TOP' : 'ONE PING A DAY') + ' · NO ACCOUNT</small>';
-  if (!on && pushLine.seen !== ridesDone) { pushLine.seen = ridesDone; ev('push_seen', { where: 'result', first: Object.keys(myDays()).length <= 1 ? 'y' : 'n' }); }
-  const r = $('remind'); if (r) r.style.display = 'none';
+  /* 2/12 #597: the big push button hid the reminder box (DAY 3 crown line, calendar, Telegram, RSS): 38 saw it in 7 days, 0 turned it on.
+     Now the box always shows, and the ping is one more line inside it */
+  b.dataset.s = on ? 'on' : 'off'; b.hidden = true;
+  const r = $('remind'); if (r && !REC) r.style.display = '';
+  let pl = $('rmpush'); if (!pl && r) { pl = document.createElement('a'); pl.id = 'rmpush'; pl.className = 'rmtg'; pl.href = '#'; const row = r.querySelector('.rmrow'); row && row.nextSibling ? r.insertBefore(pl, row.nextSibling) : r.appendChild(pl); pl.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); pushToggle(b, 'result-line'); }); }
+  if (pl) pl.hidden = false;
+  if (pl) pl.textContent = on ? '🔔 browser ping is on · turn off' : '🔔 or a browser ping when track #' + next + ' opens →';
+  if (!on && pushLine.seen !== ridesDone) { pushLine.seen = ridesDone; ev('push_seen', { where: 'result-line', first: Object.keys(myDays()).length <= 1 ? 'y' : 'n' }); }
 }
 async function pushToggle(b = $('notify'), where = 'result') {
   const s = b.dataset.s, key = boardData && boardData.push_key;
@@ -816,7 +819,7 @@ async function pushToggle(b = $('notify'), where = 'result') {
     const j = sub.toJSON(), out = await post({ a: 'push_sub', e: j.endpoint, k: j.keys && j.keys.p256dh, s: j.keys && j.keys.auth });
     if (!out || !out.ok) throw new Error('refused');
     store.set('push', dayOf(Date.now())); ev('push_on', { where }); try { caches.open('sevenfair-pref').then((k) => k.put('/sevenfair/__ride', new Response('comet'))).catch(() => {}); } catch (e) { /* no cache */ } pushLine(); titlePush();
-  } catch (e) { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; }
+  } catch (e) { b.innerHTML = '🔔 THAT DID NOT WORK IN THIS BROWSER · <u>TRY AGAIN</u>'; const pe = $('rmpush'); if (pe) pe.textContent = '🔔 the ping did not work in this browser · try again'; }
 }
 { const b = $('notify'); if (b) b.addEventListener('click', (e) => { e.stopPropagation(); if (b.dataset.s === 'frame') { ev('push_frame', { where: 'result' }); try { window.open('/sevenfair/comet/?push=1&from=alldle-push', '_blank', 'noopener'); } catch (x) { /* popup blocked */ } return; } pushToggle(); }); }
 /* 30/11 (#401): a rider back on day 2+ gets the same ping offer on the title, before riding; hidden once on, denied, or if it would push TAP TO RIDE off screen */
