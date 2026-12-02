@@ -738,7 +738,12 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
   }).catch(function () {});
 })();
 </script>
-<script>/* 28/11 #204 */(function(){var go=document.getElementById('go'),bar=document.getElementById('bar');
+<script>/* 2/12 #585: how long the alley takes to load on real devices, and who leaves before START */
+(function(){var t0=Date.now(),done=false,sent=false,B=function(s){return s<3?'<3':s<6?'3-6':s<10?'6-10':s<20?'10-20':'20+'},ev=function(n,p){try{window.afsa&&afsa('event',n,p)}catch(e){}};
+var dev=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
+function chk(){if(done)return;if(document.body.dataset.mode!=='loading'){done=true;var s=(Date.now()-t0)/1000;ev('range_ready',{s:B(s),dev:dev});return}setTimeout(chk,250)}chk();
+function leave(){if(done||sent)return;sent=true;var s=(Date.now()-t0)/1000,b=document.getElementById('bar');ev('range_loadleave',{s:B(s),pct:String(Math.round((parseInt(b&&b.style.width)||0)/10)*10),dev:dev})}
+addEventListener('pagehide',leave);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')leave()});})();</script><script>/* 28/11 #204 */(function(){var go=document.getElementById('go'),bar=document.getElementById('bar');
 function tick(){if(document.body.dataset.mode!=='loading'){go.textContent='START';return}var w=parseInt(bar&&bar.style.width)||0;go.textContent='LOADING '+w+'%';setTimeout(tick,250)}tick();
 var f=document.getElementById('fatal');if(f&&window.MutationObserver)new MutationObserver(function(){if(f.hidden||f.querySelector('a'))return;document.body.classList.add('rfail');var a=document.createElement('a');a.href='../comet/?from=range-fail';a.textContent='THE COMET RUNS ON THIS DEVICE: PLAY IT INSTEAD →';f.appendChild(document.createElement('br'));f.appendChild(a);try{window.afsa&&afsa('event','range_fail',{ride:'range'})}catch(e){}}).observe(f,{attributes:true,childList:true});})();</script><script>/* 29/11 (#272): the week's top gun is taken on Monday 00:00 UTC: say how long is left and the gap to #1 (end screen and title) */
 (function () {
