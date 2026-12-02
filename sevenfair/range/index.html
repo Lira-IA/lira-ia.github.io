@@ -738,7 +738,11 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
   }).catch(function () {});
 })();
 </script>
-<script>/* 2/12 #585: how long the alley takes to load on real devices, and who leaves before START */
+<script>/* 2/12 #589: a slow line gets offered the light ride instead of losing the visitor */
+(function(){var go=document.getElementById('go');if(!go)return;setTimeout(function(){if(document.body.dataset.mode!=='loading')return;var bar=document.getElementById('bar'),w=parseInt(bar&&bar.style.width)||0;if(w>=85)return;
+var a=document.createElement('a');a.id='slowcomet';a.href='../comet/?from=range-slow';a.textContent='SLOW LINE? THE COMET IS READY IN 3 S →';a.style.cssText='display:block;margin:12px auto 0;color:var(--pink,#ff4f9a);font:700 13px/1.3 "Chakra Petch",sans-serif;letter-spacing:.06em;text-decoration:underline;pointer-events:auto';
+a.addEventListener('click',function(){try{window.afsa&&afsa('event','range_slow_comet',{pct:String(Math.round((parseInt(bar&&bar.style.width)||0)/10)*10)})}catch(e){}});go.parentNode.insertBefore(a,go.nextSibling);
+(function hide(){if(document.body.dataset.mode!=='loading'){a.remove();return}setTimeout(hide,300)})();},8000);})();</script><script>/* 2/12 #585: how long the alley takes to load on real devices, and who leaves before START */
 (function(){var t0=Date.now(),done=false,sent=false,B=function(s){return s<3?'<3':s<6?'3-6':s<10?'6-10':s<20?'10-20':'20+'},ev=function(n,p){try{window.afsa&&afsa('event',n,p)}catch(e){}};
 var dev=matchMedia('(pointer:coarse)').matches?'touch':'mouse';
 function chk(){if(done)return;if(document.body.dataset.mode!=='loading'){done=true;var s=(Date.now()-t0)/1000;ev('range_ready',{s:B(s),dev:dev});return}setTimeout(chk,250)}chk();
