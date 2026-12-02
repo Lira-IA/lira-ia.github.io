@@ -50,6 +50,7 @@ body:not([data-mode="title"]) #title, body:not([data-mode="over"]) #over, body:n
 #bonus.on { animation: pop 1.1s ease-out; }
 #streak { left: max(20px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); font-family: Bungee, sans-serif; font-size: 15px; color: var(--cyan); letter-spacing: .04em; }
 .touch #streak { bottom: auto; top: max(14px, env(safe-area-inset-top)); }
+@media (max-width: 480px) { .touch #streak { top: calc(max(14px, env(safe-area-inset-top)) + 62px); } } /* 2/12 #567: a 360px copriva SCORE */
 #call { left: 0; right: 0; top: 24%; text-align: center; font-family: Bungee, sans-serif; font-size: clamp(20px, 5vw, 34px); color: #fff; text-shadow: 0 0 16px var(--pink), 0 2px 8px rgba(0,0,0,.9); opacity: 0; }
 #call.on { animation: call 1.1s ease-out; } @keyframes call { 0% { opacity: 0; transform: scale(1.5); } 14% { opacity: 1; transform: none; } 70% { opacity: 1; } 100% { opacity: 0; } }
 /* 2/12 #562: on a computer, the controls in big letters during the countdown (11 of 22 quits happen in the first 10 s, mostly on computers) */
