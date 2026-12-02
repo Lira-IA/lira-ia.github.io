@@ -680,13 +680,13 @@ function rankLine() {
   el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + (twoDayLine() || chaseLine()) + crownChase() + challengeLine();
 }
 /* 1/12 #542: week challenge (D2 candidate), OFF until CHALLENGE_ON is flipped; ?challenge=1 shows it for testing. 3 different days in the 7 that count, from this phone's own days */
-const CHALLENGE_ON = false || /[?&]challenge=1/.test(location.search);
+const CHALLENGE_ON = true || /[?&]challenge=1/.test(location.search);
 function challengeLine() {
   try {
     if (!CHALLENGE_ON) return '';
     const n = Object.keys(myDays()).length, today = !!myDays()[dayOf(Date.now())];
     if (!challengeLine.ev) { challengeLine.ev = 1; ev('challenge_seen', { days: Math.min(3, n) }); }
-    if (n >= 3) return '<br>🎯 WEEK CHALLENGE <b style="color:#ffd23f">DONE</b> · ' + n + ' DAYS · YOUR NAME IS IN TOMORROW\'S POST';
+    if (n >= 3) return '<br>🎯 WEEK CHALLENGE <b style="color:#ffd23f">DONE</b> · ' + n + ' DAYS · 👑 ON YOUR RIDER · KEEP IT GOING TOMORROW';
     return '<br>🎯 WEEK CHALLENGE: RIDE 3 DIFFERENT DAYS · <b style="color:#ffd23f">' + n + '/3</b>' + (today ? ' · NEXT: TOMORROW\'S TRACK' : '') + (played().length < 3 ? ' · DAY 3 = 👑 ON YOUR RIDER' : '');
   } catch (e) { return ''; }
 }
