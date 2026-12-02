@@ -524,7 +524,7 @@ function lemmyTop() {
   el.innerHTML = t; const nb = el.querySelector('.lbname'); if (nb) nb.textContent = riderName;
 }
 function lemmyLine() {
-  const st = document.querySelector('#result .stats'); if (!st || !FROM_LEMMY || REC) return;
+  const st = document.querySelector('#result .stats'); if (!st || !FROM_LEMMY || REC || true) return; /* 2/12: !dailygames posts paused while the community decides about the bot */
   let el = $('lemmybox'); if (!el) { el = document.createElement('div'); el.id = 'lemmybox'; el.className = 'alldle top'; el.innerHTML = '<span>NEW TRACK EVERY MORNING · I POST #' + (trackNo(dayOf(Date.now())) + 1) + ' ON <a href="' + LEMMY_C + '" target="_blank" rel="noopener" style="color:#ffd23f;text-decoration:underline">!DAILYGAMES</a> EVERY DAY · SUBSCRIBE THERE AND IT FINDS YOU' + (Date.now() >= Date.UTC(2026, 11, 1) ? '<br><span class="lbtop"></span>' : '') + '</span>'; /* 1/12 #451: the snapshots start 30/11, first named post 2/12 */ el.querySelector('a').addEventListener('click', (e) => { e.stopPropagation(); ev('bar_click', { where: 'lemmy-result' }); });
     /* 30/11 #441: !dailygames lives on pasted results. One tap: the grid in a code block (as the community asks), then the thread opens */
     const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'share'; cb.id = 'lemmycopy'; cb.style.cssText = 'display:block;margin:10px auto 0;font-size:12px'; cb.textContent = '📋 COPY MY RESULT FOR !DAILYGAMES';
