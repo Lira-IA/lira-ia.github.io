@@ -566,6 +566,8 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
     else if (n === 3 && p[p.length - 1] === D(0)) t = '★ <b>SHERIFF\'S STAR UNLOCKED</b> · IT STAYS IN YOUR CORNER';
     var was = 0; try { was = +localStorage.getItem('range.looks') || 0; } catch (e) {}
     looks(); ol.innerHTML = t; ol.hidden = !t;
+    /* 2/12 #580: the reminder box says what tomorrow is worth to a 2-day shooter */
+    var cbh = document.querySelector('#comeback > b'); if (cbh) { if (!cbh.dataset.orig) cbh.dataset.orig = cbh.innerHTML; cbh.innerHTML = n === 2 && today ? 'DAY 2 BANKED · SHOOT TOMORROW AND DAY 3 EARNS THE ★ SHERIFF\'S STAR' : cbh.dataset.orig; }
     if (t) ev('unlock_seen', { n: n, up: n > was && n >= 2 && n <= 3 ? 1 : 0, g: 'range' });
     try { localStorage.setItem('range.looks', String(Math.max(was, n))); } catch (e) {}
   };
