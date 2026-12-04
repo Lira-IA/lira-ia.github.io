@@ -162,7 +162,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
  var ev=function(n,p){try{if(typeof window.afsa==='function')window.afsa('event',n,p||{})}catch(e){}};
  var played=function(){try{var a=JSON.parse(localStorage.getItem('range.days')||'[]');return Array.isArray(a)&&a.indexOf(dOf(Date.now()))>=0}catch(e){return false}};
  var nextK=function(){var t=dOf(Date.now()),o=null;try{o=JSON.parse(localStorage.getItem('range.endk')||'null')}catch(e){}return o&&o.d===t?Math.min(30,(o.k|0)+1):1};
- window.__rday=function(){var t=dOf(Date.now());if(!played()){document.body.dataset.endless='today';return t}var k=nextK();try{localStorage.setItem('range.endk',JSON.stringify({d:t,k:k}))}catch(e){}document.body.dataset.endless='past';return dOf(Date.now()-k*DAY)};
+ window.__rday=function(){var t=dOf(Date.now());window.__rlastday=t;if(!played()){document.body.dataset.endless='today';return t}var k=nextK();try{localStorage.setItem('range.endk',JSON.stringify({d:t,k:k}))}catch(e){}document.body.dataset.endless='past';return (window.__rlastday=dOf(Date.now()-k*DAY))};
  var gold='display:block;margin:10px auto 0;max-width:22em;text-decoration:none;text-align:center;background:#ffd23f;color:#120a2a;font-size:20px;line-height:1.1;padding:11px 8px;border-radius:10px';
  window.__rendless=function(past,day,score,prev){
   var ag=document.getElementById('again'),k=nextK(),nd=nice(dOf(Date.now()-k*DAY)),rb=document.getElementById('rbest'),rl=document.getElementById('rline');
@@ -415,12 +415,12 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var fire = function () {
     var m = document.body.dataset.mode;
     try { var AS = window.alldle; if (AS && AS.screen && m && m !== lastM) AS.screen(m); } catch (e) {} lastM = m;
-    if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode('daily', { puzzleId: 'range-' + new Date().toISOString().slice(0, 10), repeatable: true }); } catch (e) {} }
+    if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode(window.__RE ? 'endless' : 'daily', { puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), repeatable: true }); } catch (e) {} }
     if (m !== 'over') { done = false; return; }
     started = false;
     if (done) return; done = true;
     var sc = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
-    try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode('daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + new Date().toISOString().slice(0, 10), resultGrid: (function () { try { var ln = String((document.getElementById('rline') || {}).textContent || ''), h = /(\d+) hits/.exec(ln), a = /(\d+)% accuracy/.exec(ln), k = /best streak (\d+)/.exec(ln); if (!h || !a) return undefined; var t = Math.max(0, Math.min(10, Math.round(+a[1] / 10))); return ('🟩'.repeat(t) + '⬛'.repeat(10 - t) + '\n🎯 ' + h[1] + '  ⚡ ' + (k ? k[1] : 0)).slice(0, 400); } catch (e) { return undefined; } })() })).catch(function () {}); } catch (e) {}
+    try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode(window.__RE ? 'endless' : 'daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), resultGrid: (function () { try { var ln = String((document.getElementById('rline') || {}).textContent || ''), h = /(\d+) hits/.exec(ln), a = /(\d+)% accuracy/.exec(ln), k = /best streak (\d+)/.exec(ln); if (!h || !a) return undefined; var t = Math.max(0, Math.min(10, Math.round(+a[1] / 10))); return ('🟩'.repeat(t) + '⬛'.repeat(10 - t) + '\n🎯 ' + h[1] + '  ⚡ ' + (k ? k[1] : 0)).slice(0, 400); } catch (e) { return undefined; } })() })).catch(function () {}); } catch (e) {}
     if (fromA || inA) try { if (typeof window.afsa === 'function') window.afsa('event', 'ritual_seen', { ride: 'range', framed: inA ? 'y' : 'n' }); } catch (e) {}
     if (keep) try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_seen', { ride: 'range' }); } catch (e) {}
   };
