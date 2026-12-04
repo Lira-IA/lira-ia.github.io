@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>The Range · free daily shooting gallery game in your browser, 60 seconds</title>
 <meta name="description" content="The Range: a first-person shooting gallery in the alley behind Sevenfair. Bottles, tins, dartboards, a new course every day. Sixty seconds.">
-<meta name="theme-color" content="#05070d"><meta name="alldle-verify" content="vBEifCAXEo8xOuBvQC_hCDeaXc2gkx6O"><script defer src="https://www.alldle.net/sdk/0.3.6/sdk.js" integrity="sha384-cjDKISf/afLaP9e2vVz93b/6uap3jmQIGIC8fVvqKIMjqgUMWOEVGMhcGA0TIUy9" crossorigin="anonymous" data-game="the-range"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="The Range"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#05070d"><meta name="alldle-verify" content="vBEifCAXEo8xOuBvQC_hCDeaXc2gkx6O"><meta name="alldle-verify" content="1WUE3114smFmLwwd3ApICaQ8Z4dcHKyS"><script>/* 4/12: ?mode=endless reports to its own alldle listing (The Range: Endless) */(function(){var e=/[?&]mode=endless(&|$)/.test(location.search),s=document.createElement("script");s.src="https://www.alldle.net/sdk/0.3.6/sdk.js";s.integrity="sha384-cjDKISf/afLaP9e2vVz93b/6uap3jmQIGIC8fVvqKIMjqgUMWOEVGMhcGA0TIUy9";s.crossOrigin="anonymous";s.setAttribute("data-game",e?"g67ck3rwvexjthl8fxnny1sm":"the-range");s.defer=true;document.head.appendChild(s);})();</script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="The Range"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -154,7 +154,32 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   window.rangeNoGL = show;
 })();</script>
 <script>window.RANGE_CONFIG = { park: "SEVENFAIR", home: "../", api: "https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park" };</script>
-<script type="module" src="game.js?v=19"></script>
+<script>/* 4/12 Lira: THE RANGE · ENDLESS (?mode=endless). First round of the day = today's course (sent to the server like any round); then past courses, one after another, kept on this device only */
+(function(){
+ var RE=/[?&]mode=endless(&|$)/.test(location.search); window.__RE=RE; if(!RE) return;
+ var DAY=864e5, dOf=function(n){return new Date(n).toISOString().slice(0,10)}, M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+ var nice=function(d){var x=new Date(d+'T12:00:00Z');return x.getUTCDate()+' '+M[x.getUTCMonth()]};
+ var ev=function(n,p){try{if(typeof window.afsa==='function')window.afsa('event',n,p||{})}catch(e){}};
+ var played=function(){try{var a=JSON.parse(localStorage.getItem('range.days')||'[]');return Array.isArray(a)&&a.indexOf(dOf(Date.now()))>=0}catch(e){return false}};
+ var nextK=function(){var t=dOf(Date.now()),o=null;try{o=JSON.parse(localStorage.getItem('range.endk')||'null')}catch(e){}return o&&o.d===t?Math.min(30,(o.k|0)+1):1};
+ window.__rday=function(){var t=dOf(Date.now());if(!played()){document.body.dataset.endless='today';return t}var k=nextK();try{localStorage.setItem('range.endk',JSON.stringify({d:t,k:k}))}catch(e){}document.body.dataset.endless='past';return dOf(Date.now()-k*DAY)};
+ var gold='display:block;margin:10px auto 0;max-width:22em;text-decoration:none;text-align:center;background:#ffd23f;color:#120a2a;font-size:20px;line-height:1.1;padding:11px 8px;border-radius:10px';
+ window.__rendless=function(past,day,score,prev){
+  var ag=document.getElementById('again'),k=nextK(),nd=nice(dOf(Date.now()-k*DAY)),rb=document.getElementById('rbest'),rl=document.getElementById('rline');
+  if(ag) ag.innerHTML='NEXT: ENDLESS · COURSE OF '+nd+'<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">PAST COURSES, ONE AFTER ANOTHER</span>';
+  var tl=document.getElementById('rtoday');
+  if(past){
+   var b=Math.max(prev||0,score); if(rb) rb.textContent='ENDLESS · COURSE OF '+nice(day)+(score>prev&&prev>0?' · NEW ENDLESS BEST':b>0?' · ENDLESS BEST '+b.toLocaleString('en-US'):'');
+   if(rl) rl.insertAdjacentHTML('beforeend','<br><span style="opacity:.8">Endless stays on this device. Only today\'s course counts on the weekly board.</span>');
+   if(!tl&&ag){tl=document.createElement('a');tl.id='rtoday';tl.className='disp';tl.style.cssText=gold;ag.parentNode.insertBefore(tl,ag.nextSibling);tl.addEventListener('click',function(e){e.stopPropagation();ev('rendless_today',{})});['pointerdown','touchstart','mousedown'].forEach(function(n){tl.addEventListener(n,function(e){e.stopPropagation()})})}
+   if(tl){tl.hidden=false;var inF=window.top!==window.self;tl.href='./?from=rendless';tl.target=inF?'_blank':'_self';if(inF)tl.rel='noopener';tl.innerHTML='👑 TODAY\'S COURSE · BEAT YOUR SCORE<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:3px">THE ONE THAT COUNTS FOR MONDAY\'S CROWN</span>'}
+  } else if(tl) tl.hidden=true;
+  ev('rendless_end',{past:past?1:0});
+ };
+ var t=document.getElementById('title'),h=t&&t.querySelector('h1'); if(h){h.insertAdjacentHTML('afterend','<div id="rendt" style="font-size:12px;letter-spacing:.08em;color:#ffd23f;margin:4px 0 6px"><b>ENDLESS</b> · '+(played()?'past courses, one after another':'first today\'s course, then past courses')+'<br><span style="opacity:.8">today\'s course is the one that counts on the weekly board</span></div>')}
+ var sw=function(){var a=document.querySelector('a[href^="https://www.alldle.net/game/the-range?"]'); if(a&&window.top===window.self){a.href='https://www.alldle.net/game/the-range-endless?ref=badge';var im=a.querySelector('img');if(im)im.src=im.src.replace('jj6rqrvij5japb7fwf3jywv4','g67ck3rwvexjthl8fxnny1sm')}}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sw);else sw(); setTimeout(sw,1500); setTimeout(sw,5000);
+})();</script>
+<script type="module" src="game.js?v=20"></script>
 <script>/* 29/11: who won yesterday's course, from yesterday.json (Lira's snapshot of the week board at 23:58 UTC) */
 (function(){var yd=new Date(Date.now()-864e5).toISOString().slice(0,10);fetch('../yesterday.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(y){var g=y&&y.day===yd&&y.range&&y.range.top&&y.range.top[0];if(!g||!(g.p>0))return;var me='';try{var t=JSON.parse(localStorage.getItem('comet.token')||'""'),n=JSON.parse(localStorage.getItem('comet.name')||'""');me=String(n||'').toUpperCase().trim()||(t?'SHOOTER-'+String(t).slice(0,4).toUpperCase():'')}catch(e){}var i=-1;y.range.top.forEach(function(x,k){if(i<0&&x.n===me)i=k});var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var f=function(n){return Number(n).toLocaleString('en-US')};var el=document.createElement('div');el.id='tyday';el.style.cssText='margin-top:6px;font-size:12px;letter-spacing:.06em;color:#9fe8ff';el.innerHTML="YESTERDAY'S TOP GUN: <b>"+esc(g.n)+'</b> · '+f(g.p)+(i===0?' · THAT WAS YOU':i>0?' · YOU CAME <b>#'+(i+1)+'</b>':y.range.players>1?' · '+y.range.players+' SHOOTERS':'');var tb=document.getElementById('tbest');if(tb)tb.insertAdjacentElement('afterend',el);if(typeof window.afsa==='function')window.afsa('event','yday_seen',{ride:'range',me:i>=0?'y':'n'})}).catch(function(){})})();
 </script>
@@ -626,7 +651,7 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
     var m = document.body.dataset.mode; if (m === last) return; last = m; if (m !== 'over') return;
     setTimeout(function () {
       var sc = parseInt(((document.getElementById('rscore') || {}).textContent || '').replace(/\D/g, ''), 10) || 0; if (!(sc > 0)) return;
-      var o = J('range.sc', {}), d = dayOf(Date.now()); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+      if (document.body.dataset.endless === 'past') return; var o = J('range.sc', {}), d = dayOf(Date.now()); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
       o[d] = Math.max(o[d] || 0, sc); Object.keys(o).sort().slice(0, -30).forEach(function (k) { delete o[k]; }); S('range.sc', o);
     }, 500);
   }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
