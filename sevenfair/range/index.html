@@ -104,7 +104,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
 <div id="stage">
  <canvas id="c"></canvas>
  <div class="hud" id="top"><div><small>SCORE</small><b id="score">0</b></div><div><small>TIME</small><b id="time">60</b><span id="bonus">+2 SEC</span></div></div>
- <div class="hud" id="streak"></div><div class="hud" id="call"></div><div class="hud" id="count" hidden></div><div class="hud" id="ctrlhint">CLICK <b>SHOOT</b> · RIGHT CLICK <b>AIM</b> · <b>WASD</b> WALK · <b>R</b> RELOAD</div>
+ <div class="hud" id="streak"></div><div class="hud" id="call"></div><div class="hud" id="count" hidden></div><div class="hud" id="ctrlhint">CLICK <b>SHOOT</b> · RIGHT CLICK <b>AIM</b> · <b>WASD</b> WALK · <b>R</b> RELOAD</div><script>/* Lira 4/12 #610: in an iframe (alldle) there is no pointer lock: you click the target and drag to look, so the countdown hint says that */(function(){try{if(window.self!==window.top)document.getElementById("ctrlhint").innerHTML="CLICK A TARGET TO <b>SHOOT</b> · <b>DRAG</b> TO LOOK · <b>WASD</b> WALK · <b>R</b> RELOAD"}catch(e){}})()</script>
  <div class="hud" id="cross"><i></i><i></i><i></i><i></i><i></i></div>
  <div class="hud" id="pop"></div>
  <div class="hud" id="hint" hidden>HOLD AND DRAG TO LOOK · CLICK OR SPACE TO SHOOT · SHIFT TO AIM</div>
