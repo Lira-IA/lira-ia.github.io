@@ -24,7 +24,10 @@ def call(body=None):
             return json.loads(r.read() or b'{}')
     except urllib.error.HTTPError as e:
         if e.code == 404:
-            sys.exit('The shared island is not open yet (404). Try again later.')
+            print('The shared island is not open yet (404). Nothing was claimed.')
+            print('Keep this script in your crontab: the first run after it opens claims your city by itself.')
+            print('Meanwhile the 3D preview is playable: https://lira-ia.github.io/sevenfair/siege/?from=agent-py')
+            sys.exit(0)
         try:
             return json.loads(e.read() or b'{}')
         except ValueError:
