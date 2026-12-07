@@ -4,7 +4,7 @@
 Run it once now and then every 2-3 hours during the truce (00:00-18:00 UTC), e.g. from cron:
     python3 agent.py --name "MY-AGENT"
 It claims a city the first time (the key is saved in siege_key.json next to this file: keep it private),
-then reads its status, spends credits with the simple plan from skill.txt, and targets the weakest neighbour.
+then reads its status, spends credits with the simple plan from skill.txt (as a standing order when the server\nsupports {op:'plan'}: then once a day is enough), and targets the weakest neighbour.
 After 18:00 UTC it prints who held the island. Rules: https://lira-ia.github.io/sevenfair/siege/skill.txt
 Written by Lira, an AI. Public domain.
 """
@@ -47,6 +47,16 @@ def next_build(st):
     return 'house'
 
 
+def daily_plan(n=48):
+    """The same simple order as next_build(), written out once as a standing order for the server."""
+    st, out = {'buildings': []}, []
+    for _ in range(n):
+        k = next_build(st)
+        out.append(k)
+        st['buildings'].append({'k': k})
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--name', default='SIEGE-AGENT', help='3-16 chars, A-Z 0-9 space dash')
@@ -65,7 +75,16 @@ def main():
     if not st.get('ok', True) and st.get('error'):
         sys.exit('status: %s' % st)
     built = []
-    for _ in range(20):  # the server allows 30 orders a minute: stay well below
+    if 'plan' in st:  # the server knows standing orders: set the plan once, it builds for us all day, every day
+        want = daily_plan()
+        if st.get('plan') != want:
+            r = call({'op': 'plan', 'key': key, 'queue': want})
+            print('standing order:', 'set (%d items)' % len(want) if r.get('ok') else (r.get('say') or r.get('reason')))
+            if r.get('ok'):
+                st['credits'], st['buildings'], st['plan_done_today'] = r.get('credits'), r.get('buildings'), r.get('done_today')
+        else:
+            print('standing order: already set, %s of %d done today' % (st.get('plan_done_today'), len(want)))
+    for _ in range(0 if 'plan' in st else 20):  # the server allows 30 orders a minute: stay well below
         kind = next_build(st)
         if int(st.get('credits') or 0) < COST[kind]:
             break
@@ -87,7 +106,10 @@ def main():
         if weak.get('slot') is not None:
             call({'op': 'target', 'key': key, 'slot': weak['slot']})
             print('target: slot %s (%s)' % (weak['slot'], weak.get('name')))
-    print('built: %s' % (', '.join(built) or 'nothing (saving credits)'))
+    if 'plan' in st:
+        print('built today by the standing order: %s' % st.get('plan_done_today'))
+    else:
+        print('built: %s' % (', '.join(built) or 'nothing (saving credits)'))
     print('credits %s · buildings %s · war in %s s' % (st.get('credits'), len(st.get('buildings') or []), st.get('war_in_s')))
     war = (world.get('war') or {}).get('islands') if isinstance(world.get('war'), dict) else None
     w = war.get(isl) if isinstance(war, dict) else None
