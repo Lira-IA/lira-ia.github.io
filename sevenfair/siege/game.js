@@ -318,7 +318,7 @@ function riderToken() {
 async function api(body) {
   const r = await fetch(API, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
-  if (!r.ok && !j) throw new Error('http ' + r.status); return j;
+  if ((!r.ok && (!j || !body)) || !j) throw new Error('http ' + r.status); return j;
 }
 const OWN = { agent: 'AGENT', person: 'PERSON', house: 'HOUSE' };
 function shCities(list) { const out = []; for (let s = 0; s < 4; s++) out.push((list || []).find((c) => c.slot === s) || { slot: s, name: 'HOUSE', owner: 'house', buildings: [] }); return out; }
@@ -351,7 +351,7 @@ function shMerge(cities) {
 }
 function shIsland(d) { return (d.islands || []).find((i) => i.island === SH.island) || null; }
 async function shLoad(first) {
-  const d = await api(); SH.data = d; SH.at = Date.now();
+  const d = await api(); if (!d || !d.phase || !Array.isArray(d.islands)) throw new Error('not the island'); SH.data = d; SH.at = Date.now();
   const isl = shIsland(d), w = d.war && d.war.islands && d.war.islands[String(SH.island)];
   if (d.phase === 'war' && w && !SH.war && !SH.done) { shStartWar(w, d.war.day); }
   else if (!SH.war) { if (first || !S.shared) shLayout(isl ? isl.cities : [], true); else shMerge(isl ? isl.cities : []); }
@@ -403,7 +403,7 @@ function shHud() {
     for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k];
     bar.hidden = false; if (take) take.hidden = true;
   } else {
-    $('credits').textContent = '—'; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
+    $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
     bar.hidden = true; if (take) take.hidden = !!SH.mine;
   }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
@@ -426,7 +426,7 @@ async function shBuild(kind) {
     else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); }
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
-function shCam() { const s = SH.mine && SH.mine.island === SH.island ? SH.mine.slot : null; if (s == null) { cam.tx = 0; cam.tz = 0; cam.dist = MOBILE ? 1100 : 950; return; } const F = FACTIONS[s]; cam.tx = F.x * (MOBILE ? 0.85 : 0.55); cam.tz = F.z * (MOBILE ? 0.85 : 0.55); cam.px = F.x + 37.5 * Math.sign(-F.x || 1); cam.pz = F.z + 122 * Math.sign(-F.z || 1); cam.dist = MOBILE ? 620 : 520; }
+function shCam() { const s = SH.mine && SH.mine.island === SH.island ? SH.mine.slot : null; if (s == null) { cam.tx = 0; cam.tz = 0; cam.dist = MOBILE ? 1250 : 950; cam.pitch = MOBILE ? 0.95 : 0.75; return; } const F = FACTIONS[s]; cam.tx = F.x * (MOBILE ? 0.85 : 0.55); cam.tz = F.z * (MOBILE ? 0.85 : 0.55); cam.px = F.x + 37.5 * Math.sign(-F.x || 1); cam.pz = F.z + 122 * Math.sign(-F.z || 1); cam.dist = MOBILE ? 620 : 520; }
 window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server: SH.res || null, local: SH.war ? SH.war.result : null });
 async function shStart() {
   try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
@@ -453,5 +453,6 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__siege = { state: () => ({ phase: S.phase, t: S.t, tanks: S.tanks.length, buildings: S.b.length, over: S.over }) };
 $('boot').hidden = true;
-if (Q.has('shared')) shStart().then((ok) => { if (!ok) say('THE SHARED ISLAND IS NOT OPEN YET'); });
+// the shared island takes over as soon as its server answers; until then the preview keeps running (?preview forces it)
+if (!Q.has('preview')) shStart().then((ok) => { if (!ok && Q.has('shared')) say('THE SHARED ISLAND IS NOT OPEN YET'); });
 setTimeout(() => EV('siege_open', { lite: LITE ? 1 : 0 }), 2500);
