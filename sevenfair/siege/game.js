@@ -581,10 +581,11 @@ function endCard(on) {
   let c = $('endcard');
   if (!c) {
     c = document.createElement('div'); c.id = 'endcard'; c.hidden = true;
-    c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;pointer-events:auto;text-align:center;background:rgba(10,13,16,.97);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;width:min(86vw,440px);box-sizing:border-box;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
+    c.style.cssText = 'position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-height:calc(100% - 28px);overflow:auto;z-index:60;pointer-events:auto;text-align:center;background:rgba(10,13,16,.97);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;width:min(86vw,440px);box-sizing:border-box;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
     const a = document.createElement('a'); a.href = '/sevenfair/comet/?from=siege-end'; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = "PLAY TODAY'S COMET TRACK →"; a.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--gold,#e8c35a);color:#1b1608;font-weight:700;text-decoration:none';
     a.addEventListener('click', () => EV('siege_endcard_click', {}));
+    const hd = document.createElement('div'); hd.id = 'endhead'; hd.style.cssText = 'font:400 clamp(20px,5vw,30px)/1.1 var(--display,system-ui);letter-spacing:.04em;margin:2px 0 8px;color:#fff;text-wrap:balance';
     const p = document.createElement('div'); p.id = 'endtxt';
     const sh = document.createElement('button'); sh.type = 'button'; sh.id = 'endshare'; sh.textContent = 'SHARE';
     sh.style.cssText = 'display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#e9e4d8;font:700 12px var(--ui,system-ui);letter-spacing:.06em;cursor:pointer';
@@ -598,9 +599,9 @@ function endCard(on) {
       else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(done, () => { sh.textContent = url; });
       else sh.textContent = url;
     });
-    c.append(p, a, sh); $('stage').appendChild(c);
+    c.append(hd, p, a, sh); $('stage').appendChild(c);
   }
-  if (c.hidden === on) { c.hidden = !on; { const nt = document.querySelector('.hudbottom .note'); if (nt) nt.style.visibility = on ? 'hidden' : ''; } if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal && S.tal.k >= 2 ? 'DAY ' + S.tal.k + ' IN A ROW. ' : '') + (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '. THEIR GOVERNORS WILL BE TODAY\'S TOP 3 ON THE COMET.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0, streak: String(Math.min((S.tal && S.tal.k) || 0, 30)) }); } }
+  if (c.hidden === on) { c.hidden = !on; { const hb = document.querySelector('.hudbottom'); if (hb) hb.style.visibility = on ? 'hidden' : ''; const cl = $('call'); if (cl) cl.style.visibility = on ? 'hidden' : ''; } if (on) { $('endhead').textContent = S.winner ? (S.winner.def.human ? 'YOU HOLD THE ISLAND' : S.winner.def.name + ' HOLDS THE ISLAND') : (S.over ? 'NOBODY IS LEFT' : ''); $('endhead').hidden = !$('endhead').textContent; $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal && S.tal.k >= 2 ? 'DAY ' + S.tal.k + ' IN A ROW. ' : '') + (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '. THEIR GOVERNORS WILL BE TODAY\'S TOP 3 ON THE COMET.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0, streak: String(Math.min((S.tal && S.tal.k) || 0, 30)) }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('warnow').addEventListener('click', () => { if (!(SH && SH.on) && S.phase === 'build') { S.t = BUILD_SEC; EV('siege_warnow', { round: String(Math.min(S.round || 1, 9)) }); } });
