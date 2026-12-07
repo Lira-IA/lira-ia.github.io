@@ -483,7 +483,7 @@ function lostTxt(o) { const c = S.f[o.f].def, dx = o.x - c.x, dz = o.z - c.z, k 
 function fall(st) { st.alive = false; for (const t of S.tanks) if (t.f === st.def.id) t.hp = Math.min(t.hp, 1 + rnd() * 60), t.doomed = clock + rnd() * 6; say(st.def.name + (st.def.human ? 'R CAPITAL HAS FALLEN' : ' HAS FALLEN')); }
 
 const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) || 190;
-const WAR_FAST = Number(Q.get('fast')) || 2;
+const WAR_FAST = Number(Q.get('fast')) || 3;
 function sim(dt) {
   S.t += dt;
   if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
@@ -767,7 +767,7 @@ if (Q.has('skip')) { for (let i = 0; i < Number(Q.get('skip')) * 20; i++) { cloc
 if (Q.has('walk')) toggleCam();
 let last = performance.now(), hudT = 0;
 function frame(now) {
-  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? WAR_FAST : 1); /* 7/12 v22: preview war at 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
+  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? WAR_FAST : 1); /* 8/12 v28: preview war at 3x (7/12: 1 built, 0 of 2 reached the end card; ~100 s at 2x). v22: was 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
   while (left > 1e-4) { const dt = Math.min(0.05, left); left -= dt; clock += dt; if (SH.on) shSim(dt); else sim(dt); smoke.update(dt); fire.update(dt); }
   draw(); moveCamera(real); water.material.uniforms.time.value = clock * 0.5;
   if (now - hudT > 250) { hudT = now; hud(); } if (sayT > 0 && (sayT -= real) <= 0) $('call').hidden = true;
