@@ -719,7 +719,16 @@ function drawBoard() {
 function rankLine() {
   const el = $('rrank'); if (!you) { el.hidden = true; return; }
   el.hidden = false; el.classList.toggle('court', you.rank <= 5);
-  el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + (twoDayLine() || chaseLine()) + crownChase() + challengeLine();
+  el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + (twoDayLine() || chaseLine()) + crownChase() + challengeLine() + govLine();
+}
+/* 7/12 #695: the top 3 of each day's track govern a city on The Siege the next day. The server only says today's best, so: if your ride is today's best, say it */
+function govLine() {
+  try {
+    const t = boardData && boardData.today, mine = myDays()[dayOf(Date.now())] || 0;
+    if (!t || !(mine > 0) || mine < (Number(t.best) || 0)) return '';
+    if (!govLine.ev) { govLine.ev = 1; ev('gov_line', { where: 'comet' }); }
+    return '<br>⚔ <span style="color:#ffd23f">TODAY\'S BEST ON THIS TRACK IS YOURS</span> · HOLD IT TILL MIDNIGHT UTC AND TOMORROW YOU GOVERN A CITY ON <a href="../siege/?from=comet-gov" style="color:#ffd23f">THE SIEGE</a>';
+  } catch (e) { return ''; }
 }
 /* 1/12 #542: week challenge (D2 candidate), OFF until CHALLENGE_ON is flipped; ?challenge=1 shows it for testing. 3 different days in the 7 that count, from this phone's own days */
 const CHALLENGE_ON = true || /[?&]challenge=1/.test(location.search);
