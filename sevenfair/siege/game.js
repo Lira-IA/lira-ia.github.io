@@ -7,6 +7,8 @@ import { Water } from 'three/addons/objects/Water.js';
 const $ = (id) => document.getElementById(id);
 const EV = (n, p) => { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) { /* analytics optional */ } };
 const evOnce = {};
+// alldle SDK (only reports rounds; no personal data): preview rounds and watched wars
+const AL = (fn, ...args) => { try { if (window.alldle && typeof window.alldle[fn] === 'function') window.alldle[fn](...args); } catch (e) { /* optional */ } };
 const Q = new URLSearchParams(location.search);
 const MOBILE = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
 const LITE = Q.has('lite') || MOBILE;
@@ -424,6 +426,7 @@ let S = null;
 const cityRoot = new THREE.Group(); scene.add(cityRoot);
 function lotsOf(f) { const out = []; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { if (Math.abs(i) < 2 && Math.abs(j) < 2) continue; const x = i * LOT, z = j * LOT, d = Math.hypot(x, z); if (d < BASE_R - 8) out.push({ x: f.x + x, z: f.z + z, d: d + rnd() * 18, used: false }); } return out.sort((a, b) => a.d - b.d); }
 function newRound() {
+  AL('startMode', 'preview', { repeatable: true });
   cityRoot.clear(); S = { phase: 'build', t: 0, f: [], b: [], tanks: [], over: 0, round: (S ? S.round : 0) + 1 };
   for (const f of FACTIONS) {
     const st = { def: f, credits: 380, lots: lotsOf(f), alive: true, think: rnd() * 2, made: 0, target: null, auto: !f.human || autoPlay };
@@ -468,7 +471,7 @@ const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = 190;
 function sim(dt) {
   S.t += dt;
   if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
-  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
+  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
   if (S.over) { if (S.t > 14) newRound(); }
   for (const st of S.f) {
     if (!st.alive) continue; const h = count(st, 'house'), p = count(st, 'plant'), fa = count(st, 'factory');
@@ -626,6 +629,7 @@ function shStartWar(w, day) {
   SH.war = SH.M.createWar({ seed: w.seed, cities: w.cities }); SH.res = w.result; SH.day = day; SH.acc = 0; SH.done = false;
   const dd = String(day || ''); say('THE WAR OF ' + (+dd.slice(8, 10)) + ' ' + (['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][+dd.slice(5, 7) - 1] || ''));
   EV('siege_war_watch', { island: SH.island });
+  AL('startMode', 'war', { repeatable: true });
 }
 function shSim(dt) {
   S.t += dt;
@@ -649,6 +653,7 @@ function shSim(dt) {
   if (W.done && !SH.done) {
     SH.done = true; S.over = 1; const r = SH.res || W.result || {}, ws = r.winner_slot, wn = ws != null && S.f[ws] ? S.f[ws].def.name : null;
     say(wn ? wn + ' HOLDS THE ISLAND' : 'NOBODY HOLDS THE ISLAND'); shHud();
+    AL('completeMode', 'war', { won: !!(SH.mine && SH.mine.island === SH.island && ws === SH.mine.slot) });
   }
 }
 const fmtT = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(s % 60).padStart(2, '0'); };
@@ -686,7 +691,7 @@ async function shClaim() {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
     SH.mine = { key: out.key, island: out.island, slot: out.slot, name: out.name }; localStorage.setItem(LSK, JSON.stringify(SH.mine));
-    SH.island = out.island; EV('siege_claim', { island: out.island }); say(out.name + ' IS YOURS'); await shLoad(true); shCam();
+    SH.island = out.island; EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
 async function shBuild(kind) {
