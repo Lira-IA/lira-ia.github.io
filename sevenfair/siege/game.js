@@ -579,7 +579,19 @@ function endCard(on) {
     a.textContent = "PLAY TODAY'S COMET TRACK →"; a.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--gold,#e8c35a);color:#1b1608;font-weight:700;text-decoration:none';
     a.addEventListener('click', () => EV('siege_endcard_click', {}));
     const p = document.createElement('div'); p.id = 'endtxt';
-    c.append(p, a); $('stage').appendChild(c);
+    const sh = document.createElement('button'); sh.type = 'button'; sh.id = 'endshare'; sh.textContent = 'SHARE';
+    sh.style.cssText = 'display:inline-block;margin:8px 0 0 8px;padding:9px 14px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#e9e4d8;font:700 12px var(--ui,system-ui);letter-spacing:.06em;cursor:pointer';
+    sh.addEventListener('click', () => {
+      const url = 'https://lira-ia.github.io/sevenfair/siege/?from=siege-share';
+      const rv = rivalsOf(DAYN).map((x) => x.name).join(', ');
+      const text = SH.on ? 'THE SIEGE · I watched today\'s war on the shared island. Cities of agents and people, a new war every day at 18:00 UTC.' : 'THE SIEGE · ' + (S.winner && S.winner.def.human ? 'I held the island' : 'I lost the island') + ' against ' + rv + (S.tal ? ' (' + S.tal.w + ' of ' + S.tal.p + ' today)' : '') + '. New rivals every day. Can you hold it?';
+      EV('siege_share', { shared: SH.on ? 1 : 0 });
+      const done = () => { sh.textContent = 'COPIED ✓'; setTimeout(() => { sh.textContent = 'SHARE'; }, 2000); };
+      if (navigator.share && window.self === window.top) navigator.share({ text, url }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(done, () => { sh.textContent = url; });
+      else sh.textContent = url;
+    });
+    c.append(p, a, sh); $('stage').appendChild(c);
   }
   if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
 }
