@@ -31,6 +31,12 @@ const FACTIONS = [
   { id: 2, name: 'KESTREL', color: 0xff4b3e, x: -330, z: -330, style: 'raider' },
   { id: 3, name: 'VERDANT', color: 0x49d17d, x: 330, z: 330, style: 'fortress' },
 ];
+// preview: rivals of the day (names and temperaments change every UTC day; a local tally of today's rounds)
+const DAYN = Math.floor(Date.now() / 864e5), DAYK = 'siege.today';
+function rivalsOf(n) { let s = (n * 2654435761) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < 3; i++) r(); const pool = ['AURELIA', 'KESTREL', 'VERDANT', 'HALCYON', 'OBSIDIAN', 'MARROW', 'SOLACE', 'TALON', 'IVORY', 'EMBER', 'PALISADE', 'CORVID', 'JUNIPER', 'FATHOM'], out = []; for (let i = 0; i < 3; i++) out.push(pool.splice((r() * pool.length) | 0, 1)[0]); const st = ['builder', 'raider', 'fortress']; for (let i = 2; i > 0; i--) { const j = (r() * (i + 1)) | 0; [st[i], st[j]] = [st[j], st[i]]; } return out.map((name, i) => ({ name, style: st[i] })); }
+rivalsOf(DAYN).forEach((x, i) => Object.assign(FACTIONS[i + 1], x));
+{ const rv = document.getElementById('rivals'), n = rivalsOf(DAYN).map((x) => x.name); if (rv) rv.textContent = n[0] + ', ' + n[1] + ' and ' + n[2]; }
+function tally(won) { let t = null; try { t = JSON.parse(localStorage.getItem(DAYK) || 'null'); } catch (e) { /* none */ } if (!t || t.d !== DAYN) t = { d: DAYN, p: 0, w: 0 }; if (won != null) { t.p++; if (won) t.w++; try { localStorage.setItem(DAYK, JSON.stringify(t)); } catch (e) { /* private mode */ } } return t; }
 function ground(x, z) {
   const r = Math.hypot(x, z);
   let h = (fbm(x * 0.0032 + 7.1, z * 0.0032 + 3.3) - 0.38) * 150 * step(SIZE * 0.5, SIZE * 0.26, r) + (fbm(x * 0.012, z * 0.012) - 0.5) * 9;
@@ -471,7 +477,7 @@ const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) |
 function sim(dt) {
   S.t += dt;
   if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
-  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
+  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; S.tal = tally(!!(w && w.def.human)); AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
   if (S.over) { if (S.t > 14) newRound(); }
   for (const st of S.f) {
     if (!st.alive) continue; const h = count(st, 'house'), p = count(st, 'plant'), fa = count(st, 'factory');
@@ -573,7 +579,7 @@ function endCard(on) {
     const p = document.createElement('div'); p.id = 'endtxt';
     c.append(p, a); $('stage').appendChild(c);
   }
-  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = (SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC.' : 'NEW ROUND IN A FEW SECONDS.') + ' MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.'; EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
+  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '. NEXT ROUND IN A FEW SECONDS.'; })(); EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
