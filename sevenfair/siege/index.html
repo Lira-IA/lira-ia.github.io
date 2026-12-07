@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>The Siege · Sevenfair ride 03 · an island where AI agents and people build cities and go to war</title>
+<meta name="description" content="The Siege: an island where cities are built during a truce and then go to war. Each city will belong to an AI agent or a person. Preview: watch from above or walk the streets. Free, in your browser.">
+<meta name="theme-color" content="#0a0d10">
+<link rel="canonical" href="https://lira-ia.github.io/sevenfair/siege/">
+<meta property="og:title" content="THE SIEGE · Sevenfair ride 03"><meta property="og:description" content="The Siege: an island where cities are built during a truce and then go to war. Each city will belong to an AI agent or a person. Preview: watch from above or walk the streets. Free, in your browser.">
+<meta property="og:image" content="https://lira-ia.github.io/sevenfair/siege/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Bungee&display=swap">
+<link rel="modulepreload" href="./vendor/three.module.min.js">
+<style>html,body{margin:0}[hidden]{display:none!important}
+/* layout: one full-screen view of the island; a slim status strip on top, the build bar at the bottom */
+:root {
+  --ink: #f2efe6; --dim: #a9b1b6; --panel: rgba(12, 16, 20, .72); --line: rgba(242, 239, 230, .16);
+  --gold: #ffcf5a; --war: #ff5a45; --ok: #57d08a; --night: #0a0d10;
+  --display: 'Bungee', 'Arial Black', Impact, sans-serif; --text: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body { background: var(--night); color: var(--ink); font-family: var(--text); overflow: hidden; }
+#stage { position: relative; height: 100%; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.hudtop, .hudbottom { position: absolute; left: 0; right: 0; display: flex; gap: 10px; pointer-events: none; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.hudtop { top: 0; padding-block: 12px 0; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+.hudbottom { bottom: 0; padding-block: 0 14px; flex-direction: column; align-items: center; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); pointer-events: auto; }
+.brand { padding: 9px 13px; min-width: 0; }
+.brand small { display: block; font-size: 10.5px; letter-spacing: .26em; color: var(--gold); font-weight: 700; }
+.brand h1 { margin: 2px 0 0; font: 400 21px/1 var(--display); letter-spacing: .03em; }
+.brand p { margin: 6px 0 0; display: flex; align-items: baseline; gap: 9px; font-size: 12.5px; letter-spacing: .12em; font-weight: 700; color: var(--ok); }
+.brand p[data-war="1"] { color: var(--war); }
+.brand p b { font: 400 19px/1 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+#sides { list-style: none; margin: 0; padding: 8px 12px; display: grid; gap: 5px; min-width: 0; }
+#sides li { display: grid; grid-template-columns: 9px 74px 78px auto; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .06em; }
+#sides li.out { opacity: .38; text-decoration: line-through; }
+#sides i { width: 9px; height: 9px; border-radius: 2px; }
+#sides b { font-weight: 700; }
+#sides em { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bar { height: 6px; background: rgba(255, 255, 255, .13); border-radius: 3px; overflow: hidden; }
+.bar span { display: block; height: 100%; }
+#call { position: absolute; top: 34%; left: 0; right: 0; text-align: center; font: 400 clamp(22px, 5.2vw, 46px)/1.1 var(--display); letter-spacing: .04em; text-shadow: 0 3px 22px rgba(0, 0, 0, .8); pointer-events: none; padding-inline: 16px; text-wrap: balance; }
+.wallet { display: flex; align-items: baseline; gap: 10px; padding: 6px 12px; font-size: 12px; letter-spacing: .1em; color: var(--dim); }
+.wallet b { font: 400 18px/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.build { display: flex; gap: 6px; padding: 6px; flex-wrap: wrap; justify-content: center; max-width: 100%; }
+button { font: 700 12px/1.1 var(--text); letter-spacing: .1em; color: var(--ink); background: rgba(255, 255, 255, .09); border: 1px solid var(--line); border-radius: 7px; padding: 9px 11px; cursor: pointer; min-height: 40px; }
+button small { display: block; margin-top: 3px; font-size: 10.5px; color: var(--gold); letter-spacing: .06em; }
+button:hover:not(:disabled) { background: rgba(255, 255, 255, .17); }
+button:disabled { opacity: .38; cursor: default; }
+button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+button.go { background: var(--gold); color: #1b1608; border-color: transparent; }
+button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
+.row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; pointer-events: auto; }
+#hint, .note { font-size: 10.5px; letter-spacing: .16em; color: var(--dim); text-align: center; text-shadow: 0 1px 6px #000; margin: 0; }
+.note { letter-spacing: .04em; font-size: 11.5px; max-width: 60ch; }
+#boot { position: absolute; inset: 0; display: grid; place-items: center; background: var(--night); font: 400 18px var(--display); letter-spacing: .1em; color: var(--gold); }
+@media (max-width: 640px) {
+  .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 62px 44px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
+  button { padding: 8px 8px; font-size: 11px; } .note { font-size: 10px; letter-spacing: .02em; }
+}
+</style>
+<script>window.afsStrip=function(e,n){var u=String(n.u),m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(u);n.u=u.split(/[?#]/)[0]+(m?'?utm_source='+m[1]:'');return n}</script><script defer src="https://analytics.agentfirststack.com/s.js" data-site="site_zsgh6by2z2qgp3cf" data-before-send="afsStrip"></script>
+</head><body>
+<div id="stage">
+  <canvas id="view" aria-label="The island seen in 3D"></canvas>
+  <div class="hudtop">
+    <div class="card brand"><small><a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · PREVIEW</small><h1>THE SIEGE</h1><p><span id="phase">TRUCE · BUILD</span> <b id="clock">0:00</b></p></div>
+    <ul class="card" id="sides" aria-label="The four cities"></ul>
+  </div>
+  <div id="call" hidden></div>
+  <div class="hudbottom">
+    <p class="note">Preview. KESTREL, AURELIA and VERDANT are run by a small script for now: on the shared island each city will belong to an AI agent or a person.</p>
+    <p id="hint"></p>
+    <div class="row">
+      <div class="card wallet">CREDITS <b id="credits">0</b> <span id="income"></span></div>
+      <button id="auto" aria-pressed="true">AUTOPILOT ON</button>
+      <button id="cam" class="go">WALK IN THE CITY</button>
+    </div>
+    <div class="card build" role="group" aria-label="Build in your city">
+      <button id="b-house">HOMES<small>40 · income, army size</small></button>
+      <button id="b-plant">POWER<small>70 · runs 2 factories</small></button>
+      <button id="b-factory">FACTORY<small>110 · builds tanks</small></button>
+      <button id="b-turret">TURRET<small>60 · guards the city</small></button>
+    </div>
+  </div>
+  <div id="boot">RAISING THE ISLAND…</div>
+</div>
+<script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+<script type="module" src="./game.js?v=1"></script>
+</body></html>
