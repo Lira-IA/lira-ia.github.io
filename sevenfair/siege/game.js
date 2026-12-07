@@ -32,6 +32,7 @@ const FACTIONS = [
   { id: 3, name: 'VERDANT', color: 0x49d17d, x: 330, z: 330, style: 'fortress' },
 ];
 // preview: rivals of the day (names and temperaments change every UTC day; a local tally of today's rounds)
+const IN_ALLDLE = Q.has('inalldle') || (() => { try { if (window.top === window.self) return false; const anc = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : ''; return /alldle\.net/.test(anc + ' ' + document.referrer); } catch (e) { return false; } })();
 const DAYN = Math.floor(Date.now() / 864e5), DAYK = 'siege.today';
 function rivalsOf(n) { let s = (n * 2654435761) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < 3; i++) r(); const pool = ['AURELIA', 'KESTREL', 'VERDANT', 'HALCYON', 'OBSIDIAN', 'MARROW', 'SOLACE', 'TALON', 'IVORY', 'EMBER', 'PALISADE', 'CORVID', 'JUNIPER', 'FATHOM'], out = []; for (let i = 0; i < 3; i++) out.push(pool.splice((r() * pool.length) | 0, 1)[0]); const st = ['builder', 'raider', 'fortress']; for (let i = 2; i > 0; i--) { const j = (r() * (i + 1)) | 0; [st[i], st[j]] = [st[j], st[i]]; } return out.map((name, i) => ({ name, style: st[i] })); }
 rivalsOf(DAYN).forEach((x, i) => Object.assign(FACTIONS[i + 1], x));
@@ -579,7 +580,7 @@ function endCard(on) {
     const p = document.createElement('div'); p.id = 'endtxt';
     c.append(p, a); $('stage').appendChild(c);
   }
-  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '. NEXT ROUND IN A FEW SECONDS.'; })(); EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
+  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
