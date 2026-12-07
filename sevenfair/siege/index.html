@@ -79,8 +79,8 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
     <div class="row">
       <div class="card wallet">CREDITS <b id="credits">0</b> <span id="income"></span></div>
       <button id="auto" aria-pressed="true">AUTOPILOT ON</button>
-      <button id="cam" class="go">WALK IN THE CITY</button>
-      <button id="warnow">WAR NOW</button>
+      <button id="cam">WALK IN THE CITY</button>
+      <button id="warnow" class="go">WAR NOW</button>
     </div>
     <div class="card build" role="group" aria-label="Build in your city">
       <button id="b-house">HOMES<small>40 · income, army size</small></button>
@@ -93,5 +93,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=28"></script>
+<script type="module" src="./game.js?v=29"></script>
 </body></html>
