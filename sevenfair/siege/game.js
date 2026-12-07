@@ -567,6 +567,7 @@ function hud() {
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.name}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0), 0)} bld · ${st.units || 0} tanks</em></li>`).join('');
   const you = S.f[0]; $('credits').textContent = Math.floor(you.credits); $('income').textContent = '+' + (you.income || 6).toFixed(0) + '/s · ' + (you.units || 0) + '/' + (you.cap || 6) + ' tanks';
   for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = !you.alive || !!S.over || you.credits < KIND[k].cost;
+  { const wn = $('warnow'); if (wn) { let on = false; try { on = SH.on; } catch (e) { /* before SH */ } wn.hidden = on || S.phase !== 'build' || S.over; } }
   $('auto').textContent = you.auto ? 'AUTOPILOT ON' : 'AUTOPILOT OFF'; $('auto').setAttribute('aria-pressed', you.auto);
   endCard(!!S.over);
 }
@@ -597,6 +598,7 @@ function endCard(on) {
   if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal && S.tal.k >= 2 ? 'DAY ' + S.tal.k + ' IN A ROW. ' : '') + (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0, streak: String(Math.min((S.tal && S.tal.k) || 0, 30)) }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
+$('warnow').addEventListener('click', () => { if (!(SH && SH.on) && S.phase === 'build') { S.t = BUILD_SEC; EV('siege_warnow', { round: String(Math.min(S.round || 1, 9)) }); } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
 $('cam').addEventListener('click', () => { toggleCam(); if (!evOnce.walk) { evOnce.walk = 1; EV('siege_walk', {}); } });
 
