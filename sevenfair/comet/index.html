@@ -226,7 +226,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
 #result .duo { display: flex; flex-direction: column; align-items: center; gap: 9px; } #result .duo .sh { display: none; }
 @media (max-height: 700px) { #result .duo { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 18px; } #result .duo .lg { display: none; } #result .duo .sh { display: inline; } #result .duo a { font-size: 11px; letter-spacing: .06em; } } /* 28/11: the Range link was hidden on phones */
 @media (max-height: 560px) { #result #toig { display: none; } }
-body.endless #rnext,body.endless .week,body.endless #board,body.endless #crownrow,body.endless #namerow,body.endless #alldlebox,body.endless #share,body.endless #install,body.endless #notify,body.endless #toig,body.endless #tocastle,body.endless #mailf,body.endless #rrank,body.endless #rstreak,body.endless #morehint,body.endless #lemmybox{display:none!important}
+body.endless #rnext,body.endless .week,body.endless #board,body.endless #crownrow,body.endless #namerow,body.endless #alldlebox,body.endless #share,body.endless #install,body.endless #notify,body.endless #toig,body.endless #tocastle,body.endless #mailf,body.endless #rrank,body.endless #rstreak,body.endless #morehint,body.endless #lemmybox{display:none!important} body.inalldle #dledir{display:none!important}
 </style>
 <div id="comet">
  <div id="stage">
@@ -294,6 +294,7 @@ body.endless #rnext,body.endless .week,body.endless #board,body.endless #crownro
       <div class="board" id="board" hidden><div class="hd" id="bhd">THIS WEEK'S RIDERS</div><ol id="blist"></ol></div>
       <div class="crown" id="crownrow" hidden>IF YOU WIN THE WEEK <button data-c="prince">PRINCE</button><button data-c="princess">PRINCESS</button></div>
       <label class="name" id="namerow">RIDER <input id="name" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button type="button" class="dice" id="namedice" hidden aria-label="Pick a name for me">🎲 PICK ONE</button></label>
+      <div class="alldle" id="dledir"><span>MORE DAILY GAMES</span><a href="https://dle.directory" target="_blank" rel="noopener"><img src="https://dle.directory/badge-light.svg" alt="Featured on DLE.Directory" width="227" height="54" loading="lazy" referrerpolicy="no-referrer" style="border:0;height:40px;width:auto"></a></div><!-- 7/12: dle.directory listing badge -->
       <div class="alldle" id="alldlebox" data-alldle-seen="ritual"><span>PLAY DAILY GAMES ON ALLDLE? ADD THE COMET TO YOUR RITUAL AND IT REMINDS YOU · <a href="../privacy.html" style="color:inherit">PRIVACY</a></span><a href="https://www.alldle.net/game/the-comet?ref=badge" target="_blank" rel="noopener" aria-label="Play on Alldle">
   <img src="https://www.alldle.net/badge.svg?g=178ebe6d-4b27-479f-a225-3e9f6410d758&variant=light&size=compact&content=text" alt="Play on Alldle" width="180" height="48" style="border:0;" />
 </a><a id="alldleEnd" hidden href="https://www.alldle.net/game/the-comet-endless?ref=badge" target="_blank" rel="noopener" aria-label="Play The Comet: Endless on Alldle">
