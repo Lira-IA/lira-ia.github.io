@@ -467,7 +467,7 @@ function hurt(o, dmg) {
 }
 function fall(st) { st.alive = false; for (const t of S.tanks) if (t.f === st.def.id) t.hp = Math.min(t.hp, 1 + rnd() * 60), t.doomed = clock + rnd() * 6; say(st.def.name + (st.def.human ? 'R CAPITAL HAS FALLEN' : ' HAS FALLEN')); }
 
-const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = 190;
+const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) || 190;
 function sim(dt) {
   S.t += dt;
   if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
@@ -559,6 +559,21 @@ function hud() {
   const you = S.f[0]; $('credits').textContent = Math.floor(you.credits); $('income').textContent = '+' + (you.income || 6).toFixed(0) + '/s · ' + (you.units || 0) + '/' + (you.cap || 6) + ' tanks';
   for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = !you.alive || !!S.over || you.credits < KIND[k].cost;
   $('auto').textContent = you.auto ? 'AUTOPILOT ON' : 'AUTOPILOT OFF'; $('auto').setAttribute('aria-pressed', you.auto);
+  endCard(!!S.over);
+}
+// end of a preview round: a way to the ride that counts for the weekly board
+function endCard(on) {
+  let c = $('endcard');
+  if (!c) {
+    c = document.createElement('div'); c.id = 'endcard'; c.hidden = true;
+    c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:auto;text-align:center;background:rgba(10,13,16,.86);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;width:min(86vw,440px);box-sizing:border-box;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
+    const a = document.createElement('a'); a.href = '/sevenfair/comet/?from=siege-end'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = "PLAY TODAY'S COMET TRACK →"; a.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--gold,#e8c35a);color:#1b1608;font-weight:700;text-decoration:none';
+    a.addEventListener('click', () => EV('siege_endcard_click', {}));
+    const p = document.createElement('div'); p.textContent = (S && S.shared ? 'NEXT WAR TOMORROW AT 18:00 UTC.' : 'NEW ROUND IN A FEW SECONDS.') + ' MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.';
+    c.append(p, a); $('stage').appendChild(c);
+  }
+  if (c.hidden === on) { c.hidden = !on; if (on) EV('siege_endcard', {}); }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
@@ -658,6 +673,7 @@ function shSim(dt) {
 }
 const fmtT = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(s % 60).padStart(2, '0'); };
 function shHud() {
+  endCard(!!(SH.war && SH.done));
   const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
   $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
   $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(S.t)) : fmtT(left);
