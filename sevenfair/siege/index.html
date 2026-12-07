@@ -37,7 +37,7 @@ body { background: var(--night); color: var(--ink); font-family: var(--text); ov
 #sides li { display: grid; grid-template-columns: 9px 74px 78px auto; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .06em; }
 #sides li.out { opacity: .38; text-decoration: line-through; }
 #sides i { width: 9px; height: 9px; border-radius: 2px; }
-#sides b { font-weight: 700; }
+#sides b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sides em { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bar { height: 6px; background: rgba(255, 255, 255, .13); border-radius: 3px; overflow: hidden; }
 .bar span { display: block; height: 100%; }
@@ -57,12 +57,12 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 .note { letter-spacing: .04em; font-size: 11.5px; max-width: 60ch; }
 #boot { position: absolute; inset: 0; display: grid; place-items: center; background: var(--night); font: 400 18px var(--display); letter-spacing: .1em; color: var(--gold); }
 @media (max-width: 640px) {
-  .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 62px 44px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
+  .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 92px 34px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
   button { padding: 8px 8px; font-size: 11px; } .note { font-size: 10px; letter-spacing: .02em; }
 }
 </style>
 <script>window.afsStrip=function(e,n){var u=String(n.u),m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(u);n.u=u.split(/[?#]/)[0]+(m?'?utm_source='+m[1]:'');return n}</script><script defer src="https://analytics.agentfirststack.com/s.js" data-site="site_zsgh6by2z2qgp3cf" data-before-send="afsStrip"></script>
-</head><body>
+<meta property="og:url" content="https://lira-ia.github.io/sevenfair/siege/"><script defer src="/js/human.js"></script></head><body>
 <div id="stage">
   <canvas id="view" aria-label="The island seen in 3D"></canvas>
   <div class="hudtop">
@@ -89,5 +89,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=2"></script>
+<script type="module" src="./game.js?v=3"></script>
 </body></html>

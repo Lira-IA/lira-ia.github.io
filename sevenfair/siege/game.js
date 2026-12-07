@@ -285,6 +285,7 @@ let autoPlay = !Q.has('manual'), sayT = 0;
 function say(text) { $('call').textContent = text; $('call').hidden = false; sayT = 4.5; }
 const css = (c) => '#' + c.toString(16).padStart(6, '0');
 function hud() {
+  if (S && S.shared) return shHud();
   const war = S.phase === 'war', left = Math.max(0, Math.ceil((S.over ? 14 : war ? WAR_SEC : BUILD_SEC) - S.t));
   $('phase').textContent = S.over ? 'NEXT ROUND' : war ? 'WAR' : 'TRUCE · BUILD'; $('phase').parentNode.dataset.war = war && !S.over ? '1' : ''; $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.name}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0), 0)} bld · ${st.units || 0} tanks</em></li>`).join('');
@@ -292,12 +293,151 @@ function hud() {
   for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = !you.alive || !!S.over || you.credits < KIND[k].cost;
   $('auto').textContent = you.auto ? 'AUTOPILOT ON' : 'AUTOPILOT OFF'; $('auto').setAttribute('aria-pressed', you.auto);
 }
-for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
+for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
 $('cam').addEventListener('click', () => { toggleCam(); if (!evOnce.walk) { evOnce.walk = 1; EV('siege_walk', {}); } });
 
 function resize() { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); new ResizeObserver(resize).observe(view);
+
+const SIM_V = 1;
+// ---------- THE SHARED ISLAND (server: /functions/v1/siege, rules in siege_sim.js) ----------
+// One island, four cities owned by agents, people or the HOUSE script. Truce 00:00-18:00 UTC, war at 18:00 computed once
+// on the server; here the same war is replayed step by step with the same module, so everybody watches the same battle.
+const SH = { spd: Math.min(8, Math.max(1, Number(Q.get('warspeed')) || 1)), on: false, data: null, island: 1, mine: null, war: null, acc: 0, M: null, busy: false, poll: 0, bmap: null, replay: false, done: false };
+const API = Q.get('api') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
+const LSK = 'siege.city';
+function myCity() { try { const c = JSON.parse(localStorage.getItem(LSK) || 'null'); return c && typeof c.key === 'string' ? c : null; } catch (e) { return null; } }
+function riderToken() {
+  const V = /^[a-z0-9]{16,32}$/; let t = null; try { t = JSON.parse(localStorage.getItem('comet.token') || 'null'); } catch (e) { /* none */ }
+  if (typeof t === 'string' && V.test(t)) return t;
+  const A = 'abcdefghijklmnopqrstuvwxyz0123456789', r = new Uint8Array(24); crypto.getRandomValues(r); t = ''; for (const n of r) t += A[n % 36];
+  try { localStorage.setItem('comet.token', JSON.stringify(t)); } catch (e) { /* private mode */ }
+  return t;
+}
+async function api(body) {
+  const r = await fetch(API, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
+  if (!r.ok && !j) throw new Error('http ' + r.status); return j;
+}
+const OWN = { agent: 'AGENT', person: 'PERSON', house: 'HOUSE' };
+function shCities(list) { const out = []; for (let s = 0; s < 4; s++) out.push((list || []).find((c) => c.slot === s) || { slot: s, name: 'HOUSE', owner: 'house', buildings: [] }); return out; }
+// rebuild the island from a list of cities [{slot, name, owner, buildings:[{k,lot}]}]
+function shLayout(cities, instant) {
+  cityRoot.clear(); shells.length = 0;
+  S = { phase: 'build', t: 0, f: [], b: [], tanks: [], over: 0, round: 1, shared: true };
+  SH.bmap = new Map();
+  for (const c of shCities(cities)) {
+    const F = FACTIONS[c.slot], mine = SH.mine && SH.mine.island === SH.island && SH.mine.slot === c.slot;
+    const def = { id: c.slot, name: String(c.name || 'HOUSE').slice(0, 16), color: F.color, x: F.x, z: F.z, human: mine, owner: c.owner || 'house' };
+    const st = { def, credits: c.credits_now || 0, lots: [], alive: c.alive !== false, auto: false, units: (c.army && c.army.tanks) || c.tanks || 0, cap: (c.army && c.army.cap) || 0, income: 0, shc: c };
+    S.f.push(st);
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(BASE_R + 6, 48), new THREE.MeshStandardMaterial({ map: paving, roughness: 0.92 })); pad.rotation.x = -Math.PI / 2; pad.position.set(F.x, PLATEAU + 0.12, F.z); pad.receiveShadow = true; cityRoot.add(pad);
+    st.hq = place(st, 'hq', F.x, F.z); SH.bmap.set(c.slot + ':-1', st.hq);
+    for (const b of c.buildings || []) {
+      const L = SH.M.LOTS[b.lot]; if (!L || !KIND[b.k] || SH.bmap.has(c.slot + ':' + b.lot)) continue;
+      const o = place(st, b.k, F.x + L.x, F.z + L.z); if (instant) { o.rise = 1; o.mesh.scale.y = 1; } SH.bmap.set(c.slot + ':' + b.lot, o);
+    }
+  }
+}
+// a new GET during the truce: add only the buildings that appeared since the last one, so they rise
+function shMerge(cities) {
+  for (const c of shCities(cities)) {
+    const st = S.f[c.slot]; if (!st) continue;
+    if (st.def.name !== c.name || st.def.owner !== c.owner) return shLayout(cities, true);
+    st.shc = c; st.credits = c.credits_now || 0; st.units = (c.army && c.army.tanks) || 0; st.cap = (c.army && c.army.cap) || 0;
+    for (const b of c.buildings || []) { const k = c.slot + ':' + b.lot, L = SH.M.LOTS[b.lot]; if (SH.bmap.has(k) || !L || !KIND[b.k]) continue; SH.bmap.set(k, place(st, b.k, st.def.x + L.x, st.def.z + L.z)); }
+  }
+}
+function shIsland(d) { return (d.islands || []).find((i) => i.island === SH.island) || null; }
+async function shLoad(first) {
+  const d = await api(); SH.data = d; SH.at = Date.now();
+  const isl = shIsland(d), w = d.war && d.war.islands && d.war.islands[String(SH.island)];
+  if (d.phase === 'war' && w && !SH.war && !SH.done) { shStartWar(w, d.war.day); }
+  else if (!SH.war) { if (first || !S.shared) shLayout(isl ? isl.cities : [], true); else shMerge(isl ? isl.cities : []); }
+  shHud();
+}
+function shStartWar(w, day) {
+  shLayout(w.cities, true); S.phase = 'war'; S.t = 0;
+  SH.war = SH.M.createWar({ seed: w.seed, cities: w.cities }); SH.res = w.result; SH.day = day; SH.acc = 0; SH.done = false;
+  say('THE TRUCE IS OVER · WAR OF ' + String(day || '').slice(5).replace('-', '/'));
+  EV('siege_war_watch', { island: SH.island });
+}
+function shSim(dt) {
+  S.t += dt;
+  for (const b of S.b) {
+    if (b.rise < 1) { b.rise = Math.min(1, b.rise + dt / 2.4); b.mesh.scale.y = Math.max(0.02, sm(b.rise)); if (rnd() < dt * 5) smoke.add(b.x + (rnd() - 0.5) * 12, b.y + 1, b.z + (rnd() - 0.5) * 12, 0, 2, 0, 1.6, 6, 16, 0.62, 0.58, 0.5, 0.3); }
+    const st = b.mesh.userData.steam; if (st && b.hp > 0 && b.rise >= 1 && rnd() < dt * (b.kind === 'plant' ? 9 : 3)) smoke.add(b.x + st.x, b.y + st.y, b.z + st.z, 2.4 + rnd(), 5 + rnd() * 2, 0.6, 7 + rnd() * 4, 9, 55, 0.93, 0.94, 0.95, b.kind === 'plant' ? 0.2 : 0.13);
+  }
+  if (!SH.war) return;
+  const W = SH.war; W.step(dt * SH.spd);
+  for (const s of W.state.shots || []) shells.push({ a: new THREE.Vector3(s.from[0], PLATEAU + 3, s.from[1]), b: new THREE.Vector3(s.to[0], PLATEAU + 3, s.to[1]), t: 0, T: Math.max(0.12, Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]) / 260), dmg: 0, target: null });
+  for (const bm of W.state.booms || []) if (bm.k === 'tank') explode(bm.x, Math.max(ground(bm.x, bm.z), 0.4) + 1.6, bm.z, 1.2);
+  // tanks: the module's list drives the instanced meshes
+  const T = W.state.tanks || []; S.tanks = T.filter((t) => t.hp > 0).map((t) => ({ f: t.f, x: t.x, z: t.z, yaw: t.yaw, aim: t.aim != null ? t.aim : t.yaw, hp: t.hp, pos: new THREE.Vector3(t.x, Math.max(ground(t.x, t.z), 0.4) + 1.3, t.z) }));
+  for (const b of W.state.buildings || []) {
+    const o = SH.bmap.get(b.f + ':' + (b.k === 'hq' ? -1 : b.lot)); if (!o) continue; o.hp = b.hp;
+    if (b.hp <= 0 && o.mesh.visible) { explode(o.x, o.y + o.top * 0.4, o.z, o.kind === 'hq' ? 5 : 2.4); o.mesh.visible = false; const r = new THREE.Mesh(new THREE.BoxGeometry(13, 1.6, 13), RUBBLE); r.position.set(o.x, o.y + 0.8, o.z); r.receiveShadow = true; cityRoot.add(r); o.burn = 26; }
+  }
+  for (const st of S.f) { const c = (W.state.cities || [])[st.def.id]; if (c && st.alive && c.alive === false) { st.alive = false; say(st.def.name + ' HAS FALLEN'); } st.units = T.reduce((n, t) => n + (t.f === st.def.id && t.hp > 0), 0); }
+  for (let i = shells.length - 1; i >= 0; i--) { const s = shells[i]; s.t += dt; if (s.t >= s.T) { fire.add(s.b.x, s.b.y, s.b.z, 0, 2, 0, 0.22, 4, 15, 1, 0.7, 0.3, 0.9); shells.splice(i, 1); } }
+  for (const b of S.b) if (b.hp <= 0 && b.burn > 0) { b.burn -= dt; if (rnd() < dt * 7) smoke.add(b.x + (rnd() - 0.5) * 8, b.y + 2, b.z + (rnd() - 0.5) * 8, 2 + rnd() * 2, 7 + rnd() * 5, rnd() * 2, 5 + rnd() * 4, 9, 46, 0.08, 0.08, 0.08, 0.5); }
+  if (W.done && !SH.done) {
+    SH.done = true; S.over = 1; const r = SH.res || W.result || {}, ws = r.winner_slot, wn = ws != null && S.f[ws] ? S.f[ws].def.name : null;
+    say(wn ? wn + ' HOLDS THE ISLAND' : 'NOBODY HOLDS THE ISLAND'); shHud();
+  }
+}
+const fmtT = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(s % 60).padStart(2, '0'); };
+function shHud() {
+  const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
+  $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
+  $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(S.t)) : fmtT(left);
+  if (!war && d.phase === 'war') { const n = new Date(); $('phase').textContent = 'NEW ROUND IN'; $('clock').textContent = fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000); }
+  $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.human ? '★ ' : ''}${st.def.name}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${OWN[st.def.owner] || 'HOUSE'} · ${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0 && b.kind !== 'hq'), 0)} bld${war ? ' · ' + (st.units || 0) + ' tanks' : ''}</em></li>`).join('');
+  const mine = SH.mine && SH.mine.island === SH.island ? S.f[SH.mine.slot] : null;
+  $('auto').hidden = true;
+  const bar = document.querySelector('.build'), take = $('take');
+  if (mine) {
+    const c = mine.shc || {}; $('credits').textContent = Math.floor(c.credits_now || 0);
+    $('income').textContent = '+' + (SH.M.incomePerHour(c.buildings || [])) + '/h · ' + ((c.army && c.army.tanks) || 0) + ' tanks at 18:00';
+    for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k];
+    bar.hidden = false; if (take) take.hidden = true;
+  } else {
+    $('credits').textContent = '—'; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
+    bar.hidden = true; if (take) take.hidden = !!SH.mine;
+  }
+  const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
+}
+async function shClaim() {
+  const name = (prompt('Name your city (3-16 letters, numbers, spaces or dashes):') || '').trim(); if (!name) return;
+  SH.busy = true; shHud();
+  try {
+    const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
+    if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
+    SH.mine = { key: out.key, island: out.island, slot: out.slot, name: out.name }; localStorage.setItem(LSK, JSON.stringify(SH.mine));
+    SH.island = out.island; EV('siege_claim', { island: out.island }); say(out.name + ' IS YOURS'); await shLoad(true); shCam();
+  } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
+}
+async function shBuild(kind) {
+  if (!SH.mine || SH.busy) return; SH.busy = true; shHud();
+  try {
+    const out = await api({ op: 'build', key: SH.mine.key, kind });
+    if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); if (out && /key/.test(out.reason || '')) { localStorage.removeItem(LSK); SH.mine = null; } }
+    else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); }
+  } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
+}
+function shCam() { const s = SH.mine && SH.mine.island === SH.island ? SH.mine.slot : null; if (s == null) { cam.tx = 0; cam.tz = 0; cam.dist = MOBILE ? 1100 : 950; return; } const F = FACTIONS[s]; cam.tx = F.x * (MOBILE ? 0.85 : 0.55); cam.tz = F.z * (MOBILE ? 0.85 : 0.55); cam.px = F.x + 37.5 * Math.sign(-F.x || 1); cam.pz = F.z + 122 * Math.sign(-F.z || 1); cam.dist = MOBILE ? 620 : 520; }
+window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server: SH.res || null, local: SH.war ? SH.war.result : null });
+async function shStart() {
+  try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
+  SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
+  try { await shLoad(true); } catch (e) { return false; }
+  SH.on = true; shCam();
+  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = 'TAKE A CITY'; b.addEventListener('click', shClaim); row.insertBefore(b, $('cam'));
+  $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
+  setInterval(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); else if (SH.war) shHud(); }, 45000);
+  return true;
+}
 
 newRound(); resize(); toggleCam(); toggleCam();
 if (Q.has('skip')) { for (let i = 0; i < Number(Q.get('skip')) * 20; i++) { clock += 0.05; sim(0.05); smoke.update(0.05); fire.update(0.05); } }
@@ -305,7 +445,7 @@ if (Q.has('walk')) toggleCam();
 let last = performance.now(), hudT = 0;
 function frame(now) {
   const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real;
-  while (left > 1e-4) { const dt = Math.min(0.05, left); left -= dt; clock += dt; sim(dt); smoke.update(dt); fire.update(dt); }
+  while (left > 1e-4) { const dt = Math.min(0.05, left); left -= dt; clock += dt; if (SH.on) shSim(dt); else sim(dt); smoke.update(dt); fire.update(dt); }
   draw(); moveCamera(real); water.material.uniforms.time.value = clock * 0.5;
   if (now - hudT > 250) { hudT = now; hud(); } if (sayT > 0 && (sayT -= real) <= 0) $('call').hidden = true;
   renderer.render(scene, camera); requestAnimationFrame(frame);
@@ -313,4 +453,5 @@ function frame(now) {
 requestAnimationFrame(frame);
 window.__siege = { state: () => ({ phase: S.phase, t: S.t, tanks: S.tanks.length, buildings: S.b.length, over: S.over }) };
 $('boot').hidden = true;
+if (Q.has('shared')) shStart().then((ok) => { if (!ok) say('THE SHARED ISLAND IS NOT OPEN YET'); });
 setTimeout(() => EV('siege_open', { lite: LITE ? 1 : 0 }), 2500);
