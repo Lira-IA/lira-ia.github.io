@@ -11,6 +11,12 @@
    "n": "RIDER-2T40",
    "p": 4950,
    "ride": "comet"
+  },
+  {
+   "week": "2026-12-07",
+   "n": "RIDER-YAGZ",
+   "p": 15414,
+   "ride": "comet"
   }
  ]
 }
