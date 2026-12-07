@@ -570,10 +570,10 @@ function endCard(on) {
     const a = document.createElement('a'); a.href = '/sevenfair/comet/?from=siege-end'; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = "PLAY TODAY'S COMET TRACK →"; a.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--gold,#e8c35a);color:#1b1608;font-weight:700;text-decoration:none';
     a.addEventListener('click', () => EV('siege_endcard_click', {}));
-    const p = document.createElement('div'); p.textContent = (S && S.shared ? 'NEXT WAR TOMORROW AT 18:00 UTC.' : 'NEW ROUND IN A FEW SECONDS.') + ' MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.';
+    const p = document.createElement('div'); p.id = 'endtxt';
     c.append(p, a); $('stage').appendChild(c);
   }
-  if (c.hidden === on) { c.hidden = !on; if (on) EV('siege_endcard', {}); }
+  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = (SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC.' : 'NEW ROUND IN A FEW SECONDS.') + ' MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.'; EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
