@@ -435,6 +435,7 @@ function lotsOf(f) { const out = []; for (let i = -5; i <= 5; i++) for (let j = 
 function newRound() {
   AL('startMode', 'preview', { repeatable: true });
   cityRoot.clear(); S = { phase: 'build', t: 0, f: [], b: [], tanks: [], over: 0, round: (S ? S.round : 0) + 1 };
+  if (S.round === 1) setTimeout(() => { try { if (!SH.on && S.phase === 'build') say('BUILD NOW · WAR WHEN THE TRUCE ENDS'); } catch (e) { /* not ready */ } }, 900);
   for (const f of FACTIONS) {
     const st = { def: f, credits: 380, lots: lotsOf(f), alive: true, think: rnd() * 2, made: 0, target: null, auto: !f.human || autoPlay };
     S.f.push(st);
