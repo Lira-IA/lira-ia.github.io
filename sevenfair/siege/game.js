@@ -580,7 +580,7 @@ function endCard(on) {
   let c = $('endcard');
   if (!c) {
     c = document.createElement('div'); c.id = 'endcard'; c.hidden = true;
-    c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:auto;text-align:center;background:rgba(10,13,16,.86);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;width:min(86vw,440px);box-sizing:border-box;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
+    c.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;pointer-events:auto;text-align:center;background:rgba(10,13,16,.97);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 16px;width:min(86vw,440px);box-sizing:border-box;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
     const a = document.createElement('a'); a.href = '/sevenfair/comet/?from=siege-end'; a.target = '_blank'; a.rel = 'noopener';
     a.textContent = "PLAY TODAY'S COMET TRACK →"; a.style.cssText = 'display:inline-block;margin-top:8px;padding:9px 14px;border-radius:8px;background:var(--gold,#e8c35a);color:#1b1608;font-weight:700;text-decoration:none';
     a.addEventListener('click', () => EV('siege_endcard_click', {}));
