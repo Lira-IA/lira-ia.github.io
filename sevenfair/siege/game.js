@@ -670,9 +670,12 @@ function shHud() {
     $('income').textContent = '+' + (SH.M.incomePerHour(c.buildings || [])) + '/h · ' + ((c.army && c.army.tanks) || 0) + ' tanks at 18:00';
     for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k];
     bar.hidden = false; if (take) take.hidden = true;
+    let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
+    { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
+      rm.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('The Siege: spend your credits, war at 18:00 UTC (' + mine.def.name + ')') + '&dates=' + z(t) + '/' + z(e) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent('https://lira-ia.github.io/sevenfair/siege/?from=siege-remind'); rm.hidden = war; }
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
-    bar.hidden = true; if (take) take.hidden = !!SH.mine;
+    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true;
   }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
