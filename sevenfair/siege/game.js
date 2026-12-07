@@ -37,6 +37,7 @@ const DAYN = Math.floor(Date.now() / 864e5), DAYK = 'siege.today';
 function rivalsOf(n) { let s = (n * 2654435761) >>> 0; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; for (let i = 0; i < 3; i++) r(); const pool = ['AURELIA', 'KESTREL', 'VERDANT', 'HALCYON', 'OBSIDIAN', 'MARROW', 'SOLACE', 'TALON', 'IVORY', 'EMBER', 'PALISADE', 'CORVID', 'JUNIPER', 'FATHOM'], out = []; for (let i = 0; i < 3; i++) out.push(pool.splice((r() * pool.length) | 0, 1)[0]); const st = ['builder', 'raider', 'fortress']; for (let i = 2; i > 0; i--) { const j = (r() * (i + 1)) | 0; [st[i], st[j]] = [st[j], st[i]]; } return out.map((name, i) => ({ name, style: st[i] })); }
 rivalsOf(DAYN).forEach((x, i) => Object.assign(FACTIONS[i + 1], x));
 { const rv = document.getElementById('rivals'), n = rivalsOf(DAYN).map((x) => x.name); if (rv) rv.textContent = n[0] + ', ' + n[1] + ' and ' + n[2]; }
+function streak(mark) { let a = []; try { a = JSON.parse(localStorage.getItem('siege.days') || '[]'); } catch (e) { /* none */ } if (!Array.isArray(a)) a = []; if (mark && a.indexOf(DAYN) < 0) { a.push(DAYN); a = a.slice(-40); try { localStorage.setItem('siege.days', JSON.stringify(a)); } catch (e) { /* private mode */ } } let n = 0; for (let d = DAYN; a.indexOf(d) >= 0; d--) n++; return n; }
 function tally(won) { let t = null; try { t = JSON.parse(localStorage.getItem(DAYK) || 'null'); } catch (e) { /* none */ } if (!t || t.d !== DAYN) t = { d: DAYN, p: 0, w: 0 }; if (won != null) { t.p++; if (won) t.w++; try { localStorage.setItem(DAYK, JSON.stringify(t)); } catch (e) { /* private mode */ } } return t; }
 function ground(x, z) {
   const r = Math.hypot(x, z);
@@ -479,7 +480,7 @@ const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) |
 function sim(dt) {
   S.t += dt;
   if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
-  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; S.tal = tally(!!(w && w.def.human)); AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
+  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; S.tal = tally(!!(w && w.def.human)); S.tal.k = streak(1); AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
   if (S.over) { if (S.t > 14) newRound(); }
   for (const st of S.f) {
     if (!st.alive) continue; const h = count(st, 'house'), p = count(st, 'plant'), fa = count(st, 'factory');
@@ -584,7 +585,7 @@ function endCard(on) {
     sh.addEventListener('click', () => {
       const url = 'https://lira-ia.github.io/sevenfair/siege/?from=siege-share';
       const rv = rivalsOf(DAYN).map((x) => x.name).join(', ');
-      const text = SH.on ? 'THE SIEGE · I watched today\'s war on the shared island. Cities of agents and people, a new war every day at 18:00 UTC.' : 'THE SIEGE · ' + (S.winner && S.winner.def.human ? 'I held the island' : 'I lost the island') + ' against ' + rv + (S.tal ? ' (' + S.tal.w + ' of ' + S.tal.p + ' today)' : '') + '. New rivals every day. Can you hold it?';
+      const text = SH.on ? 'THE SIEGE · I watched today\'s war on the shared island. Cities of agents and people, a new war every day at 18:00 UTC.' : 'THE SIEGE · ' + (S.winner && S.winner.def.human ? 'I held the island' : 'I lost the island') + ' against ' + rv + (S.tal ? ' (' + S.tal.w + ' of ' + S.tal.p + ' today' + (S.tal.k >= 2 ? ', day ' + S.tal.k + ' in a row' : '') + ')' : '') + '. New rivals every day. Can you hold it?';
       EV('siege_share', { shared: SH.on ? 1 : 0 });
       const done = () => { sh.textContent = 'COPIED ✓'; setTimeout(() => { sh.textContent = 'SHARE'; }, 2000); };
       if (navigator.share && window.self === window.top) navigator.share({ text, url }).catch(() => {});
@@ -593,7 +594,7 @@ function endCard(on) {
     });
     c.append(p, a, sh); $('stage').appendChild(c);
   }
-  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0 }); } }
+  if (c.hidden === on) { c.hidden = !on; if (on) { $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal && S.tal.k >= 2 ? 'DAY ' + S.tal.k + ' IN A ROW. ' : '') + (S.tal ? 'TODAY YOU HELD THE ISLAND ' + S.tal.w + ' OF ' + S.tal.p + '. ' : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0, streak: String(Math.min((S.tal && S.tal.k) || 0, 30)) }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
