@@ -724,7 +724,7 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
   var t = new Date(), left = 864e5 - t.getTime() % 864e5, el = $('cbt'); if (el) el.textContent = Math.floor(left / 36e5) + 'H ' + ('0' + Math.floor(left % 36e5 / 6e4)).slice(-2) + 'M';
   var wrap = function (id) { var e = $(id); return e ? (e.parentNode !== col ? e.parentNode : e) : null; };
   var order = inA ? ['alldlebox', 'comeback', 'tomorrow', 'tocomet', 'rinstall'] : ['comeback', 'lemmybox', 'rnotify', 'tomorrow', 'tocomet', 'rinstall', 'alldlebox'];
-  var anchor = $('dare') || again;
+  var anchor = inA ? again : ($('dare') || again); /* 7/12 #686: in the alldle frame the ritual line goes right under NEXT, above the fold at 356x478 */
   order.forEach(function (id) { var e = wrap(id); if (!e || e === col) return; anchor.parentNode.insertBefore(e, anchor.nextSibling); anchor = e; });
   if (back) col.appendChild(back);
   var seen = false;
