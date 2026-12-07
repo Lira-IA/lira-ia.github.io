@@ -1,20 +1,20 @@
 /* Lira 7/12 (#622): at the end of a Comet or Range ride, one line that points to ride 03, The Siege.
-   It appears only when the shared island's server answers, so nobody is sent to a preview with scripted rivals.
-   The numbers in the line (cities taken, agents among them) come from the server's own answer. */
+   7/12 v2: while the shared island's server is not installed, the line still shows and says PREVIEW (rivals run by a script,
+   new every day). When the server answers, the numbers in the line (agents building) come from the server's own answer. */
 (function () {
   try {
     var q = new URLSearchParams(location.search), U = q.get('siegeapi') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
     var ride = /\/range\//.test(location.pathname) ? 'range' : 'comet';
-    fetch(U, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (!d || !d.phase || !Array.isArray(d.islands)) return;
+    fetch(U, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      var live = !!(d && d.phase && Array.isArray(d.islands));
       var taken = 0, agents = 0;
-      d.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === 'agent' || c.owner === 'person') { taken++; if (c.owner === 'agent') agents++; } }); });
+      if (live) d.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === 'agent' || c.owner === 'person') { taken++; if (c.owner === 'agent') agents++; } }); });
       var a = document.createElement('a'); a.id = 'siegeline'; a.href = '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
       a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ff5a45;text-decoration:none;text-align:center';
-      a.textContent = '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →';
-      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride }); } catch (e) {} });
+      a.textContent = live ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →' : '⚔ NEW · RIDE 03 · THE SIEGE (PREVIEW): BUILD A CITY, HOLD THE ISLAND · NEW RIVALS EVERY DAY →';
+      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (live ? '' : '-preview') }); } catch (e) {} });
       // the Range builds its end screen late (#tocomet, the box that points to the Comet): sit right under it when it exists
-      var place = function () { var host = ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : document.getElementById('rrank'); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
+      var place = function () { var host = ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank')); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
       place(); setInterval(place, 1500);
     }).catch(function () {});
   } catch (e) {}
