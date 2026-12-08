@@ -19,3 +19,20 @@
     }).catch(function () {});
   } catch (e) {}
 })();
+
+/* 8/12 #959: under the end of today's ride, one line to today's GAUNTLET of the same ride (not inside Endless/Gauntlet, not once it is done today) */
+(function () {
+  try {
+    if (/[?&]mode=/.test(location.search)) return;
+    var ride = /\/range\//.test(location.pathname) ? 'range' : 'comet', d = new Date().toISOString().slice(0, 10), g = null;
+    try { g = JSON.parse(localStorage.getItem(ride + '.gaunt') || 'null'); } catch (e) {}
+    var n = (g && g.d === d && Array.isArray(g.sc)) ? g.sc.length : 0;
+    if (n >= 5) return;
+    var a = document.createElement('a'); a.id = 'gauntline'; a.href = '/sevenfair/' + ride + '/?mode=gauntlet&from=' + ride + '-end-g'; a.target = '_blank'; a.rel = 'noopener';
+    a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ffd23f;text-decoration:none;text-align:center';
+    a.textContent = n ? (ride === 'range' ? '🎯' : '☄️') + ' YOUR GAUNTLET: ' + n + ' OF 5 DONE TODAY · FINISH IT →' : (ride === 'range' ? '🎯 NEW · TODAY\'S GAUNTLET: TONIGHT\'S COURSE + THE 4 NIGHTS BEFORE · ONE GO A DAY →' : '☄️ TODAY\'S GAUNTLET: THIS TRACK + THE 4 BEFORE IT · ONE GO A DAY →');
+    a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'gauntlet-' + ride + '-end' }); } catch (e) {} });
+    var place = function () { var host = document.getElementById('siegeline') || (ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank'))); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
+    place(); setInterval(place, 1500);
+  } catch (e) {}
+})();

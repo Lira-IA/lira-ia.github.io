@@ -875,7 +875,7 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
 <a id="alldleEnd" hidden href="https://www.alldle.net/game/the-range-endless?ref=badge" target="_blank" rel="noopener" aria-label="Play The Range: Endless on Alldle">
   <img src="https://www.alldle.net/badge.svg?g=g67ck3rwvexjthl8fxnny1sm&variant=light&size=compact&content=text" alt="Play on Alldle" width="180" height="48" style="border:0;" />
 </a>
-<script defer src="/sevenfair/siegeline.js?v=3"></script>
+<script defer src="/sevenfair/siegeline.js?v=4"></script>
 <script>/* 8/12 #768 A/B inside alldle only: 31% of alldle Range sessions end on the title, mean 35 s there (alldle get_screens 30d); desktop quitters leave in the first 10 s. Variant 'short': one line instead of the controls paragraph, and a click/tap anywhere on the title starts the round. Measured with alldle get_experiments. */
 (function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle,t=document.getElementById('title'),g=document.getElementById('go');if(!A||!A.experiment||!t||!g){if(++tries<40)return setTimeout(wait,150);return;}
