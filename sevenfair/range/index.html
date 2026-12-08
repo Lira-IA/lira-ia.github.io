@@ -836,4 +836,62 @@ var v;try{v=A.experiment('range-title-b',['control','short'])/* 8/12 12:35 renam
 var sub=t.querySelector('.sub');if(sub){var touch=matchMedia('(pointer:coarse)').matches;sub.innerHTML='<b>'+(touch?'Tap':'Click')+' the bottles.</b> 60 seconds. Streaks pay more.';}
 var h=document.createElement('div');h.id='tapany';h.style.cssText='margin-top:10px;font-size:11px;letter-spacing:.14em;font-weight:700;color:#ffd23f;opacity:.85';h.textContent='OR CLICK ANYWHERE TO START';try{if(matchMedia('(pointer:coarse)').matches)h.textContent='OR TAP ANYWHERE TO START';}catch(e){}g.insertAdjacentElement('afterend',h);
 t.style.cursor='pointer';t.addEventListener('click',function(e){if(e.target.closest('a,button,input,label,select'))return;if(document.body.dataset.mode!=='title')return;try{A.track('title_tap_any',{});}catch(x){}g.click();});})();})();</script>
+<script>/* 8/12 Lira #814: YESTERDAY'S GHOST. Your best round of the last day you played runs next to you, second by second (kept on this device only, nothing sent to the server). Endless past courses are skipped. */
+(function () {
+  var K = 'range.ghostT', KG = 'range.ghost', DAY = 864e5;
+  var J = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+  var S = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var today = function () { return new Date().toISOString().slice(0, 10); };
+  var ev = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) {} };
+  var fmt = function (n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+  var ok = function (g) { return g && typeof g.d === 'string' && Array.isArray(g.c) && g.c.length > 3 && typeof g.f === 'number'; };
+  // roll: today's best becomes the ghost once the day is over
+  var t0 = J(K); if (ok(t0) && t0.d < today()) { S(KG, t0); try { localStorage.removeItem(K); } catch (e) {} }
+  var ghost = function () { var g = J(KG); return ok(g) && g.d < today() ? g : null; };
+  var label = function (g) { var y = new Date(Date.parse(today()) - DAY).toISOString().slice(0, 10); return g.d === y ? "YESTERDAY'S YOU" : 'LAST TIME'; };
+  var past = function () { return document.body.dataset.endless === 'past'; };
+  var top = document.getElementById('top'); if (!top) return;
+  var box = document.createElement('div'); box.id = 'ghostbox'; box.hidden = true;
+  box.innerHTML = '<small id="ghostl">👻 GHOST</small><b id="ghost" style="color:#b9c6ff">0</b>';
+  top.appendChild(box);
+  var gv = box.querySelector('#ghost'), gl = box.querySelector('#ghostl');
+  var pl = null, cur = [], el = 0, last = 0, timer = null, g = null, mode = '';
+  var score = function () { return parseInt(String((document.getElementById('score') || {}).textContent || '0').replace(/[^0-9]/g, ''), 10) || 0; };
+  var paused = function () { var p = document.getElementById('paused'); var k = document.getElementById('count'); return document.hidden || (p && !p.hidden && getComputedStyle(p).display !== 'none') || (k && !k.hidden && getComputedStyle(k).display !== 'none' && /\d/.test(k.textContent)); };
+  var at = function (s) { if (!g) return 0; var i = Math.floor(s); return i >= g.c.length ? g.f : g.c[Math.max(0, i)]; };
+  var tick = function () {
+    var now = Date.now(), dt = (now - last) / 1000; last = now; var R = window.__range, tl = R && typeof R.timeLeft === 'number' ? R.timeLeft : null;
+    if (tl !== null) { if (pl !== null && tl < pl) el += Math.min(2, pl - tl); pl = tl; } /* game clock: bonuses add time, so only the drops count; slow phones stay fair */
+    else if (!paused() && dt < 2) el += dt;
+    var s = Math.floor(el); while (cur.length <= s) cur.push(score());
+    cur[s] = score();
+    if (g) { var gs = at(el), me = score(); gv.textContent = fmt(gs); gv.style.color = me >= gs ? '#5dff9a' : '#ff6b8b'; }
+  };
+  var start = function () {
+    cur = []; el = 0; pl = null; last = Date.now(); g = past() ? null : ghost();
+    if (g) { gl.textContent = '👻 ' + label(g); gv.textContent = '0'; gv.style.color = '#b9c6ff'; box.hidden = false; ev('ghost_seen', { gap: g.d === new Date(Date.parse(today()) - DAY).toISOString().slice(0, 10) ? '1d' : 'more' }); }
+    else box.hidden = true;
+    clearInterval(timer); timer = setInterval(tick, 250);
+  };
+  var end = function () {
+    clearInterval(timer); timer = null; box.hidden = true;
+    if (past()) return;
+    var f = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || score();
+    if (cur.length > 3 && f > 0) { var b = J(K); if (!ok(b) || b.d !== today() || f > b.f) S(K, { d: today(), c: cur.slice(0, 400), f: f }); }
+    var html, r;
+    if (g) {
+      var diff = f - g.f; r = diff > 0 ? 'win' : 'lose';
+      html = diff > 0 ? '👻 YOU BEAT ' + label(g) + ' BY ' + fmt(diff) + ' · TOMORROW YOUR GHOST IS THIS ROUND' : '👻 ' + label(g) + ' WINS, ' + fmt(g.f) + ' TO ' + fmt(f) + ' · PLAY AGAIN OR TRY TOMORROW';
+    } else { r = 'new'; html = '👻 COME BACK TOMORROW: YOUR BEST ROUND OF TODAY WILL RACE YOU, SECOND BY SECOND'; }
+    setTimeout(function () {
+      var rl = document.getElementById('rline'); if (!rl) return;
+      var o = document.getElementById('rghost'); if (o) o.remove();
+      rl.insertAdjacentHTML('afterend', '<div id="rghost" style="margin-top:6px;font-size:12px;letter-spacing:.08em;font-weight:700;color:#b9c6ff">' + html + '</div>');
+    }, 350);
+    ev('ghost_end', { r: r });
+  };
+  var obs = function () { var m = document.body.dataset.mode; if (m === mode) return; mode = m; if (m === 'play') start(); else if (m === 'over' && timer) end(); else if (timer) { clearInterval(timer); timer = null; box.hidden = true; } };
+  if (window.MutationObserver) new MutationObserver(obs).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 </body></html>
