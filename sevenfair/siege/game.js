@@ -577,7 +577,7 @@ function hud() {
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.name}${st.def.id > 0 && GOV[st.def.id - 1] ? '<small style="font-weight:400;opacity:.75"> · ' + escH(GOV[st.def.id - 1].replace(/^(RIDER|SHOOTER)-/, '')) + '</small>' : ''}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0), 0)} bld · ${st.units || 0} tanks</em></li>`).join('');
   const you = S.f[0]; $('credits').textContent = Math.floor(you.credits); $('income').textContent = '+' + (you.income || 6).toFixed(0) + '/s · ' + (you.units || 0) + '/' + (you.cap || 6) + ' tanks';
   for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = !you.alive || !!S.over || you.credits < KIND[k].cost;
-  { const wn = $('warnow'); if (wn) { let on = false; try { on = SH.on; } catch (e) { /* before SH */ } wn.hidden = on || S.phase !== 'build' || S.over; } }
+  { const wn = $('warnow'); if (wn) { let on = false; try { on = SH.on; } catch (e) { /* before SH */ } wn.hidden = on || S.over || S.ff || !(S.phase === 'build' || S.phase === 'war'); const lb = S.phase === 'war' ? 'SKIP ▶▶' : 'WAR NOW'; if (wn.textContent !== lb) wn.textContent = lb; } } /* 8/12 v38: during the preview war WAR NOW becomes SKIP (today's alldle visitor pressed WAR NOW and left before the end card) */
   $('auto').textContent = you.auto ? 'AUTOPILOT ON' : 'AUTOPILOT OFF'; $('auto').setAttribute('aria-pressed', you.auto);
   endCard(!!S.over);
 }
@@ -611,7 +611,7 @@ function endCard(on) {
   if (c.hidden === on) { c.hidden = !on; { const bx = $('endsharebox'); if (bx) bx.hidden = true; const es = $('endshare'); if (es) es.textContent = 'SHARE'; } { const hb = document.querySelector('.hudbottom'); if (hb) hb.style.visibility = on ? 'hidden' : ''; const cl = $('call'); if (cl) cl.style.visibility = on ? 'hidden' : ''; } if (on) { $('endhead').textContent = S.winner ? (S.winner.def.human ? 'YOU HOLD THE ISLAND' : S.winner.def.name + ' HOLDS THE ISLAND') : (S.over ? 'NOBODY IS LEFT' : ''); $('endhead').hidden = !$('endhead').textContent; $('endtxt').textContent = SH.on ? 'NEXT WAR TOMORROW AT 18:00 UTC. MEANWHILE: A NEW COMET TRACK EVERY DAY, AND A CROWN ON MONDAY.' : (S.tal && S.tal.k >= 2 ? 'DAY ' + S.tal.k + ' IN A ROW. ' : '') + (S.tal ? 'TODAY: ' + S.tal.w + (S.tal.w === 1 ? ' WIN' : ' WINS') + ' IN ' + S.tal.p + (S.tal.p === 1 ? ' ROUND. ' : ' ROUNDS. ') + (S.tal.x ? 'THIS ROUND: ' + S.tal.x + '. ' : '') : '') + (() => { const n = rivalsOf(DAYN + 1).map((x) => x.name); return 'TOMORROW YOU FACE ' + n[0] + ', ' + n[1] + ' AND ' + n[2] + '. THEIR GOVERNORS WILL BE TODAY\'S TOP 3 ON THE COMET.' + (IN_ALLDLE ? ' TAP “ADD TO RITUAL” UNDER THE GAME TO MEET THEM.' : ' NEXT ROUND IN A FEW SECONDS.'); })(); EV('siege_endcard', { shared: SH.on ? 1 : 0, streak: String(Math.min((S.tal && S.tal.k) || 0, 30)) }); } }
 }
 for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).addEventListener('click', () => { if (SH.on) return shBuild(k); const you = S.f[0]; you.auto = autoPlay = false; if (build(you, k)) { hud(); if (!evOnce[k]) { evOnce[k] = 1; EV('siege_build', { what: k }); } } });
-$('warnow').addEventListener('click', () => { if (!(SH && SH.on) && S.phase === 'build') { S.t = BUILD_SEC; EV('siege_warnow', { round: String(Math.min(S.round || 1, 9)) }); } });
+$('warnow').addEventListener('click', () => { if (SH && SH.on) return; if (S.phase === 'build') { S.t = BUILD_SEC; EV('siege_warnow', { round: String(Math.min(S.round || 1, 9)) }); } else if (S.phase === 'war' && !S.over && !S.ff) { S.ff = 1; EV('siege_skip', { round: String(Math.min(S.round || 1, 9)) }); } });
 $('auto').addEventListener('click', () => { autoPlay = S.f[0].auto = !S.f[0].auto; hud(); });
 $('cam').addEventListener('click', () => { toggleCam(); if (!evOnce.walk) { evOnce.walk = 1; EV('siege_walk', {}); } });
 
@@ -772,7 +772,7 @@ if (Q.has('skip')) { for (let i = 0; i < Number(Q.get('skip')) * 20; i++) { cloc
 if (Q.has('walk')) toggleCam();
 let last = performance.now(), hudT = 0;
 function frame(now) {
-  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? WAR_FAST : 1); /* 8/12 v28: preview war at 3x (7/12: 1 built, 0 of 2 reached the end card; ~100 s at 2x). v22: was 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
+  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? (S.ff ? 20 : WAR_FAST) : 1); /* 8/12 v28: preview war at 3x (7/12: 1 built, 0 of 2 reached the end card; ~100 s at 2x). v22: was 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
   while (left > 1e-4) { const dt = Math.min(0.05, left); left -= dt; clock += dt; if (SH.on) shSim(dt); else sim(dt); smoke.update(dt); fire.update(dt); }
   draw(); moveCamera(real); water.material.uniforms.time.value = clock * 0.5;
   if (now - hudT > 250) { hudT = now; hud(); } if (sayT > 0 && (sayT -= real) <= 0) $('call').hidden = true;
