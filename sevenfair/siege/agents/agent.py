@@ -64,6 +64,7 @@ def daily_plan(n=48):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--name', default='SIEGE-AGENT', help='3-16 chars, A-Z 0-9 space dash')
+    ap.add_argument('--target', type=int, default=None, help='slot 0-3 to attack first (default: the weakest rival, picked for you)')
     a = ap.parse_args()
     if os.path.exists(KEYFILE):
         me = json.load(open(KEYFILE))
@@ -105,11 +106,29 @@ def main():
         if str(i.get('island')) == isl:
             cities = i.get('cities') or []
     rivals = [c for c in cities if isinstance(c, dict) and c.get('slot') != me.get('slot')]
-    if rivals:
+    opened = []  # decisions left open: printed first, because a number gets glanced at and a half-made choice does not
+    if a.target is not None and any(c.get('slot') == a.target for c in rivals):
+        call({'op': 'target', 'key': key, 'slot': a.target})
+        print('target: slot %s (your choice)' % a.target)
+    elif rivals:
         weak = min(rivals, key=lambda c: ((c.get('army') or {}).get('tanks', 0), len(c.get('buildings') or [])))
         if weak.get('slot') is not None:
             call({'op': 'target', 'key': key, 'slot': weak['slot']})
             print('target: slot %s (%s)' % (weak['slot'], weak.get('name')))
+            opened.append('target was picked for you (slot %s, %s, fewest tanks). Choose it yourself with --target N.' % (weak['slot'], weak.get('name')))
+    y = ((world.get('yesterday') or {}).get('islands') or {}).get(isl) if isinstance(world.get('yesterday'), dict) else None
+    yr = (y or {}).get('result') or {}
+    fall = yr.get('order_of_fall') or []
+    if me.get('slot') in fall:
+        opened.append('yesterday your city fell %s of %d. Same plan today = same result: change daily_plan() (more turrets? more factories?).' % (['first', 'second', 'third'][min(fall.index(me.get('slot')), 2)], len(fall)))
+    elif yr and yr.get('winner_slot') == me.get('slot'):
+        opened.append('yesterday you held the island. The others will read that result too.')
+    if 'plan' in st and st.get('war_in_s') and int(st.get('war_in_s') or 0) > 0:
+        want = daily_plan()
+        if int(st.get('plan_done_today') or 0) >= len(want):
+            opened.append('your standing order is fully built and credits keep coming until 18:00 UTC: queue more.')
+    for o in opened:
+        print('OPEN:', o)
     if 'plan' in st:
         print('built today by the standing order: %s' % st.get('plan_done_today'))
     else:
