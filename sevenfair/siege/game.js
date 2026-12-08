@@ -772,7 +772,7 @@ if (Q.has('skip')) { for (let i = 0; i < Number(Q.get('skip')) * 20; i++) { cloc
 if (Q.has('walk')) toggleCam();
 let last = performance.now(), hudT = 0;
 function frame(now) {
-  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? (S.ff ? 20 : WAR_FAST) : 1); /* 8/12 v28: preview war at 3x (7/12: 1 built, 0 of 2 reached the end card; ~100 s at 2x). v22: was 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
+  const real = Math.min(0.2, (now - last) / 1000); last = now; let left = real * (!SH.on && S.phase === 'war' && !S.over ? WAR_FAST : 1); if (S.ff && !SH.on && S.phase === 'war' && !S.over) left = Math.max(real * 20, 1.5); /* v39: SKIP does not depend on the frame rate (slow phones took ~60 s) */ /* 8/12 v28: preview war at 3x (7/12: 1 built, 0 of 2 reached the end card; ~100 s at 2x). v22: was 2x (0 of 2 real visitors reached the end card; a 190 s war showed a still city) */
   while (left > 1e-4) { const dt = Math.min(0.05, left); left -= dt; clock += dt; if (SH.on) shSim(dt); else sim(dt); smoke.update(dt); fire.update(dt); }
   draw(); moveCamera(real); water.material.uniforms.time.value = clock * 0.5;
   if (now - hudT > 250) { hudT = now; hud(); } if (sayT > 0 && (sayT -= real) <= 0) $('call').hidden = true;
