@@ -28,6 +28,10 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const trackNo = (d) => Math.round((Date.parse(d) - Date.parse(CFG.epoch)) / DAY) + 1;
 /* 4/12 ENDLESS: ?mode=endless rides past tracks one after another. Local best only: nothing goes to the server, today's track stays the one that counts */
 const ENDLESS = (() => { try { return new URLSearchParams(location.search).get('mode') === 'endless'; } catch (e) { return false; } })();
+/* 8/12 GAUNTLET: ?mode=gauntlet rides the 5 tracks before today in a row, once a day; the total is the same puzzle for everyone today. Local only: nothing goes to the server */
+const GAUNT = (() => { try { return new URLSearchParams(location.search).get('mode') === 'gauntlet'; } catch (e) { return false; } })();
+function gauntList(d) { const n = trackNo(d), out = []; for (let k = 5; k >= 1; k--) out.push(Math.max(1, n - k)); return out; }
+function gauntState() { const d = dayOf(Date.now()); let g = store.get('gaunt', null); if (!g || g.d !== d || !Array.isArray(g.sc)) { g = { d, sc: [] }; store.set('gaunt', g); } return g; }
 const dayOfTrack = (n) => new Date(Date.parse(CFG.epoch) + (n - 1) * DAY).toISOString().slice(0, 10);
 let endTrack = 0, endDaily = false; /* 4/12 #607: in endless, the first ride of the day is today's track and counts (sent like any daily ride); then past tracks */
 function nextEndless() { const last = trackNo(dayOf(Date.now())) - 1; if (last < 1) return 1; let n = (store.get('endN', 0) | 0) - 1; if (n < 1 || n > last) n = last; store.set('endN', n); return n; }
@@ -383,6 +387,7 @@ function newRide(seed, demo) {
 function startRide() {
   auInit();
   today = dayOf(Date.now()); rideDay = today;
+  if (GAUNT) return startGauntlet();
   endDaily = false; if (ENDLESS) { if (myDays()[rideDay]) return startEndless(); endDaily = true; }
   newRide(S.daySeed(rideDay), false);
   ev('ride_start', Object.assign({ day_n: Object.keys(myDays()).length, ride_n: ridesDone + 1, streak: streakNow(rideDay) }, endDaily ? { endless: 'today' } : {}));
@@ -393,6 +398,49 @@ function startRide() {
   const t = $('target'); goalDay = false; if (dare && dare.day === rideDay) { t.hidden = false; t.classList.remove('done'); t.innerHTML = 'BEAT ' + dare.name + ' · <b>' + fmt(dare.score) + '</b>'; } else { const b = myDays()[rideDay], db = b ? 0 : dayBest(); goalDay = !!db; t.hidden = !b && !db; t.classList.remove('done'); if (b) t.innerHTML = 'YOUR BEST TODAY · <b>' + fmt(b) + '</b>'; else if (db) t.innerHTML = "TODAY'S BEST · <b>" + fmt(db) + '</b>'; }
   goal = dare && dare.day === rideDay ? dare.score : (myDays()[rideDay] || dayBest() || 0);
   musicStart(); SFX.go(); pop('GO!', 'big', '#fff');
+}
+function startGauntlet() {
+  const g = gauntState(), L = gauntList(g.d), i = g.sc.length;
+  if (i >= 5) { location.href = './?from=gauntlet-done'; return; }
+  endTrack = L[i]; newRide(S.daySeed(dayOfTrack(endTrack)), false);
+  ev('ride_start', { gauntlet: i + 1, track: endTrack, ride_n: ridesDone + 1 });
+  if (!REC && i === 0) try { const A = window.alldle; if (A && A.startMode) A.startMode('gauntlet', { puzzleId: 'gauntlet-' + g.d }); } catch (err) { /* optional */ }
+  try { const A = window.alldle; if (A && A.screen) A.screen('ride'); } catch (err) { /* optional */ }
+  mode = 'ride'; $('title').classList.add('off'); $('result').classList.remove('on'); setTimeout(() => { if (mode === 'ride') $('result').hidden = true; }, 220);
+  $('hud').classList.add('on'); $('mx').textContent = '×1'; $('mbar').style.width = '0%'; $('mx').parentNode.parentNode.style.setProperty('--mc', '#2de2e6');
+  const tot = g.sc.reduce((a, b) => a + b, 0), t = $('target'); goalDay = false; t.classList.remove('done'); t.hidden = false; t.innerHTML = 'GAUNTLET ' + (i + 1) + '/5 · TRACK #' + endTrack + (tot ? ' · TOTAL <b>' + fmt(tot) + '</b>' : '');
+  goal = 0; musicStart(); SFX.go(); pop((i + 1) + '/5 · TRACK #' + endTrack, 'big', '#fff');
+}
+function gauntResult() {
+  mode = 'result'; ridesDone++; store.set('rides', ridesDone);
+  const sc = R.score(), g = gauntState(), L = gauntList(g.d); g.sc.push(Math.round(sc)); store.set('gaunt', g);
+  const i = g.sc.length, tot = g.sc.reduce((a, b) => a + b, 0), done = i >= 5, n = trackNo(g.d);
+  const gb = store.get('gauntBest', 0) | 0, isBest = done && tot > gb; if (isBest) store.set('gauntBest', tot);
+  if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); if (done && A && A.completeMode) Promise.resolve(A.completeMode('gauntlet', { won: true, score: Math.min(999999, tot), puzzleId: 'gauntlet-' + g.d, resultGrid: ('☄️ GAUNTLET ' + g.d + '\n' + g.sc.map((v, k) => '#' + L[k] + ' ' + fmt(v)).join('\n') + '\nΣ ' + fmt(tot)).slice(0, 400) })).catch(() => {}); } catch (err) { /* optional */ }
+  if (!REC) markPlayed(g.d);
+  document.body.classList.add('endless'); { const td0 = $('endtoday'); if (td0) td0.hidden = !done; }
+  $('hud').classList.remove('on');
+  $('rtrack').textContent = done ? 'GAUNTLET TOTAL · DONE FOR TODAY' : 'GAUNTLET ' + i + '/5 · TRACK #' + L[i - 1];
+  $('rnb').hidden = !(isBest && gb > 0);
+  $('rm').textContent = fmt(Math.floor(R.s / S.U)); $('rs').textContent = R.stars; $('rx').textContent = '×' + R.best_mult; $('rn').textContent = R.near;
+  const sub = $('rsub'), rows = L.map((t, k) => (k < i ? '#' + t + ' <b>' + fmt(g.sc[k]) + '</b>' : '#' + t + ' ·')).join(' &nbsp; ');
+  const lf = Math.max(0, Date.parse(g.d) + DAY - Date.now()), hh = Math.floor(lf / 36e5), mm = Math.floor(lf % 36e5 / 6e4);
+  sub.innerHTML = rows + '<br>' + (done ? 'Last track <b>' + fmt(sc) + '</b>' + (isBest ? (gb > 0 ? ' · new gauntlet best, up <b>' + fmt(tot - gb) + '</b>' : ' · your first gauntlet') : (gb ? ' · best <b>' + fmt(gb) + '</b>' : '')) + '<br><span id="endback" data-alldle-seen="ritual" style="color:#ffd23f;font-weight:700">🌙 A NEW GAUNTLET IN ' + (hh ? hh + 'H ' : '') + mm + 'M · ONE TRY A DAY</span>' : 'Total so far <b>' + fmt(tot) + '</b> · ' + (5 - i) + ' track' + (5 - i > 1 ? 's' : '') + ' left. One try each.');
+  if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>';
+  const ag = $('again');
+  if (!done) { ag.hidden = false; ag.innerHTML = 'NEXT · TRACK #' + L[i] + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">' + (i + 1) + ' OF 5</span>'; }
+  else {
+    ag.hidden = true;
+    let td = $('endtoday'); if (!td) { td = document.createElement('a'); td.id = 'endtoday'; td.className = 'again disp'; td.style.cssText = 'display:block;text-decoration:none;text-align:center;background:#ffd23f;color:#120a2a;margin-top:0;font-size:22px;line-height:1.1;padding:12px 8px'; ag.parentNode.insertBefore(td, ag); td.addEventListener('click', (e) => { e.stopPropagation(); ev('gauntlet_today', { ride_n: ridesDone }); }); }
+    td.hidden = false; td.href = './?from=gauntlet'; td.target = IN_ALLDLE ? '_blank' : '_self'; if (IN_ALLDLE) td.rel = 'noopener';
+    td.innerHTML = (myDays()[g.d] ? '👑 TODAY\'S TRACK #' + n + ' · BEAT YOUR BEST' : '👑 RIDE TODAY\'S TRACK #' + n) + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:3px">THE ONE THAT COUNTS FOR MONDAY\'S CROWN</span>';
+    ev('gauntlet_done', { total: tot < 1000 ? '0-999' : tot < 5000 ? '1000-4999' : tot < 15000 ? '5000-14999' : '15000+', best: isBest ? 1 : 0 });
+  }
+  const el = $('result'); el.hidden = false; void el.offsetWidth; el.classList.add('on');
+  const big = $('rscore'), t0 = performance.now(); (function up(now) { const k = clamp((now - t0) / 650, 0, 1), e = 1 - Math.pow(1 - k, 3); big.textContent = fmt(sc * e); if (k < 1 && mode === 'result') requestAnimationFrame(up); else big.textContent = fmt(sc); })(t0);
+  if (isBest && gb > 0) SFX.best();
+  if (done) { const big2 = $('rscore'); setTimeout(() => { if (mode === 'result') big2.textContent = fmt(tot); }, 700); }
+  ev('ride_end', { sent: 'no', gauntlet: i, score: sc < 100 ? '0-99' : sc < 500 ? '100-499' : sc < 2000 ? '500-1999' : '2000+', ride_n: ridesDone });
 }
 function startEndless() {
   endTrack = nextEndless(); newRide(S.daySeed(dayOfTrack(endTrack)), false);
@@ -512,6 +560,7 @@ function crash() {
   for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, s = rnd(3, 13); sparks.emit(xVis + rnd(-0.4, 0.4), rnd(0.4, 1.4), rnd(-0.6, 0.4), Math.cos(a) * s, rnd(2, 10), -rnd(2, 16), rnd(0.5, 1.1), i % 3 === 0 ? 0xffffff : i % 3 === 1 ? cartCol.getHex() : 0xff5c7a, 14); }
 }
 function showResult() {
+  if (GAUNT && !R.demo) return gauntResult();
   if (ENDLESS && !R.demo && !endDaily) return endlessResult();
   mode = 'result'; ridesDone++; store.set('rides', ridesDone);
   if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); } catch (err) { /* optional */ }
@@ -1048,6 +1097,7 @@ function fitTitle(bk, out, wk) {
 function titleText() {
   today = dayOf(Date.now());
   const left = Date.parse(today) + DAY - Date.now(), p = (n) => String(n).padStart(2, '0');
+  if (GAUNT) { const g = gauntState(), L = gauntList(g.d), i = g.sc.length, tot = g.sc.reduce((a, b) => a + b, 0), gb = store.get('gauntBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · GAUNTLET</b> · ' + (i >= 5 ? 'done today: <b>' + fmt(tot) + '</b>' : i ? 'track ' + (i + 1) + ' of 5 · total <b>' + fmt(tot) + '</b>' : 'tracks #' + L[0] + '–#' + L[4] + ' in a row, one try each') + (gb ? ' · best <b>' + fmt(gb) + '</b>' : '') + '<br>' + (i >= 5 ? 'Today\'s track <a href="./?from=gauntlet-title" style="color:#ffd23f">#' + trackNo(today) + '</a> counts for the crown · ' : '') + 'new gauntlet in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   if (ENDLESS) { const eb = store.get('endBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · ENDLESS</b> · ' + (myDays()[today] ? 'past tracks, one after another' : 'first today\'s track #' + trackNo(today) + ', then past tracks') + (eb ? ' · your best <b>' + fmt(eb) + '</b>' : '') + '<br>Today\'s track <a href="./?from=endless-title" style="color:#ffd23f">#' + trackNo(today) + '</a> is the one that counts · new in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   $('today').innerHTML = '<b>THE COMET #' + trackNo(today) + '</b> · the same for everyone today<br>New track in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>';
   const wk = $('wk'), mine = myDays(), nd = Object.keys(mine).length;
