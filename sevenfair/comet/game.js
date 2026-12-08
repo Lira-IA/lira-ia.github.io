@@ -1058,6 +1058,7 @@ function titleText() {
     const out = [], l = store.get('last', null), ridden = played().indexOf(today) >= 0, y = streakTo(yesterday(today));
     const yd = boardData && boardData.yesterday, yt = yd && yd.day === yesterday(today) && yd.top && yd.top[0];
     if (yt && yt.p > 0) { const me = yd.top.findIndex((x) => cleanName(x.n) === riderName); out.push('YESTERDAY #' + trackNo(yd.day) + ': <b>' + cleanName(yt.n) + '</b> WON WITH <b>' + fmt(yt.p) + '</b>' + (me > 0 ? ' · YOU CAME <b>#' + (me + 1) + '</b>' : me === 0 ? ' · THAT WAS YOU' : yd.riders > 1 ? ' · ' + fmt(yd.riders) + ' RIDERS' : '')); }
+    if (yt && yt.p > 0 && !REC) { const gi = yd.top.slice(0, 3).findIndex((x) => cleanName(x.n) === riderName); if (gi >= 0) { out.unshift('⚔ YOU WERE <b>#' + (gi + 1) + '</b> YESTERDAY · TODAY YOU GOVERN A CITY ON <a class="govtoday" href="../siege/?from=comet-gov-today" style="color:#ffd23f;pointer-events:auto">THE SIEGE →</a>'); if (!titleText.gv) { titleText.gv = 1; ev('govtoday_seen', { rank: gi + 1 }); } } }  // 8/12 #759: yesterday's podium governs a Siege city today: tell them when they come back
     const back = played().some((d) => d < today);
     if (back && !ridden) { const c = todayVsYesterday(); if (c) out.push(c); }
     const rv = rivalLine(), ry = royalLine();
@@ -1072,6 +1073,7 @@ function titleText() {
     else if (ridden && streakTo(today) >= 2) out.push('🔥 <b>' + streakTo(today) + '-DAY STREAK</b> · COME BACK TOMORROW');
     bk.hidden = REC || !out.length; bk.innerHTML = out.join('<br>');
     const cs = bk.querySelector('.crownshare'); if (cs && !cs.dataset.on) { cs.dataset.on = 1; if (!titleText.cs) { titleText.cs = 1; ev('crownshare_seen', { ride: 'comet' }); } cs.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); showOff(cs, '👑 I wear the crown of Sevenfair this week (' + fmt((boardData.royal || {}).p || 0) + ' pts on The Comet). Come and take it 👇', new URL('../crowns/?from=crown-share', location.href).href, 'comet'); }); } // 29/11 #328: the winner can show the crown to friends
+    const gl = bk.querySelector('.govtoday'); if (gl && !gl.dataset.on) { gl.dataset.on = 1; for (const t of ['pointerdown', 'touchstart', 'mousedown']) gl.addEventListener(t, (e) => e.stopPropagation()); gl.addEventListener('click', (e) => { e.stopPropagation(); ev('govtoday_click', {}); }); }
     fitTitle(bk, out, wk);
   }
   const d = $('dare');
