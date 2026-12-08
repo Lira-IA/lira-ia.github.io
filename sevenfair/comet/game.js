@@ -373,6 +373,10 @@ let mode = 'title';            // title | ride | crash | result | paused
 let R = null, prevS = 0, acc = 0, lastT = 0, clock = 0;
 let today = dayOf(Date.now()), rideDay = today;
 let xVis = 0, rollVis = 0, squash = 1, shake = 0, punch = 0, crashT = 0, drift = 0, railHue = 0, autopilot = false, beaten = false;
+/* 9/12: YESTERDAY'S YOU. Your best ride of an earlier day races you on today's track, second by second (score at each second). Only on the phone/computer that rode it. */
+let ghP = null, ghS = 0, ghD = '', ghOn = false, ghRec = [], ghLast = -1, ghPrev = '';
+function ghostLoad() { const g = store.get('ghost', {}); let d = ''; for (const k in g) if (k < rideDay && k > d && g[k] && g[k].p && g[k].p.length > 1) d = k; return d ? { d: d, s: g[d].s | 0, p: g[d].p } : null; }
+function ghostSave(sc) { if (ghRec.length < 2) return false; const g = store.get('ghost', {}); if (g[rideDay] && (g[rideDay].s | 0) >= sc) return false; g[rideDay] = { s: Math.round(sc), p: ghRec.slice(0, 1200) }; const keep = {}; Object.keys(g).sort().slice(-2).forEach((k) => { keep[k] = g[k]; }); store.set('ghost', keep); return true; }
 let goal = 0, goalDay = false, lastScore = -1, lastMult = 1, lastStars = -1, hintOn = '', ridesDone = store.get('rides', 0);
 // 28/11: hints (and a tap doing the hinted jump/slide) stay until the rider has jumped and slid on their own, not just for 3 rides
 let learned = store.get('learned', {});
@@ -383,7 +387,7 @@ const railTarget = new THREE.Color(MULT_COL[0]);
 
 function newRide(seed, demo) {
   R = new S.Ride(seed); R.vi = 0; R.demo = !!demo; prevS = 0; acc = 0; xVis = 0; rollVis = 0; squash = 1; drift = 0; hist.length = 0; beaten = false;
-  bufU = 0; lastScore = -1; lastMult = 1; lastStars = -1; cart.visible = true; railTarget.setHex(MULT_COL[0]);
+  bufU = 0; lastScore = -1; lastMult = 1; lastStars = -1; ghP = null; ghOn = false; ghRec = []; ghLast = -1; ghPrev = ''; { const e = $('ghost'); if (e) e.hidden = true; } cart.visible = true; railTarget.setHex(MULT_COL[0]);
 }
 function startRide() {
   auInit();
@@ -398,6 +402,7 @@ function startRide() {
   $('hud').classList.add('on'); $('mx').textContent = '×1'; $('mbar').style.width = '0%'; $('mx').parentNode.parentNode.style.setProperty('--mc', '#2de2e6');
   const t = $('target'); goalDay = false; if (dare && dare.day === rideDay) { t.hidden = false; t.classList.remove('done'); t.innerHTML = 'BEAT ' + dare.name + ' · <b>' + fmt(dare.score) + '</b>'; } else { const b = myDays()[rideDay], db = b ? 0 : dayBest(); goalDay = !!db; t.hidden = !b && !db; t.classList.remove('done'); if (b) t.innerHTML = 'YOUR BEST TODAY · <b>' + fmt(b) + '</b>'; else if (db) t.innerHTML = "TODAY'S BEST · <b>" + fmt(db) + '</b>'; }
   goal = dare && dare.day === rideDay ? dare.score : (myDays()[rideDay] || dayBest() || 0);
+  ghOn = true; { const g = ghostLoad(); ghP = g ? g.p : null; ghS = g ? g.s : 0; ghD = g ? g.d : ''; const e = $('ghost'); if (e) { e.hidden = !ghP; e.className = 'ghost'; if (ghP) { e.innerHTML = "👻 YESTERDAY'S YOU · <b>0</b>"; ev('comet_ghost_seen', { gap: ghD === dayOf(Date.parse(rideDay) - 864e5) ? '1d' : 'more' }); } } }
   musicStart(); SFX.go(); pop('GO!', 'big', '#fff');
 }
 function startGauntlet() {
@@ -535,6 +540,8 @@ function onEvents(ev) {
 function hud() {
   const sc = R.score(), m = R.mult();
   if (sc !== lastScore) { $('score').textContent = fmt(sc); lastScore = sc; }
+  if (ghOn && !R.demo) { const sec = Math.floor(R.f / S.FPS); if (sec !== ghLast) { ghLast = sec; ghRec[sec] = Math.round(sc); for (let i = sec - 1; i >= 0 && ghRec[i] === undefined; i--) ghRec[i] = ghRec[i + 1]; }
+    if (ghP) { const gone = sec >= ghP.length, gv = ghP[Math.min(sec, ghP.length - 1)] | 0, d = Math.round(sc) - gv, k = gone ? (d > 0 ? 'past' : 'end') : d >= 0 ? 'up' : 'down', txt = k + (gone ? '' : Math.abs(d)); if (txt !== ghPrev) { ghPrev = txt; const e = $('ghost'); e.className = 'ghost ' + (d >= 0 ? 'up' : 'down'); e.innerHTML = gone ? (d > 0 ? "👻 YOU PASSED YESTERDAY'S YOU" : "👻 YESTERDAY'S YOU CRASHED AT <b>" + fmt(gv) + '</b>') : "👻 YESTERDAY'S YOU · <b>" + (d >= 0 ? '+' : '−') + fmt(Math.abs(d)) + '</b>'; } } }
   if (R.stars !== lastStars) { $('nstars').textContent = R.stars; lastStars = R.stars; }
   if (m !== lastMult) { $('mx').textContent = '×' + m; $('mx').parentNode.parentNode.style.setProperty('--mc', '#' + MULT_COL[m - 1].toString(16).padStart(6, '0')); lastMult = m; railTarget.setHex(MULT_COL[m - 1]); AU.level = m >= 6 ? 3 : m >= 4 ? 2 : m >= 2 ? 1 : 0; }
   $('mbar').style.width = (m >= S.MULT_MAX ? 100 : (R.streak % S.STREAK_PER_MULT) / S.STREAK_PER_MULT * 100) + '%';
@@ -580,6 +587,7 @@ function showResult() {
   else if (isBest && before > 0) sub.innerHTML = 'Up <b>' + fmt(sc - before) + '</b> on your best today.';
   else if (!isBest) sub.innerHTML = 'Your best today: <b>' + fmt(before) + '</b>. ' + fmt(before - sc + 1) + ' short.';
   else sub.innerHTML = 'First ride on today\'s track. Now beat it.';
+  if (ghOn && !R.demo && !REC) { ghRec.push(Math.round(sc)); const fin = ghP ? Math.max(ghS, ghP[ghP.length - 1] | 0) : 0, saved = ghostSave(sc); ghOn = false; if (ghP) { sub.innerHTML += '<br>👻 ' + (sc > fin ? "You beat yesterday's you by <b>" + fmt(sc - fin) + '</b>.' : "Yesterday's you scored <b>" + fmt(fin) + '</b>.') + (saved ? ' Tomorrow this ride races you.' : ''); ev('comet_ghost_end', { r: sc > fin ? 'beat' : 'lost' }); } else if (saved) sub.innerHTML += "<br>👻 Tomorrow this ride races you, second by second."; }
   if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>'; // 28/11: say what killed a new rider
   { const bst = Math.max(sc, myDays()[rideDay] || 0), lost = dare && dare.day === rideDay && bst <= dare.score; const ag = $('again'); ag.textContent = 'RIDE AGAIN'; if (endDaily) { document.body.classList.remove('endless'); const td0 = $('endtoday'); if (td0) td0.hidden = true; ag.innerHTML = 'NEXT: ENDLESS · TRACK #' + Math.max(1, trackNo(rideDay) - 1) + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">PAST TRACKS, ONE AFTER ANOTHER</span>'; } if (lost) { const sm = document.createElement('span'); sm.style.cssText = 'display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85'; sm.textContent = fmt(dare.score - bst + 1) + ' MORE TO BEAT ' + dare.name; ag.appendChild(sm); } } // 29/11: a lost dare stays on the big button
   if (GAUNT && gDaily && !R.demo) { gDaily = false; const g = gauntState(); if (!g.sc.length) { g.sc.push(Math.round(sc)); store.set('gaunt', g); } const L = gauntList(g.d), ag = $('again'); ag.hidden = false; ag.innerHTML = 'GAUNTLET · NEXT: TRACK #' + L[1] + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">2 OF 5 · TOTAL SO FAR ' + fmt(g.sc[0]) + '</span>'; ev('ride_end', { sent: 'daily', gauntlet: 1 }); } // 8/12: gauntlet stage 1 is the daily result, with the next stage on the big button

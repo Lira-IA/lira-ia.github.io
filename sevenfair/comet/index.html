@@ -43,6 +43,10 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
   color: var(--dim); font-weight: 700; text-transform: uppercase; }
 #hud .target b { color: var(--gold); }
 #hud .target.done b { color: #7dffb0; }
+#hud .ghost { position: absolute; left: 0; right: 0; top: calc(max(14px, env(safe-area-inset-top)) + clamp(44px, calc(14 * var(--u)), 84px) + 22px); text-align: center; font-size: 12px; letter-spacing: .12em; color: var(--dim); font-weight: 700; text-transform: uppercase; }
+#hud .ghost[hidden] { display: none; }
+#hud .ghost.up b { color: #7dffb0; }
+#hud .ghost.down b { color: #ff6b85; }
 #hud .mult { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 10px; }
 #hud .mult .x { font-size: clamp(34px, calc(10 * var(--u)), 54px); line-height: .9; color: var(--mc, var(--cyan)); text-shadow: 0 3px 0 rgba(0,0,0,.45), 0 0 22px var(--mc, var(--cyan)); transform-origin: 0 100%; }
 #hud .mult .x.pop { animation: mpop .45s cubic-bezier(.2,1.6,.4,1); }
@@ -237,6 +241,7 @@ body.endless #rnext,body.endless .week,body.endless #board,body.endless #crownro
   <div class="layer" id="hud">
     <div class="score disp" id="score">0</div>
     <div class="target" id="target" hidden></div>
+    <div class="ghost" id="ghost" hidden></div>
     <div class="mult"><div><div class="lbl">COMBO</div><div class="x disp" id="mx">×1</div></div><div class="bar"><i id="mbar"></i></div></div>
     <div class="stars"><span id="nstars">0</span><small>STARS</small></div>
     <div id="pops"></div>
