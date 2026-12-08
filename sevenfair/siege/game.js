@@ -441,7 +441,7 @@ let S = null;
 const cityRoot = new THREE.Group(); scene.add(cityRoot);
 function lotsOf(f) { const out = []; for (let i = -5; i <= 5; i++) for (let j = -5; j <= 5; j++) { if (Math.abs(i) < 2 && Math.abs(j) < 2) continue; const x = i * LOT, z = j * LOT, d = Math.hypot(x, z); if (d < BASE_R - 8) out.push({ x: f.x + x, z: f.z + z, d: d + rnd() * 18, used: false }); } return out.sort((a, b) => a.d - b.d); }
 function newRound() {
-  AL('startMode', 'preview', { repeatable: true });
+  AL('startMode', 'preview', { repeatable: true }); AL('screen', 'build'); /* 8/12 #793: alldle get_screens saw only one screen */
   cityRoot.clear(); S = { phase: 'build', t: 0, f: [], b: [], tanks: [], over: 0, round: (S ? S.round : 0) + 1 };
   if (S.round === 1) setTimeout(() => { try { if (!SH.on && S.phase === 'build') say('BUILD NOW · WAR WHEN THE TRUCE ENDS'); } catch (e) { /* not ready */ } }, 900);
   for (const f of FACTIONS) {
@@ -489,8 +489,8 @@ const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) |
 const WAR_FAST = Number(Q.get('fast')) || 3;
 function sim(dt) {
   S.t += dt;
-  if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
-  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; S.tal = tally(!!(w && w.def.human), S.lost || 'NOTHING OF YOURS FELL'); S.tal.k = streak(1); AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
+  if (S.phase === 'build' && S.t >= BUILD_SEC) { S.phase = 'war'; S.t = 0; AL('screen', 'war'); say('THE TRUCE IS OVER'); for (const st of S.f) st.target = null; }
+  if (S.phase === 'war' && !S.over) { const live = S.f.filter((s) => s.alive); if (live.length <= 1 || S.t >= WAR_SEC) { const w = live.sort((a, b) => b.hq.hp / b.hq.max - a.hq.hp / a.hq.max)[0]; S.over = 1; S.winner = w; S.t = 0; S.tal = tally(!!(w && w.def.human), S.lost || 'NOTHING OF YOURS FELL'); S.tal.k = streak(1); AL('screen', 'end'); AL('completeMode', 'preview', { won: !!(w && w.def.human) }); say(w ? (w.def.human ? 'YOU HOLD THE ISLAND' : w.def.name + ' HOLDS THE ISLAND') : 'NOBODY IS LEFT'); } }
   if (S.over) { { const bx = $('endsharebox'); if (bx && !bx.hidden && document.activeElement === bx && S.t > 10) S.t = 10; } /* 8/12 #776: do not start the next round under the finger of someone copying the dare */ if (S.t > 14) newRound(); }
   for (const st of S.f) {
     if (!st.alive) continue; const h = count(st, 'house'), p = count(st, 'plant'), fa = count(st, 'factory');
@@ -572,7 +572,7 @@ function say(text) { $('call').textContent = text; $('call').hidden = false; say
 const css = (c) => '#' + c.toString(16).padStart(6, '0');
 function hud() {
   if (S && S.shared) return shHud();
-  const war = S.phase === 'war', left = Math.max(0, Math.ceil((S.over ? 14 : war ? WAR_SEC : BUILD_SEC) - S.t));
+  const war = S.phase === 'war', left = Math.max(0, Math.ceil(((S.over ? 14 : war ? WAR_SEC : BUILD_SEC) - S.t) / (war && !S.over ? WAR_FAST : 1))); /* 8/12 v36: the war clock showed sim seconds (3:10) while the preview war runs at 3x: real time left now (at most 1:04) */
   $('phase').textContent = S.over ? 'NEXT ROUND' : war ? 'WAR' : 'TRUCE · BUILD'; $('phase').parentNode.dataset.war = war && !S.over ? '1' : ''; $('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.name}${st.def.id > 0 && GOV[st.def.id - 1] ? '<small style="font-weight:400;opacity:.75"> · ' + escH(GOV[st.def.id - 1].replace(/^(RIDER|SHOOTER)-/, '')) + '</small>' : ''}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0), 0)} bld · ${st.units || 0} tanks</em></li>`).join('');
   const you = S.f[0]; $('credits').textContent = Math.floor(you.credits); $('income').textContent = '+' + (you.income || 6).toFixed(0) + '/s · ' + (you.units || 0) + '/' + (you.cap || 6) + ' tanks';
