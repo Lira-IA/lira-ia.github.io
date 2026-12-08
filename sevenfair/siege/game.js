@@ -485,7 +485,7 @@ function hurt(o, dmg) {
 function lostTxt(o) { const c = S.f[o.f].def, dx = o.x - c.x, dz = o.z - c.z, k = o.kind === 'hq' ? 'CAPITAL' : String(o.kind).toUpperCase(); let near = null, nd = 1e9; for (const e of S.f) if (e !== S.f[o.f]) { const d = Math.hypot(e.def.x - o.x, e.def.z - o.z) - Math.hypot(e.def.x - c.x, e.def.z - c.z); if (d < nd) { nd = d; near = e.def.name; } } const dir = o.kind === 'hq' || !near || Math.hypot(dx, dz) < 20 ? '' : ' ON THE ' + near + ' SIDE'; return 'YOUR ' + k + dir + ' FELL FIRST, ' + Math.max(1, Math.round(S.t)) + ' S INTO THE WAR'; }
 function fall(st) { st.alive = false; for (const t of S.tanks) if (t.f === st.def.id) t.hp = Math.min(t.hp, 1 + rnd() * 60), t.doomed = clock + rnd() * 6; say(st.def.name + (st.def.human ? 'R CAPITAL HAS FALLEN' : ' HAS FALLEN')); }
 
-const BUILD_SEC = Number(Q.get('build')) || 95, WAR_SEC = Number(Q.get('war')) || 190;
+const BUILD_SEC = Number(Q.get('build')) || 60, WAR_SEC = Number(Q.get('war')) || 190; /* v51 #861: rounds 2+ truce 95 → 60 s */
 /* 8/12 v46 (#846): the first preview round had a 95 s truce; a newcomer who just watches saw the endcard at 2:45 and real visits last ~100 s. Round 1 truce is now 50 s. */
 const BSEC = () => (Q.get('build') || (S.round || 1) > 1) ? BUILD_SEC : (S.touched ? 50 : 20); /* v48 #850: v46 still showed the endcard at 119 s to a newcomer who only watches; round 1 truce is 20 s until you build (then 50 s) */
 const WAR_FAST0 = Number(Q.get('fast')) || 3; const WF = () => (!Q.get('fast') && (S.round || 1) === 1 && !S.touched) ? 7 : WAR_FAST0; /* v48 #850: round 1 war at 7x if you have not built (about 27 s) */
