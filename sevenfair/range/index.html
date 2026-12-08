@@ -861,7 +861,8 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
   row.setAttribute('data-alldle-seen', 'remind'); // alldle counts who saw the ask, as on the Comet
   var inA = false; try { inA = window.top !== window.self && /alldle\.net/.test((location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer); } catch (e) {}
   if (inA) anchor = document.getElementById('again') || anchor; /* 9/12 #992: under DARE the row sat ~1100 px down in alldle's 586 px frame; 9 of 36 alldle finishers never saw it. In the frame it goes right under NEXT */
-  if (window.innerHeight > 620 || !anchor) return;
+  var em = /[?&]mode=(endless|gauntlet)/.test(location.search); if (em) anchor = document.getElementById('again') || anchor; /* 9/12 #994: on a phone outside alldle the endless/gauntlet end put the reminder at ~830 px of 664: under NEXT it is in view */
+  if ((window.innerHeight > 620 && !em) || !anchor) return;
   row.id = 'rmquick'; var w = document.createElement('div'); w.id = 'comeback-q'; w.appendChild(row);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   anchor.parentNode.insertBefore(w, anchor.nextSibling);
