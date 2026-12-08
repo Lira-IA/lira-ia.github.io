@@ -416,7 +416,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var done = false, started = false, lastM = '';
   var fire = function () {
     var m = document.body.dataset.mode;
-    try { var AS = window.alldle; if (AS && AS.screen && m && m !== lastM) AS.screen(m); } catch (e) {} lastM = m;
+    try { var AS = window.alldle; if (AS && AS.screen && m && m !== lastM) AS.screen(m === 'title' && window.__abv ? 'title-' + window.__abv : m); } catch (e) {} lastM = m;
     if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode(window.__RE ? 'endless' : 'daily', { puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), repeatable: true }); } catch (e) {} }
     if (m !== 'over') { done = false; return; }
     started = false;
@@ -832,7 +832,7 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
 <script>/* 8/12 #768 A/B inside alldle only: 31% of alldle Range sessions end on the title, mean 35 s there (alldle get_screens 30d); desktop quitters leave in the first 10 s. Variant 'short': one line instead of the controls paragraph, and a click/tap anywhere on the title starts the round. Measured with alldle get_experiments. */
 (function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=endless(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle,t=document.getElementById('title'),g=document.getElementById('go');if(!A||!A.experiment||!t||!g){if(++tries<40)return setTimeout(wait,150);return;}
-var v;try{v=A.experiment('range-title-b',['control','short'])/* 8/12 12:35 renamed: my test runs had polluted the first data */;}catch(e){return;}if(v!=='short')return;
+var v;try{v=A.experiment('range-title-b',['control','short'])/* 8/12 12:35 renamed: my test runs had polluted the first data */;}catch(e){return;}window.__abv=v;try{var dm=document.body.dataset.mode;if(!dm||dm==='title')A.screen('title-'+v)/* 9/12 #940: get_experiments stays empty, screens work: one title screen per arm */}catch(e){}if(v!=='short')return;
 var sub=t.querySelector('.sub');if(sub){var touch=matchMedia('(pointer:coarse)').matches;sub.innerHTML='<b>'+(touch?'Tap':'Click')+' the bottles.</b> 60 seconds. Streaks pay more.';}
 var h=document.createElement('div');h.id='tapany';h.style.cssText='margin-top:10px;font-size:11px;letter-spacing:.14em;font-weight:700;color:#ffd23f;opacity:.85';h.textContent='OR CLICK ANYWHERE TO START';try{if(matchMedia('(pointer:coarse)').matches)h.textContent='OR TAP ANYWHERE TO START';}catch(e){}g.insertAdjacentElement('afterend',h);
 t.style.cursor='pointer';t.addEventListener('click',function(e){if(e.target.closest('a,button,input,label,select'))return;if(document.body.dataset.mode!=='title')return;try{A.track('title_tap_any',{});}catch(x){}g.click();});})();})();</script>
