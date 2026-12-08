@@ -705,7 +705,7 @@ function shSim(dt) {
   for (let i = shells.length - 1; i >= 0; i--) { const s = shells[i]; s.t += dt; if (s.t >= s.T) { fire.add(s.b.x, s.b.y, s.b.z, 0, 2, 0, 0.22, 4, 15, 1, 0.7, 0.3, 0.9); shells.splice(i, 1); } }
   for (const b of S.b) if (b.hp <= 0 && b.burn > 0) { b.burn -= dt; if (rnd() < dt * 7) smoke.add(b.x + (rnd() - 0.5) * 8, b.y + 2, b.z + (rnd() - 0.5) * 8, 2 + rnd() * 2, 7 + rnd() * 5, rnd() * 2, 5 + rnd() * 4, 9, 46, 0.08, 0.08, 0.08, 0.5); }
   if (W.done && !SH.done) {
-    SH.done = true; S.over = 1; const r = SH.res || W.result || {}, ws = r.winner_slot, wn = ws != null && S.f[ws] ? S.f[ws].def.name : null;
+    SH.done = true; S.over = 1; const r = SH.res || W.result || {}, ws = r.winner_slot, wn = ws != null && S.f[ws] ? S.f[ws].def.name : null; S.winner = ws != null && S.f[ws] ? S.f[ws] : null; /* v41: the end card named nobody on the shared island */
     say(wn ? wn + ' HOLDS THE ISLAND' : 'NOBODY HOLDS THE ISLAND'); shHud();
     AL('completeMode', 'war', { won: !!(SH.mine && SH.mine.island === SH.island && ws === SH.mine.slot) });
   }
@@ -739,8 +739,30 @@ function shHud() {
   }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
+/* v42: prompt() is blocked inside alldle's sandboxed iframe, so TAKE A CITY did nothing there. A small form instead. */
+function askName() {
+  return new Promise((res) => {
+    let f = $('nameform');
+    if (!f) {
+      f = document.createElement('form'); f.id = 'nameform'; f.autocomplete = 'off';
+      f.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;pointer-events:auto;background:rgba(10,13,16,.97);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:16px;width:min(86vw,360px);box-sizing:border-box;text-align:center;font:500 12px var(--ui,system-ui);letter-spacing:.06em;color:#e9e4d8';
+      f.innerHTML = '<div style="font:400 22px/1.1 var(--display,system-ui);color:#fff;margin-bottom:6px">NAME YOUR CITY</div><div style="margin-bottom:10px">3-16 letters, numbers, spaces or dashes. Everyone on the island will see it.</div>'
+        + '<input id="namein" maxlength="16" required pattern="[A-Za-z0-9 \\-]{3,16}" style="width:100%;box-sizing:border-box;font:700 18px var(--ui,system-ui);letter-spacing:.08em;text-transform:uppercase;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:#14191e;color:#fff;text-align:center">'
+        + '<div style="margin-top:10px"><button type="submit" style="padding:10px 16px;border-radius:8px;border:0;background:var(--gold,#e8c35a);color:#1b1608;font:700 13px var(--ui,system-ui);letter-spacing:.06em;cursor:pointer">TAKE IT</button>'
+        + '<button type="button" id="namecancel" style="margin-left:8px;padding:10px 16px;border-radius:8px;background:transparent;border:1px solid rgba(255,255,255,.35);color:#e9e4d8;font:700 13px var(--ui,system-ui);letter-spacing:.06em;cursor:pointer">CANCEL</button></div>';
+      document.body.appendChild(f);
+      for (const n of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) f.addEventListener(n, (e) => e.stopPropagation(), { passive: true });
+      f.addEventListener('keydown', (e) => e.stopPropagation());
+    }
+    const inp = $('namein'); inp.value = ''; f.hidden = false; setTimeout(() => { try { inp.focus(); } catch (e) { /* no focus */ } }, 50);
+    const done = (v) => { f.hidden = true; f.onsubmit = null; $('namecancel').onclick = null; res(v); };
+    f.onsubmit = (e) => { e.preventDefault(); done(inp.value.trim()); };
+    $('namecancel').onclick = () => done('');
+  });
+}
 async function shClaim() {
-  const name = (prompt('Name your city (3-16 letters, numbers, spaces or dashes):') || '').trim(); if (!name) return;
+  if (SH.busy) return;
+  const name = await askName(); if (!name) return;
   SH.busy = true; shHud();
   try {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
