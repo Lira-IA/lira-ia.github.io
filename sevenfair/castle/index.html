@@ -121,7 +121,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
  </div>
 </div>
 <script>
-window.addEventListener('error', function (e) { var t = e.target; if (t && t !== window && t.src && String(t.src).indexOf(location.origin) !== 0) return; var f = document.getElementById('fatal'); if (f && !window.__castle) { f.hidden = false; f.textContent = 'The castle could not open on this device (' + (e.message || 'loading error') + '). Try reloading the page.'; } }, true);
+window.addEventListener('error', function (e) { var t = e.target; if (t && t !== window && t.src && String(t.src).indexOf(location.origin) !== 0) return; var show = function () { var f = document.getElementById('fatal'); if (f && !window.__castle) { f.hidden = false; f.textContent = 'The castle could not open on this device (' + (e.message || 'loading error') + '). Try reloading the page.'; } }; if (window.__castle) return; if (/webgl/i.test(String(e.message || ''))) show(); else setTimeout(show, 8000); }, true); /* 8/12: a failed side file no longer covers a castle that loaded anyway */
 </script>
 <script>window.CASTLE_CONFIG = {"park": "SEVENFAIR", "api": "https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park", "comet": "../comet/"};</script>
 <script>/* only until the first coronation: after that the line stays hidden */if(Date.now()<Date.UTC(2026,10,16)){var cn=document.getElementById("crownnote");if(cn)cn.hidden=false;}</script>
