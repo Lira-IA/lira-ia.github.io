@@ -180,6 +180,52 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
  var t=document.getElementById('title'),h=t&&t.querySelector('h1'); if(h){h.insertAdjacentHTML('afterend','<div id="rendt" style="font-size:12px;letter-spacing:.08em;color:#ffd23f;margin:4px 0 6px"><b>ENDLESS</b> · '+(played()?'past courses, one after another':'first today\'s course, then past courses')+'<br><span style="opacity:.8">today\'s course is the one that counts on the weekly board</span></div>')}
  var sw=function(){var a=document.querySelector('a[href^="https://www.alldle.net/game/the-range?"]'); if(a&&window.top===window.self){a.href='https://www.alldle.net/game/the-range-endless?ref=badge';var im=a.querySelector('img');if(im)im.src=im.src.replace('jj6rqrvij5japb7fwf3jywv4','g67ck3rwvexjthl8fxnny1sm')}}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sw);else sw(); setTimeout(sw,1500); setTimeout(sw,5000);
 })();</script>
+<script>/* 8/12 Lira: THE RANGE · GAUNTLET (?mode=gauntlet), like the Comet's: today's course and the 4 nights before it, back to back, one round each, scores added up, one gauntlet a day. Round 1 (today) goes to the server like any round; past nights stay on this device */
+(function(){
+ var RG=/[?&]mode=gauntlet(&|$)/.test(location.search); window.__RG=RG; if(!RG||window.__RE) return;
+ try{document.documentElement.classList.add('rg');var cs=document.createElement('style');cs.textContent='html.rg body[data-endless=past] #rstreak_o,html.rg body[data-endless=past] #runlock_o,html.rg body[data-endless=past] #rghost,html.rg body[data-endless=past] #dare,html.rg body[data-endless=past] #namerow{display:none!important}';document.head.appendChild(cs)}catch(e){}
+ var DAY=864e5, dOf=function(n){return new Date(n).toISOString().slice(0,10)}, M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+ var nice=function(d){var x=new Date(d+'T12:00:00Z');return x.getUTCDate()+' '+M[x.getUTCMonth()]};
+ var fmt=function(n){return Number(n||0).toLocaleString('en-US')};
+ var ev=function(n,p){try{if(typeof window.afsa==='function')window.afsa('event',n,p||{})}catch(e){}};
+ var list=function(d){var b=Date.parse(d+'T00:00:00Z'),o=[];for(var k=0;k<5;k++)o.push(dOf(b-k*DAY));return o};
+ var st=function(){var t=dOf(Date.now()),g=null;try{g=JSON.parse(localStorage.getItem('range.gaunt')||'null')}catch(e){}if(!g||g.d!==t||!Array.isArray(g.sc))g={d:t,sc:[]};return g};
+ var save=function(g){try{localStorage.setItem('range.gaunt',JSON.stringify(g))}catch(e){}};
+ var best=function(){return parseInt(localStorage.getItem('range.gauntbest')||'0',10)||0};
+ var sum=function(a){return a.reduce(function(x,y){return x+y},0)};
+ var inF=window.top!==window.self;
+ window.__rday=function(){var t=dOf(Date.now()),g=st(),i=g.sc.length;window.__rlastday=t;
+  if(i>=5){window.__rgst=0;document.body.dataset.endless='today';return t}
+  var d=list(t)[i];window.__rgst=i+1;window.__rlastday=d;document.body.dataset.endless=i?'past':'today';
+  if(i===0)try{var A=window.alldle;if(A&&A.startMode)A.startMode('gauntlet',{puzzleId:'range-gauntlet-'+t})}catch(e){}
+  ev('rgaunt_start',{stage:i+1});return d};
+ var gold='display:block;margin:10px auto 0;max-width:22em;text-decoration:none;text-align:center;background:#ffd23f;color:#120a2a;font-size:20px;line-height:1.1;padding:11px 8px;border-radius:10px';
+ var sub=function(s){return '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">'+s+'</span>'};
+ window.__rendless=function(past,day,score,prev){
+  var t=dOf(Date.now()),g=st(),L=list(t),ag=document.getElementById('again'),rb=document.getElementById('rbest'),rl=document.getElementById('rline'),tl=document.getElementById('rtoday');
+  var lf=Math.max(0,Date.parse(t)+DAY-Date.now()),hh=Math.floor(lf/36e5),mm=Math.floor(lf%36e5/6e4),left=(hh?hh+'H ':'')+mm+'M';
+  var stage=window.__rgst|0;
+  if(stage&&g.sc.length===stage-1&&day===L[stage-1]){g.sc.push(Math.max(0,score|0));save(g)}
+  if(tl) tl.hidden=true;
+  if(!stage){ if(ag) ag.innerHTML='AGAIN: TODAY\'S COURSE'+sub('YOUR GAUNTLET IS DONE FOR TODAY'); ev('rgaunt_end',{stage:0}); return; }
+  var n=g.sc.length,tot=sum(g.sc),done=n>=5;
+  var rows=g.sc.map(function(v,k){return (k?nice(L[k]):'TODAY')+' <b>'+fmt(v)+'</b>'}).join(' · ');
+  if(done){
+   var b=best(),isB=tot>b; if(isB)try{localStorage.setItem('range.gauntbest',String(tot))}catch(e){}
+   if(rb) rb.textContent='GAUNTLET TOTAL '+fmt(tot)+(isB?(b>0?' · NEW BEST, UP '+fmt(tot-b):' · YOUR FIRST GAUNTLET'):(b?' · BEST '+fmt(b):''));
+   if(rl) rl.insertAdjacentHTML('beforeend','<br><span style="opacity:.85">'+rows+'</span><br><span data-alldle-seen="ritual" style="color:#ffd23f;font-weight:700">🌙 A NEW GAUNTLET IN '+left+' · ONE A DAY'+(inF?' · 👇 TAP “ADD TO RITUAL” UNDER THE GAME':' · COME BACK TOMORROW')+'</span>');
+   if(ag) ag.innerHTML='AGAIN: TODAY\'S COURSE'+sub('THE ONE THAT COUNTS FOR MONDAY\'S CROWN');
+   try{var A=window.alldle;if(A&&A.completeMode)Promise.resolve(A.completeMode('gauntlet',{won:true,score:Math.min(999999,tot),puzzleId:'range-gauntlet-'+t,resultGrid:('🎯 THE RANGE · GAUNTLET '+t+'\n'+g.sc.map(function(v,k){return (k?nice(L[k]):'TODAY')+' '+fmt(v)}).join(' · ')+'\nTOTAL '+fmt(tot)).slice(0,400)})).catch(function(){})}catch(e){}
+   ev('rgaunt_done',{total:tot<1000?'0-999':tot<5000?'1000-4999':tot<15000?'5000-14999':'15000+',best:isB?1:0});
+  } else {
+   if(rb) rb.textContent='GAUNTLET '+n+'/5 · '+(n>1?'NIGHT OF '+nice(day):'TODAY\'S COURSE')+' · TOTAL '+fmt(tot);
+   if(rl) rl.insertAdjacentHTML('beforeend','<br><span style="opacity:.85">'+rows+'</span><br><span style="opacity:.8">'+(5-n)+' night'+(5-n>1?'s':'')+' left. '+(n===1?'Today\'s round is on the weekly board; the past nights stay on this device.':'The past nights stay on this device.')+'</span>');
+   if(ag) ag.innerHTML='NEXT: GAUNTLET '+(n+1)+'/5 · NIGHT OF '+nice(L[n])+sub('TOTAL SO FAR '+fmt(tot));
+  }
+  ev('rgaunt_end',{stage:n});
+ };
+ var t=document.getElementById('title'),h=t&&t.querySelector('h1'); if(h){var g0=st(),n0=g0.sc.length,s0=sum(g0.sc);h.insertAdjacentHTML('afterend','<div id="rgt" style="font-size:12px;letter-spacing:.08em;color:#ffd23f;margin:4px 0 6px"><b>GAUNTLET</b> · '+(n0>=5?'done for today · total '+fmt(s0):n0?'night '+(n0+1)+' of 5 · total '+fmt(s0):'today\'s course + the 4 nights before')+'<br><span style="opacity:.8">scores added up · one gauntlet a day'+(best()?' · best '+fmt(best()):'')+'</span></div>')}
+})();</script>
 <script type="module" src="game.js?v=24"></script>
 <script>/* 29/11: who won yesterday's course, from yesterday.json (Lira's snapshot of the week board at 23:58 UTC) */
 (function(){var yd=new Date(Date.now()-864e5).toISOString().slice(0,10);fetch('../yesterday.json?d='+new Date().toISOString().slice(0,10)).then(function(r){return r.json()}).then(function(y){var g=y&&y.day===yd&&y.range&&y.range.top&&y.range.top[0];if(!g||!(g.p>0))return;var me='';try{var t=JSON.parse(localStorage.getItem('comet.token')||'""'),n=JSON.parse(localStorage.getItem('comet.name')||'""');me=String(n||'').toUpperCase().trim()||(t?'SHOOTER-'+String(t).slice(0,4).toUpperCase():'')}catch(e){}var i=-1;y.range.top.forEach(function(x,k){if(i<0&&x.n===me)i=k});var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};var f=function(n){return Number(n).toLocaleString('en-US')};var el=document.createElement('div');el.id='tyday';el.style.cssText='margin-top:6px;font-size:12px;letter-spacing:.06em;color:#9fe8ff';el.innerHTML="YESTERDAY'S TOP GUN: <b>"+esc(g.n)+'</b> · '+f(g.p)+(i===0?' · THAT WAS YOU':i>0?' · YOU CAME <b>#'+(i+1)+'</b>':y.range.players>1?' · '+y.range.players+' SHOOTERS':'');var tb=document.getElementById('tbest');if(tb)tb.insertAdjacentElement('afterend',el);if(typeof window.afsa==='function')window.afsa('event','yday_seen',{ride:'range',me:i>=0?'y':'n'})}).catch(function(){})})();
@@ -417,12 +463,12 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var fire = function () {
     var m = document.body.dataset.mode;
     try { var AS = window.alldle; if (AS && AS.screen && m && m !== lastM) AS.screen(m === 'title' && window.__abv ? 'title-' + window.__abv : m); } catch (e) {} lastM = m;
-    if (m === 'play' && !started) { started = true; try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode(window.__RE ? 'endless' : 'daily', { puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), repeatable: true }); } catch (e) {} }
+    if (m === 'play' && !started) { started = true; if (!(window.__RG && window.__rgst) ) try { var A0 = window.alldle; if (A0 && A0.startMode) A0.startMode(window.__RE ? 'endless' : 'daily', { puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), repeatable: true }); } catch (e) {} }
     if (m !== 'over') { done = false; return; }
     started = false;
     if (done) return; done = true;
     var sc = parseInt(String((document.getElementById('rscore') || {}).textContent || '').replace(/[^0-9]/g, ''), 10) || 0;
-    try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode(window.__RE ? 'endless' : 'daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), resultGrid: (function () { try { var ln = String((document.getElementById('rline') || {}).textContent || ''), h = /(\d+) hits/.exec(ln), a = /(\d+)% accuracy/.exec(ln), k = /best streak (\d+)/.exec(ln); if (!h || !a) return undefined; var t = Math.max(0, Math.min(10, Math.round(+a[1] / 10))); return ('🟩'.repeat(t) + '⬛'.repeat(10 - t) + '\n🎯 ' + h[1] + '  ⚡ ' + (k ? k[1] : 0)).slice(0, 400); } catch (e) { return undefined; } })() })).catch(function () {}); } catch (e) {}
+    if (!(window.__RG && window.__rgst) ) try { var A = window.alldle; if (A && A.completeMode) Promise.resolve(A.completeMode(window.__RE ? 'endless' : 'daily', { won: true, score: Math.min(999999, sc), puzzleId: 'range-' + (window.__rlastday || new Date().toISOString().slice(0, 10)), resultGrid: (function () { try { var ln = String((document.getElementById('rline') || {}).textContent || ''), h = /(\d+) hits/.exec(ln), a = /(\d+)% accuracy/.exec(ln), k = /best streak (\d+)/.exec(ln); if (!h || !a) return undefined; var t = Math.max(0, Math.min(10, Math.round(+a[1] / 10))); return ('🟩'.repeat(t) + '⬛'.repeat(10 - t) + '\n🎯 ' + h[1] + '  ⚡ ' + (k ? k[1] : 0)).slice(0, 400); } catch (e) { return undefined; } })() })).catch(function () {}); } catch (e) {}
     if (fromA || inA) try { if (typeof window.afsa === 'function') window.afsa('event', 'ritual_seen', { ride: 'range', framed: inA ? 'y' : 'n' }); } catch (e) {}
     if (keep) try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_seen', { ride: 'range' }); } catch (e) {}
   };
@@ -830,7 +876,7 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
 </a>
 <script defer src="/sevenfair/siegeline.js?v=3"></script>
 <script>/* 8/12 #768 A/B inside alldle only: 31% of alldle Range sessions end on the title, mean 35 s there (alldle get_screens 30d); desktop quitters leave in the first 10 s. Variant 'short': one line instead of the controls paragraph, and a click/tap anywhere on the title starts the round. Measured with alldle get_experiments. */
-(function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=endless(&|$)/.test(location.search))return;}catch(e){return;}
+(function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle,t=document.getElementById('title'),g=document.getElementById('go');if(!A||!A.experiment||!t||!g){if(++tries<40)return setTimeout(wait,150);return;}
 var v;try{v=A.experiment('range-title-b',['control','short'])/* 8/12 12:35 renamed: my test runs had polluted the first data */;}catch(e){return;}window.__abv=v;try{var dm=document.body.dataset.mode;if(!dm||dm==='title')A.screen('title-'+v)/* 9/12 #940: get_experiments stays empty, screens work: one title screen per arm */}catch(e){}if(v!=='short')return;
 var sub=t.querySelector('.sub');if(sub){var touch=matchMedia('(pointer:coarse)').matches;sub.innerHTML='<b>'+(touch?'Tap':'Click')+' the bottles.</b> 60 seconds. Streaks pay more.';}
