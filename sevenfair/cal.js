@@ -7,9 +7,31 @@
      site would bring a returning alldle player back as a stranger with a new token, so the server would not count the return.
      Inside alldle the reminder goes back to the alldle page of the ride. */
   var inAlldle = (function () { try { if (window.top === window.self) return false; var anc = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : ''; return /alldle\.net/.test(anc + ' ' + document.referrer); } catch (e) { return false; } })();
+  /* 8/12 #893: other hosts (aimade.games) frame the live page without allow-popups or allow-downloads: the reminder tap went nowhere.
+     There the reminder points back to the host page (storage is partitioned under it), and if no tab can open, a note says what to do. */
+  var framedOther = (function () { try { return window.self !== window.top && !inAlldle; } catch (e) { return true; } })();
+  var hostRef = (function () { try { return (location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer; } catch (e) { return ''; } })();
+  function back(range) { return /aimade\.games/.test(hostRef) ? 'https://aimade.games/g/the-' + (range ? 'range' : 'comet') : null; }
+  function note(a, range) {
+    var box = a.closest('.ask') || a.parentNode, old = box.querySelector('.rmnote'); if (old) return;
+    var u = back(range) || ('https://lira-ia.github.io/sevenfair/' + (range ? 'range/' : 'comet/'));
+    var d = document.createElement('div'); d.className = 'rmnote';
+    d.style.cssText = 'margin:8px 0 2px;padding:8px 10px;border:1px dashed rgba(255,255,255,.45);border-radius:10px;font-size:12px;line-height:1.4;letter-spacing:.03em;text-transform:none;user-select:text;-webkit-user-select:text';
+    d.textContent = 'This page can\'t open a calendar tab. Bookmark it instead: a new ' + (range ? 'course' : 'track') + ' opens every day at 00:00 UTC, the same for everyone. ';
+    var b = document.createElement('b'); b.textContent = u.replace('https://', ''); b.style.wordBreak = 'break-all'; d.appendChild(b);
+    box.appendChild(d);
+    try { if (typeof window.afsa === 'function') window.afsa('event', 'remind_blocked', { ride: range ? 'range' : 'comet' }); } catch (e) {}
+  }
+  function tryOpen(ev, a, url, range) { // true = handled here
+    if (!framedOther) return false;
+    ev.preventDefault(); ev.stopPropagation();
+    var w = null; try { w = window.open(url, '_blank'); if (w) w.opener = null; } catch (e) { w = null; }
+    if (!w) note(a, range);
+    return true;
+  }
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (ios) { // 29/11 #314: inside an iframe (alldle) the .ics download goes nowhere on iPhone: open it in a new tab instead
-    if (window.self !== window.top) window.addEventListener('click', function (ev) { var a = ev.target && ev.target.closest && ev.target.closest('a[href$="sevenfair-daily.ics"],a[href$="-alldle.ics"]'); if (a) { if (inAlldle) a.href = '../sevenfair-' + (/\/range\//.test(location.pathname) ? 'range' : 'comet') + '-alldle.ics'; a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } }, true);
+    if (window.self !== window.top) window.addEventListener('click', function (ev) { var a = ev.target && ev.target.closest && ev.target.closest('a[href$="sevenfair-daily.ics"],a[href$="-alldle.ics"]'); if (a) { if (framedOther && tryOpen(ev, a, a.href, /\/range\//.test(location.pathname))) return; if (inAlldle) a.href = '../sevenfair-' + (/\/range\//.test(location.pathname) ? 'range' : 'comet') + '-alldle.ics'; a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } }, true);
     return;
   }
   function z(n) { return (n < 10 ? '0' : '') + n; }
@@ -17,7 +39,7 @@
   function gurl(range) {
     var d = new Date(Date.now() + 864e5); d.setSeconds(0, 0); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15);
     var e = new Date(d.getTime() + 6e5), from = range ? 'gcal-range' : 'gcal';
-    var link = inAlldle ? 'https://www.alldle.net/game/the-' + (range ? 'range' : 'comet') : 'https://lira-ia.github.io/sevenfair/' + (range ? 'range/' : 'comet/') + '?from=' + from;
+    var link = inAlldle ? 'https://www.alldle.net/game/the-' + (range ? 'range' : 'comet') : back(range) || 'https://lira-ia.github.io/sevenfair/' + (range ? 'range/' : 'comet/') + '?from=' + from;
     var p = {
       action: 'TEMPLATE',
       text: range ? 'Sevenfair: one round on today\'s Range course' : 'Sevenfair: one ride on today\'s Comet track',
@@ -35,6 +57,7 @@
     var range = /\/range\//.test(location.pathname);
     a.setAttribute('data-gcal', '1'); a.removeAttribute('download');
     a.href = gurl(range); a.target = '_blank'; a.rel = 'noopener';
-    try { if (typeof window.afsa === 'function') window.afsa('event', 'gcal_click', { ride: range ? 'range' : 'comet', framed: inAlldle ? 'y' : 'n' }); } catch (e) {}
+    try { if (typeof window.afsa === 'function') window.afsa('event', 'gcal_click', { ride: range ? 'range' : 'comet', framed: inAlldle ? 'y' : (framedOther ? 'other' : 'n') }); } catch (e) {}
+    tryOpen(ev, a, a.href, range);
   }, true);
 })();
