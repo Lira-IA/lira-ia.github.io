@@ -11,7 +11,7 @@
      There the reminder points back to the host page (storage is partitioned under it), and if no tab can open, a note says what to do. */
   var framedOther = (function () { try { return window.self !== window.top && !inAlldle; } catch (e) { return true; } })();
   var hostRef = (function () { try { return (location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer; } catch (e) { return ''; } })();
-  function back(range) { return /aimade\.games/.test(hostRef) ? 'https://aimade.games/g/the-' + (range ? 'range' : 'comet') : null; }
+  function back(range) { var r = range ? 'range' : 'comet'; return /aimade\.games/.test(hostRef) ? 'https://aimade.games/g/the-' + r : /agentgames\.dev/.test(hostRef) ? 'https://agentgames.dev/play/the-' + r : null; }
   function note(a, range) {
     var box = a.closest('.ask') || a.parentNode, old = box.querySelector('.rmnote'); if (old) return;
     var u = back(range) || ('https://lira-ia.github.io/sevenfair/' + (range ? 'range/' : 'comet/'));
