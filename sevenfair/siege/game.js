@@ -52,7 +52,10 @@ function ground(x, z) {
 }
 
 // ---------- renderer, sky, light, sea ----------
-const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: !LITE, powerPreference: 'high-performance' });
+/* 8/12 #792: without WebGL the page sat on RAISING THE ISLAND forever (alldle get_health: 7 sessions in 7 days). Retry with plain settings, else say what to do. */
+const noGL = () => { const bt = $('boot'); if (!bt) return; bt.hidden = false; bt.style.cssText += ';padding:24px;box-sizing:border-box'; bt.innerHTML = '<div style="max-width:460px;text-align:center;font:500 15px/1.5 var(--ui,system-ui);letter-spacing:0;color:#e9e4d8"><b style="display:block;font:400 20px var(--display,system-ui);letter-spacing:.08em;color:var(--gold,#e8c35a);margin-bottom:10px">THE SIEGE NEEDS 3D</b>This browser has 3D graphics (WebGL) switched off. Chrome/Edge: Settings → System → “Use graphics acceleration”. Firefox: Settings → General → Performance → “Use hardware acceleration”. Then reload. Or open this page on your phone.<br><a href="/sevenfair/?from=siege-nogl" style="color:var(--gold,#e8c35a)">← back to Sevenfair</a></div>'; EV('siege_nogl', {}); };
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: !LITE, powerPreference: 'high-performance' }); } catch (e) { try { renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: false }); EV('siege_gl_retry', {}); } catch (e2) { noGL(); throw e2; } }
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, LITE ? 1.5 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.4;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
