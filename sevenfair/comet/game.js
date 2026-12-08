@@ -30,7 +30,8 @@ const trackNo = (d) => Math.round((Date.parse(d) - Date.parse(CFG.epoch)) / DAY)
 const ENDLESS = (() => { try { return new URLSearchParams(location.search).get('mode') === 'endless'; } catch (e) { return false; } })();
 /* 8/12 GAUNTLET: ?mode=gauntlet rides the 5 tracks before today in a row, once a day; the total is the same puzzle for everyone today. Local only: nothing goes to the server */
 const GAUNT = (() => { try { return new URLSearchParams(location.search).get('mode') === 'gauntlet'; } catch (e) { return false; } })();
-function gauntList(d) { const n = trackNo(d), out = []; for (let k = 5; k >= 1; k--) out.push(Math.max(1, n - k)); return out; }
+function gauntList(d) { const n = trackNo(d), out = []; for (let k = 0; k < 5; k++) out.push(Math.max(1, n - k)); return out; } /* stage 1 is today's track and counts on the server like any daily ride, then the 4 before it */
+let gDaily = false;
 function gauntState() { const d = dayOf(Date.now()); let g = store.get('gaunt', null); if (!g || g.d !== d || !Array.isArray(g.sc)) { g = { d, sc: [] }; store.set('gaunt', g); } return g; }
 const dayOfTrack = (n) => new Date(Date.parse(CFG.epoch) + (n - 1) * DAY).toISOString().slice(0, 10);
 let endTrack = 0, endDaily = false; /* 4/12 #607: in endless, the first ride of the day is today's track and counts (sent like any daily ride); then past tracks */
@@ -387,10 +388,10 @@ function newRide(seed, demo) {
 function startRide() {
   auInit();
   today = dayOf(Date.now()); rideDay = today;
-  if (GAUNT) return startGauntlet();
+  gDaily = false; if (GAUNT) { if (gauntState().sc.length) return startGauntlet(); gDaily = true; }
   endDaily = false; if (ENDLESS) { if (myDays()[rideDay]) return startEndless(); endDaily = true; }
   newRide(S.daySeed(rideDay), false);
-  ev('ride_start', Object.assign({ day_n: Object.keys(myDays()).length, ride_n: ridesDone + 1, streak: streakNow(rideDay) }, endDaily ? { endless: 'today' } : {}));
+  ev('ride_start', Object.assign({ day_n: Object.keys(myDays()).length, ride_n: ridesDone + 1, streak: streakNow(rideDay) }, endDaily ? { endless: 'today' } : {}, gDaily ? { gauntlet: 1 } : {}));
   if (!REC) try { const A = window.alldle; if (A && A.startMode) A.startMode(ENDLESS ? 'endless' : 'daily', { puzzleId: 'comet-' + trackNo(rideDay), repeatable: true }); } catch (err) { /* alldle is optional */ } // 28/11: alldle measures time per round and abandoned rounds
   try { const A = window.alldle; if (A && A.screen) A.screen('ride'); } catch (err) { /* optional */ } // 28/11: alldle screens (where riders leave)
   mode = 'ride'; $('title').classList.add('off'); $('result').classList.remove('on'); setTimeout(() => { if (mode === 'ride') $('result').hidden = true; }, 220);
@@ -562,7 +563,7 @@ function crash() {
   for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, s = rnd(3, 13); sparks.emit(xVis + rnd(-0.4, 0.4), rnd(0.4, 1.4), rnd(-0.6, 0.4), Math.cos(a) * s, rnd(2, 10), -rnd(2, 16), rnd(0.5, 1.1), i % 3 === 0 ? 0xffffff : i % 3 === 1 ? cartCol.getHex() : 0xff5c7a, 14); }
 }
 function showResult() {
-  if (GAUNT && !R.demo) return gauntResult();
+  if (GAUNT && !R.demo && !gDaily) return gauntResult();
   if (ENDLESS && !R.demo && !endDaily) return endlessResult();
   mode = 'result'; ridesDone++; store.set('rides', ridesDone);
   if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); } catch (err) { /* optional */ }
@@ -581,6 +582,7 @@ function showResult() {
   else sub.innerHTML = 'First ride on today\'s track. Now beat it.';
   if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>'; // 28/11: say what killed a new rider
   { const bst = Math.max(sc, myDays()[rideDay] || 0), lost = dare && dare.day === rideDay && bst <= dare.score; const ag = $('again'); ag.textContent = 'RIDE AGAIN'; if (endDaily) { document.body.classList.remove('endless'); const td0 = $('endtoday'); if (td0) td0.hidden = true; ag.innerHTML = 'NEXT: ENDLESS · TRACK #' + Math.max(1, trackNo(rideDay) - 1) + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">PAST TRACKS, ONE AFTER ANOTHER</span>'; } if (lost) { const sm = document.createElement('span'); sm.style.cssText = 'display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85'; sm.textContent = fmt(dare.score - bst + 1) + ' MORE TO BEAT ' + dare.name; ag.appendChild(sm); } } // 29/11: a lost dare stays on the big button
+  if (GAUNT && gDaily && !R.demo) { gDaily = false; const g = gauntState(); if (!g.sc.length) { g.sc.push(Math.round(sc)); store.set('gaunt', g); } const L = gauntList(g.d), ag = $('again'); ag.hidden = false; ag.innerHTML = 'GAUNTLET · NEXT: TRACK #' + L[1] + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">2 OF 5 · TOTAL SO FAR ' + fmt(g.sc[0]) + '</span>'; ev('ride_end', { sent: 'daily', gauntlet: 1 }); } // 8/12: gauntlet stage 1 is the daily result, with the next stage on the big button
   shareLabel(); // 29/11: the share button is a dare with your number on it (3 shares in 7 days with 'SHARE MY RESULT')
   week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); installLine(); nameAsk();
   alldleLine(); lemmyLine();
@@ -1099,7 +1101,7 @@ function fitTitle(bk, out, wk) {
 function titleText() {
   today = dayOf(Date.now());
   const left = Date.parse(today) + DAY - Date.now(), p = (n) => String(n).padStart(2, '0');
-  if (GAUNT) { const g = gauntState(), L = gauntList(g.d), i = g.sc.length, tot = g.sc.reduce((a, b) => a + b, 0), gb = store.get('gauntBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · GAUNTLET</b> · ' + (i >= 5 ? 'done today: <b>' + fmt(tot) + '</b>' : i ? 'track ' + (i + 1) + ' of 5 · total <b>' + fmt(tot) + '</b>' : 'tracks #' + L[0] + '–#' + L[4] + ' in a row, one try each') + (gb ? ' · best <b>' + fmt(gb) + '</b>' : '') + '<br>' + (i >= 5 ? 'Today\'s track <a href="./?from=gauntlet-title" style="color:#ffd23f">#' + trackNo(today) + '</a> counts for the crown · ' : '') + 'new gauntlet in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
+  if (GAUNT) { const g = gauntState(), L = gauntList(g.d), i = g.sc.length, tot = g.sc.reduce((a, b) => a + b, 0), gb = store.get('gauntBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · GAUNTLET</b> · ' + (i >= 5 ? 'done today: <b>' + fmt(tot) + '</b>' : i ? 'track ' + (i + 1) + ' of 5 · total <b>' + fmt(tot) + '</b>' : 'today\'s track #' + L[0] + ', then #' + L[1] + ' to #' + L[4] + ' · one try each') + (gb ? ' · best <b>' + fmt(gb) + '</b>' : '') + '<br>' + (i >= 5 ? 'Today\'s track <a href="./?from=gauntlet-title" style="color:#ffd23f">#' + trackNo(today) + '</a> counts for the crown · ' : '') + 'new gauntlet in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   if (ENDLESS) { const eb = store.get('endBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · ENDLESS</b> · ' + (myDays()[today] ? 'past tracks, one after another' : 'first today\'s track #' + trackNo(today) + ', then past tracks') + (eb ? ' · your best <b>' + fmt(eb) + '</b>' : '') + '<br>Today\'s track <a href="./?from=endless-title" style="color:#ffd23f">#' + trackNo(today) + '</a> is the one that counts · new in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   $('today').innerHTML = '<b>THE COMET #' + trackNo(today) + '</b> · the same for everyone today<br>New track in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>';
   const wk = $('wk'), mine = myDays(), nd = Object.keys(mine).length;
