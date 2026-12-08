@@ -907,6 +907,7 @@ function pushLine() {
   if (!key || !CFG.api || REC) { b.hidden = true; return; }
   if (inApp()) { b.hidden = true; return; }
   if (FRAMED && !IN_ALLDLE) { b.hidden = true; b.dataset.s = 'other'; const r = $('remind'); if (r && !REC) r.style.display = ''; return; } // 8/12 #896: other hosts (aimade) block new tabs and a framed page can't be added to the home screen: no ping lines there, the reminder box stays
+  if (FRAMED && isIOS()) { b.hidden = true; b.dataset.s = 'frame-ios'; const r = $('remind'); if (r && !REC) r.style.display = ''; return; } // 9/12 #982: on an iPhone inside a frame 'add to home screen' would add the host, not the ride: the reminder box (calendar, Telegram) instead
   if (FRAMED && !isIOS()) { b.hidden = true; b.dataset.s = 'frame'; const r = $('remind'); if (r && !REC) r.style.display = ''; const pf = rmPushLine(b); if (pf) { pf.hidden = false; pf.textContent = '🔔 or a browser ping when track #' + next + ' opens ↗ (new tab)'; } return; }  // 30/11 #402: a framed page can't ask for notifications; 2/12 #599: on alldle the remind box stays (seen-remind riders came back 5x more)
   if (isIOS() && !standalone()) { b.hidden = false; b.dataset.s = 'ios'; b.innerHTML = '🔔 WANT A PING WHEN #' + next + ' IS OUT? ON IPHONE: SHARE → ADD TO HOME SCREEN, THEN OPEN IT FROM THERE'; return; }
   if (!pushOk()) { b.hidden = true; return; }
@@ -962,7 +963,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); inst
 window.addEventListener('appinstalled', () => { ev('app_installed', {}); installEv = null; installLine(); });
 function installLine() { // 28/11: iPhone has no install prompt, so there the button explains Safari's own way (unless the push line already does)
   const b = $('install'); if (!b) return; const n = $('notify'), iosPush = n && !n.hidden && n.dataset.s === 'ios';
-  b.hidden = REC || standalone() || inApp() || (FRAMED && !IN_ALLDLE) || !(installEv || (isIOS() && !iosPush)); // #896: not inside other hosts' frames
+  b.hidden = REC || standalone() || inApp() || (FRAMED && (!IN_ALLDLE || isIOS())) || !(installEv || (isIOS() && !iosPush)); // #896: not inside other hosts' frames
   if (!b.hidden && !installSeen) { installSeen = 1; ev('install_seen', { how: installEv ? 'prompt' : 'ios' }); } // 30/11: does anyone even see the offer?
 }
 let installSeen = 0;
