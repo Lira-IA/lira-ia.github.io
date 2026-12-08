@@ -597,9 +597,11 @@ function endCard(on) {
       const text = SH.on ? 'THE SIEGE · I watched today\'s war on the shared island. Cities of agents and people, a new war every day at 18:00 UTC.' : 'THE SIEGE · ' + (S.winner && S.winner.def.human ? 'I held the island' : 'I lost the island') + ' against ' + rv + (S.tal ? ' (' + S.tal.w + ' of ' + S.tal.p + ' today' + (S.tal.k >= 2 ? ', day ' + S.tal.k + ' in a row' : '') + ')' : '') + '. New rivals every day. Can you hold it?';
       EV('siege_share', { shared: SH.on ? 1 : 0 });
       const done = () => { sh.textContent = 'COPIED ✓'; setTimeout(() => { sh.textContent = 'SHARE'; }, 2000); };
+      /* 8/12 #775: inside alldle's iframe the clipboard API is refused and the link sat on the button. Try the old copy, else a box with the text already selected. */
+      const fb = () => { const all = text + '\n' + url; let ok = false; const ta = document.createElement('textarea'); ta.value = all; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try { ta.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); EV('siege_share_fallback', { ok: ok ? 'y' : 'n' }); if (ok) { done(); return; } let bx = $('endsharebox'); if (!bx) { bx = document.createElement('textarea'); bx.id = 'endsharebox'; bx.readOnly = true; bx.rows = 4; bx.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin-top:8px;font:12px/1.35 monospace;color:#fff;background:rgba(0,0,0,.45);border:1px solid #ffd34d;border-radius:8px;padding:8px;resize:none'; sh.insertAdjacentElement('afterend', bx); } bx.value = all; bx.hidden = false; try { bx.focus(); bx.select(); bx.setSelectionRange(0, all.length); } catch (e) {} sh.textContent = 'COPY THE TEXT BELOW'; };
       if (navigator.share && window.self === window.top) navigator.share({ text, url }).catch(() => {});
-      else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(done, () => { sh.textContent = url; });
-      else sh.textContent = url;
+      else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(done, fb);
+      else fb();
     });
     c.append(hd, p, a, sh); $('stage').appendChild(c);
   }
