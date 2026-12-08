@@ -799,6 +799,7 @@ function renameSend() {
 }
 function submit(score, endP) {
   const done = (s) => { if (endP) { ev('ride_end', Object.assign({ sent: s }, endP)); endP = null; } };
+  if (window.__lfAuto) { /* 8/12 A/B 'title-autostart' in alldle: a ride the page started by itself counts only if the player touched it */ window.__lfAuto = false; const touched = !!(R && R.log && R.log.length); try { if (window.alldle) window.alldle.track('auto_ride', { mode: 'daily', touched: touched ? 'y' : 'n' }); } catch (e) { /* optional */ } if (!touched) { done('auto-idle'); return; } }
   const inputs = S.encode(R.log);
   if (CFG.api) {
     const body = JSON.stringify({ v: 1, r: 'comet', d: rideDay, n: riderName, t: token, s: score, c: crown, i: inputs });
