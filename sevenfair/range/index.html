@@ -888,6 +888,12 @@ t.style.cursor='pointer';t.addEventListener('click',function(e){if(e.target.clos
       var rl = document.getElementById('rline'); if (!rl) return;
       var o = document.getElementById('rghost'); if (o) o.remove();
       rl.insertAdjacentHTML('afterend', '<div id="rghost" style="margin-top:6px;font-size:12px;letter-spacing:.08em;font-weight:700;color:#b9c6ff">' + html + '</div>');
+      /* 8/12 #927: on day 1 the end screen said "tomorrow" three times (ghost, streak, gold sight). One line instead */
+      if (r === 'new') { var one = function () { var st = document.getElementById('rstreak_o'), un = document.getElementById('runlock_o'), gh = document.getElementById('rghost'); if (!gh) return;
+        var s1 = st && !st.hidden && /DAY 1<\/b> AT SEVENFAIR/.test(st.innerHTML), u1 = un && !un.hidden && /TOMORROW TO UNLOCK/.test(un.innerHTML);
+        if (s1) st.hidden = true; if (u1) un.hidden = true;
+        if (s1 || u1) gh.innerHTML = '👻 COME BACK TOMORROW: YOUR BEST ROUND OF TODAY RACES YOU' + (u1 ? ' · 🔓 <b style="color:#ffd23f">GOLD SIGHT</b>' : '') + (s1 ? ' · 🔥 DAY 2' : ''); };
+        one(); setTimeout(one, 600); }
     }, 350);
     ev('ghost_end', { r: r });
   };
