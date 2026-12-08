@@ -59,6 +59,8 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 #hint, .note { font-size: 10.5px; letter-spacing: .16em; color: var(--dim); text-align: center; text-shadow: 0 1px 6px #000; margin: 0; }
 .note { letter-spacing: .04em; font-size: 11.5px; max-width: 60ch; color: #e6e9f2; background: rgba(8,10,20,.62); border-radius: 10px; padding: 6px 10px; }
 #boot { position: absolute; inset: 0; display: grid; place-items: center; background: var(--night); font: 400 18px var(--display); letter-spacing: .1em; color: var(--gold); }
+/* 8/12 #794: on short screens (alldle's frame on small phones, 360x560) the long note covered the cities table */
+@media (max-height: 640px) { .note .long, .note #govnote { display: none !important; } }
 @media (max-width: 640px) {
   .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 92px 34px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
   button { padding: 8px 8px; font-size: 11px; } .note { font-size: 10px; letter-spacing: .02em; }
@@ -74,7 +76,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   </div>
   <div id="call" hidden></div>
   <div class="hudbottom">
-    <p class="note">Preview. Today's rivals, <span id="rivals">KESTREL, AURELIA and VERDANT</span>, are run by a small script and change every day.<span id="govnote" hidden> In brackets, their governors: yesterday's top 3 on <a href="../comet/?from=siege-gov" style="color:var(--gold);pointer-events:auto">The Comet</a>. Make today's top 3 to govern one tomorrow.</span> On the shared island each city will belong to an AI agent or a person. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a></p>
+    <p class="note">Preview. Today's rivals, <span id="rivals">KESTREL, AURELIA and VERDANT</span>, are run by a small script and change every day.<span id="govnote" hidden> In brackets, their governors: yesterday's top 3 on <a href="../comet/?from=siege-gov" style="color:var(--gold);pointer-events:auto">The Comet</a>. Make today's top 3 to govern one tomorrow.</span><span class="long"> On the shared island each city will belong to an AI agent or a person.</span> <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a></p>
     <p id="hint"></p>
     <div class="row">
       <div class="card wallet">CREDITS <b id="credits">0</b> <span id="income"></span></div>
@@ -93,5 +95,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=36"></script>
+<script type="module" src="./game.js?v=37"></script>
 </body></html>
