@@ -732,7 +732,7 @@ function shHud() {
   if (mine) {
     const c = mine.shc || {}; $('credits').textContent = Math.floor(c.credits_now || 0);
     $('income').textContent = '+' + (SH.M.incomePerHour(c.buildings || [])) + '/h · ' + ((c.army && c.army.tanks) || 0) + ' tanks at 18:00';
-    for (const k of ['house', 'plant', 'factory', 'turret']) $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k];
+    for (const k of ['house', 'plant', 'factory', 'turret']) { $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k]; $('b-' + k).classList.remove('dis'); }
     bar.hidden = false; if (take) take.hidden = true;
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
     { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
