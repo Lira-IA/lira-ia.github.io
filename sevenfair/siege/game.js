@@ -624,6 +624,9 @@ const SIM_V = 1;
 // on the server; here the same war is replayed step by step with the same module, so everybody watches the same battle.
 const SH = { spd: Math.min(8, Math.max(1, Number(Q.get('warspeed')) || 1)), on: false, data: null, island: 1, mine: null, war: null, acc: 0, M: null, busy: false, poll: 0, bmap: null, replay: false, done: false };
 const API = Q.get('api') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
+// #821 reserve: if /siege does not answer, read the island from a static world.json written by the Nostr bridge (read-only here).
+const WORLD = Q.get('world') || null;
+let GET_URL = API, RO = false;
 const LSK = 'siege.city';
 function myCity() { try { const c = JSON.parse(localStorage.getItem(LSK) || 'null'); return c && typeof c.key === 'string' ? c : null; } catch (e) { return null; } }
 function riderToken() {
@@ -634,7 +637,7 @@ function riderToken() {
   return t;
 }
 async function api(body) {
-  const r = await fetch(API, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const r = await fetch(body ? API : GET_URL, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
   if ((!r.ok && (!j || !body)) || !j) throw new Error('http ' + r.status); return j;
 }
@@ -709,7 +712,7 @@ function shSim(dt) {
 }
 const fmtT = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(s % 60).padStart(2, '0'); };
 function shHud() {
-  endCard(!!(SH.war && SH.done));
+  endCard(!!(SH.war && SH.done)); { const wn = $('warnow'); if (wn) wn.hidden = true; }
   const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
   $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
   $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(S.t)) : fmtT(left);
@@ -759,9 +762,9 @@ window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server:
 async function shStart() {
   try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
   SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
-  try { await shLoad(true); } catch (e) { return false; }
+  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { await shLoad(true); } catch (e2) { return false; } EV('siege_world_ro', {}); }
   SH.on = true; shCam();
-  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = 'TAKE A CITY'; b.addEventListener('click', shClaim); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
+  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
   $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
   setInterval(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); else if (SH.war) shHud(); }, 45000);
   return true;
