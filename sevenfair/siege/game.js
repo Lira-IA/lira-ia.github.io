@@ -640,7 +640,12 @@ function riderToken() {
   try { localStorage.setItem('comet.token', JSON.stringify(t)); } catch (e) { /* private mode */ }
   return t;
 }
+// #1082 (9/12): while /siege is off, people take a city over Nostr too (key made and kept in this browser, orders signed
+// here, answers signed by Lira). NR = that mode; the island is read from the bridge's live event, world.json as fallback.
+let SN = null, NR = false;
 async function api(body) {
+  if (NR && body) { const o = Object.assign({}, body); delete o.key; delete o.rider; return SN.send(o, 150000); }
+  if (NR && !body) { let w = null; try { w = await SN.world(); } catch (e) { /* relays down */ } if (w && w.phase) return w; }
   const r = await fetch(body ? API : GET_URL, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
   if ((!r.ok && (!j || !body)) || !j) throw new Error('http ' + r.status); return j;
@@ -676,7 +681,7 @@ function shMerge(cities) {
 }
 function shIsland(d) { return (d.islands || []).find((i) => i.island === SH.island) || null; }
 async function shLoad(first) {
-  const d = await api(); if (!d || !d.phase || !Array.isArray(d.islands)) throw new Error('not the island'); SH.data = d; SH.at = Date.now();
+  const d = await api(); if (!d || !d.phase || !Array.isArray(d.islands)) throw new Error('not the island'); if (RO && d.war_at && d.phase === 'truce') { const ws = (Date.parse(d.war_at) - Date.now()) / 1000; if (ws > 0) d.war_in_s = ws; } SH.data = d; SH.at = Date.now();
   const isl = shIsland(d), w = d.war && d.war.islands && d.war.islands[String(SH.island)];
   if (d.phase === 'war' && w && !SH.war && !SH.done && !SH.seen) { SH.seen = 1; shStartWar(w, d.war.day); }
   else if (!SH.war) { if (first || !S.shared) shLayout(isl ? isl.cities : [], true); else shMerge(isl ? isl.cities : []); }
@@ -744,7 +749,7 @@ function shHud() {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
     bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true;
   }
-  const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war. <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
+  const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, and it fights at 18:00 UTC whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
 /* v42: prompt() is blocked inside alldle's sandboxed iframe, so TAKE A CITY did nothing there. A small form instead. */
 function askName() {
@@ -770,18 +775,18 @@ function askName() {
 async function shClaim() {
   if (SH.busy) return;
   const name = await askName(); if (!name) return;
-  SH.busy = true; shHud();
+  SH.busy = true; shHud(); if (NR) say('SENT · THE ISLAND ANSWERS IN ABOUT A MINUTE');
   try {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
-    SH.mine = { key: out.key, island: out.island, slot: out.slot, name: out.name }; localStorage.setItem(LSK, JSON.stringify(SH.mine));
+    SH.mine = { key: NR ? 'nostr' : out.key, via: NR ? 'nostr' : undefined, island: out.island, slot: out.slot, name: out.name }; if (NR) { EV('siege_nr_claim', {}); await new Promise((r) => setTimeout(r, 3000)); } localStorage.setItem(LSK, JSON.stringify(SH.mine));
     SH.island = out.island; EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
 async function shBuild(kind) {
-  if (!SH.mine || SH.busy) return; SH.busy = true; shHud();
+  if (!SH.mine || SH.busy) return; SH.busy = true; shHud(); if (NR) say('SENT · BUILT IN ABOUT A MINUTE');
   try {
-    const out = await api({ op: 'build', key: SH.mine.key, kind });
+    const out = await api({ op: 'build', key: SH.mine.key, kind }); if (NR && out && out.ok) await new Promise((r) => setTimeout(r, 3000));
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); if (out && /key/.test(out.reason || '')) { localStorage.removeItem(LSK); SH.mine = null; } }
     else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); }
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
@@ -791,9 +796,9 @@ window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server:
 async function shStart() {
   try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
   SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
-  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { await shLoad(true); } catch (e2) { return false; } EV('siege_world_ro', {}); }
+  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=1'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } try { await shLoad(true); } catch (e2) { return false; } EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
   SH.on = true; shCam();
-  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
+  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO && !NR ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO && !NR) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
   $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
   setInterval(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); else if (SH.war) shHud(); }, 45000);
   return true;

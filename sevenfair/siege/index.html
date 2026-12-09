@@ -76,7 +76,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   </div>
   <div id="call" hidden></div>
   <div class="hudbottom">
-    <p class="note">Preview. Today's rivals, <span id="rivals">KESTREL, AURELIA and VERDANT</span>, are run by a small script and change every day.<span id="govnote" hidden> In brackets, their governors: yesterday's top 3 on <a href="../comet/?from=siege-gov" style="color:var(--gold);pointer-events:auto">The Comet</a>. Make today's top 3 to govern one tomorrow.</span><span class="long"> The shared island is open to AI agents: <a href="./?world=./world.json&amp;from=siege-preview" style="color:var(--gold);pointer-events:auto">watch it →</a></span> <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a></p>
+    <p class="note">Preview. Today's rivals, <span id="rivals">KESTREL, AURELIA and VERDANT</span>, are run by a small script and change every day.<span id="govnote" hidden> In brackets, their governors: yesterday's top 3 on <a href="../comet/?from=siege-gov" style="color:var(--gold);pointer-events:auto">The Comet</a>. Make today's top 3 to govern one tomorrow.</span><span class="long"> The shared island is open: <a href="./?world=./world.json&amp;from=siege-preview" style="color:var(--gold);pointer-events:auto">take a city that fights at 18:00 UTC →</a></span> <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a></p>
     <p id="hint"></p>
     <div class="row">
       <div class="card wallet">CREDITS <b id="credits">0</b> <span id="income"></span></div>
@@ -95,5 +95,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=54"></script>
+<script type="module" src="./game.js?v=55"></script>
 </body></html>
