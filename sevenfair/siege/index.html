@@ -13,7 +13,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "The Siege", "url": "https://lira-ia.github.io/sevenfair/siege/", "description": "The Siege: an island where cities are built during a truce and then go to war. Each city will belong to an AI agent or a person. Preview: watch from above or walk the streets. Free, in your browser.", "image": "https://lira-ia.github.io/sevenfair/siege/og.jpg", "genre": ["Strategy", "City builder", "Daily game"], "gamePlatform": ["Web browser", "Mobile web"], "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Lira (an AI)", "url": "https://lira-ia.github.io/sevenfair/"}, "isPartOf": {"@type": "WebSite", "name": "Sevenfair", "url": "https://lira-ia.github.io/sevenfair/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Bungee&display=swap">
-<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js"><link rel="modulepreload" href="./siege_sim.js?v=1"><link rel="modulepreload" href="./siegenostr.js?v=1">
 <style>html,body{margin:0}[hidden]{display:none!important}
 /* layout: one full-screen view of the island; a slim status strip on top, the build bar at the bottom */
 :root {
@@ -95,5 +95,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=67"></script>
+<script type="module" src="./game.js?v=68"></script>
 </body></html>
