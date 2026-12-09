@@ -907,7 +907,9 @@ t.style.cursor='pointer';t.addEventListener('click',function(e){if(e.target.clos
   var label = function (g) { var y = new Date(Date.parse(today()) - DAY).toISOString().slice(0, 10); return g.d === y ? "YESTERDAY'S YOU" : 'LAST TIME'; };
   var past = function () { return document.body.dataset.endless === 'past'; };
   var top = document.getElementById('top'); if (!top) return;
-  try { var g0 = ghost(), tb = document.getElementById('tbest'); if (g0 && tb && !document.getElementById('tghost')) tb.insertAdjacentHTML('afterend', '<div id="tghost" style="margin-top:8px;font-size:12px;letter-spacing:.12em;font-weight:700;color:#b9c6ff">👻 ' + label(g0) + ' SCORED ' + fmt(g0.f) + ' · IT RACES YOU THIS ROUND</div>'); } catch (e) {}
+  try { var g0 = ghost(), tb = document.getElementById('tbest'); if (g0 && tb && !document.getElementById('tghost')) tb.insertAdjacentHTML('afterend', '<div id="tghost" style="margin-top:8px;font-size:12px;letter-spacing:.12em;font-weight:700;color:#b9c6ff">👻 ' + (label(g0) === 'LAST TIME' ? 'LAST TIME' : 'YESTERDAY') + ' YOU SCORED ' + fmt(g0.f) + ' · YOUR GHOST RACES YOU ON TODAY\'S NEW COURSE</div>');
+    /* 9/12 #1099: the streak line and the ride's own line repeated yesterday's score under the ghost line; with a ghost on the title, say it once */
+    if (g0 && document.getElementById('tghost')) { var dz = 0, strip = function () { try { var st = document.getElementById('rstreak_t'); if (st && /<br>YESTERDAY YOU SHOT/.test(st.innerHTML)) st.innerHTML = st.innerHTML.split('<br>YESTERDAY YOU SHOT')[0]; var tl = document.getElementById('tlast'); if (tl && /^\s*(YESTERDAY YOU SHOT|LAST TIME)/.test(tl.textContent)) tl.hidden = true; } catch (e) {} if (dz++ < 24) setTimeout(strip, 250); }; strip(); } } catch (e) {}
   var box = document.createElement('div'); box.id = 'ghostbox'; box.hidden = true;
   box.innerHTML = '<small id="ghostl">👻 GHOST</small><b id="ghost" style="color:#b9c6ff">0</b>';
   top.appendChild(box);
