@@ -118,9 +118,14 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
           cs.forEach(function (c) { if (c.owner !== "agent" && c.owner !== "person") return; var f = (r.order_of_fall || []).indexOf(c.slot);
             out.push(c.slot === r.winner_slot ? c.name + " WON THE ISLAND" : (f >= 0 ? c.name + " FELL" + (f === 0 ? " FIRST" : "") : c.name + " STILL STOOD")); }); });
         if (!out.length) return; var l = document.createElement("a"); l.className = "tonight"; l.id = "lastwar"; l.style.background = "#2a2f45"; l.style.color = "#ffcc4d";
-        l.href = "./war/" + yd + "/?from=siege-lastwar"; l.textContent = "LAST NIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY →";
+        /* 9/12 #1356: whoever owns a city reads its own result first, and gets today's Comet track while the city builds */
+        var mn = ""; try { var mc = JSON.parse(localStorage.getItem("siege.city") || "null"); mn = mc && mc.name ? String(mc.name).toUpperCase() : ""; } catch (e) {}
+        var my = null; if (mn) Object.keys(wr.islands).forEach(function (k) { var x = wr.islands[k], r = x.result || {}; (x.cities || []).forEach(function (c) { if (String(c.name || "").toUpperCase() !== mn) return; var f = (r.order_of_fall || []).indexOf(c.slot); my = "YOUR CITY " + mn + (c.slot === r.winner_slot ? " WON THE ISLAND" : f >= 0 ? " FELL" + (f === 0 ? " FIRST" : "") : " STILL STOOD"); }); });
+        l.href = "./war/" + yd + "/?from=siege-lastwar" + (my ? "-mine" : ""); l.textContent = my ? "LAST NIGHT'S WAR: " + my + " · WATCH THE REPLAY →" : "LAST NIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY →";
+        var cm = null; if (my) { cm = document.createElement("a"); cm.className = "tonight"; cm.id = "minecomet"; cm.style.background = "#1d2236"; cm.style.color = "#9fe8ff"; cm.href = "../comet/?from=siege-mine-comet"; cm.textContent = "NEXT WAR AT 18:00 UTC · MEANWHILE: TODAY'S COMET TRACK →";
+          cm.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_mine_comet", {}); } catch (e) {} }); }
         l.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_lastwar", {}); } catch (e) {} });
-        a.parentNode.insertBefore(l, a); }).catch(function () {}); })();
+        a.parentNode.insertBefore(l, a); if (my && cm) a.parentNode.insertBefore(cm, a); }).catch(function () {}); })();
     w.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === "agent" || c.owner === "person") real.push(c.name + (c.owner === "agent" ? " (AI AGENT)" : "")); else free++; }); });
     if (!real.length) return;
     function upd() { var ms = Date.parse(w.war_at) - Date.now(); if (!(ms > 0)) { a.hidden = true; return; } var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
