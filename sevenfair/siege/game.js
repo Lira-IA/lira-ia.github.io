@@ -561,7 +561,7 @@ function moveCamera(dt) {
     const y = Math.max(ground(cam.px, cam.pz), 0.3) + 1.75; camera.position.set(cam.px, y, cam.pz); camera.rotation.set(cam.tilt, cam.look + Math.PI, 0, 'YXZ'); sun.target.position.set(cam.px, y, cam.pz);
   } else {
     cam.idle += dt; if (cam.idle > 5) cam.yaw += dt * 0.035;
-    if (S.phase === 'war' && !S.over && cam.idle > 5) { let x = 0, z = 0, n = 0; for (const s of shells) { x += s.b.x; z += s.b.z; n++; } if (n > 3) { cam.tx += (x / n - cam.tx) * dt * 0.35; cam.tz += (z / n - cam.tz) * dt * 0.35; cam.dist += (330 - cam.dist) * dt * 0.2; } }
+    if (S.phase === 'war' && !S.over && cam.idle > 5) { const hit = FACTIONS.map(() => 0); let n = 0; for (const s of shells) { let bi = 0, bd = 1e12; FACTIONS.forEach((F, i) => { const d = (s.b.x - F.x) ** 2 + (s.b.z - F.z) ** 2; if (d < bd) { bd = d; bi = i; } }); hit[bi]++; n++; } if (n > 3) { const k = hit.indexOf(Math.max(...hit)), F = FACTIONS[k], ax = F.x * 0.8, az = F.z * 0.8; cam.tx += (ax - cam.tx) * dt * 0.35; cam.tz += (az - cam.tz) * dt * 0.35; cam.dist += ((MOBILE ? 480 : 380) - cam.dist) * dt * 0.2; } }
     const ty = Math.max(ground(cam.tx, cam.tz), 0) + 12, cp = Math.cos(cam.pitch); camera.position.set(cam.tx + Math.sin(cam.yaw) * cp * cam.dist, ty + Math.sin(cam.pitch) * cam.dist, cam.tz + Math.cos(cam.yaw) * cp * cam.dist);
     const gy = ground(camera.position.x, camera.position.z) + 6; if (camera.position.y < gy) camera.position.y = gy; camera.lookAt(cam.tx, ty, cam.tz); sun.target.position.set(cam.tx, ty, cam.tz);
   }
