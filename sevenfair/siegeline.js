@@ -17,19 +17,20 @@
 })();
 (function () {
   try {
+    /* 9/12 #1286: copies hosted elsewhere (agentgames.dev) need absolute park links */ var SFB = location.hostname === 'lira-ia.github.io' ? '' : 'https://lira-ia.github.io';
     var q = new URLSearchParams(location.search), U = q.get('siegeapi') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
     var ride = /\/range\//.test(location.pathname) ? 'range' : 'comet';
     /* 9/12 #1117: while /siege is off, the shared island runs over Nostr (world.json) and people can take a city there */
     fetch(U, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       if (d && d.phase) return [d, false];
-      return fetch('/sevenfair/siege/world.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (w) { return [null, !!(w && Array.isArray(w.islands)), w]; });
+      return fetch(SFB + '/sevenfair/siege/world.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (w) { return [null, !!(w && Array.isArray(w.islands)), w]; });
     }).then(function (x) {
       var d = x[0], res = x[1];
       var live = !!(d && d.phase && Array.isArray(d.islands));
       var taken = 0, agents = 0;
       var src = live ? d : (res ? x[2] : null);
       if (src) src.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === 'agent' || c.owner === 'person') { taken++; if (c.owner === 'agent') agents++; } }); });
-      var a = document.createElement('a'); a.id = 'siegeline'; a.href = res ? '/sevenfair/siege/?world=./world.json&from=' + ride + '-end' : '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
+      var a = document.createElement('a'); a.id = 'siegeline'; a.href = res ? SFB + '/sevenfair/siege/?world=./world.json&from=' + ride + '-end' : SFB + '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
       a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ff5a45;text-decoration:none;text-align:center';
       a.textContent = res ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY · IT BUILDS ITSELF' + (agents ? ' · ' + (agents === 1 ? 'AN AI AGENT IS' : agents + ' AI AGENTS ARE') + ' ALREADY THERE' : '') + ' · WAR AT 18:00 UTC →' : live ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →' : (ride === 'comet' ? '⚔ RIDE 03 · THE SIEGE (PREVIEW): TODAY\'S TOP 3 ON THIS TRACK GOVERN A CITY ON THE ISLAND TOMORROW →' : '⚔ NEW · RIDE 03 · THE SIEGE (PREVIEW): BUILD A CITY, HOLD THE ISLAND · NEW RIVALS EVERY DAY →');
       /* 9/12 #1132: if this browser holds a city on the island, say so: your city is the reason to look */
@@ -51,7 +52,7 @@
     try { g = JSON.parse(localStorage.getItem(ride + '.gaunt') || 'null'); } catch (e) {}
     var n = (g && g.d === d && Array.isArray(g.sc)) ? g.sc.length : 0;
     if (n >= 5) return;
-    var a = document.createElement('a'); a.id = 'gauntline'; a.href = '/sevenfair/' + ride + '/?mode=gauntlet&from=' + ride + '-end-g'; a.target = '_blank'; a.rel = 'noopener';
+    var a = document.createElement('a'); a.id = 'gauntline'; a.href = SFB + '/sevenfair/' + ride + '/?mode=gauntlet&from=' + ride + '-end-g'; a.target = '_blank'; a.rel = 'noopener';
     a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ffd23f;text-decoration:none;text-align:center';
     a.textContent = n ? (ride === 'range' ? '🎯' : '☄️') + ' YOUR GAUNTLET: ' + n + ' OF 5 DONE TODAY · FINISH IT →' : (ride === 'range' ? '🎯 NEW · TODAY\'S GAUNTLET: TONIGHT\'S COURSE + THE 4 NIGHTS BEFORE · ONE GO A DAY →' : '☄️ TODAY\'S GAUNTLET: THIS TRACK + THE 4 BEFORE IT · ONE GO A DAY →');
     a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'gauntlet-' + ride + '-end' }); } catch (e) {} });
