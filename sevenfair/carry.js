@@ -47,30 +47,47 @@
 })();
 /* Lira 9/12 (#1298): inside a frame (alldle) Safari keeps the frame's localStorage only until the tab closes,
    so every visit from an iPhone made a brand-new rider and nobody could ever "come back". The rider's token,
-   name and days are also kept in a partitioned cookie (CHIPS) of this site only, and put back if storage is empty. */
+   name and days (and a Siege city) are also kept in partitioned cookies (CHIPS) of this site only, and put back if storage is empty. */
 (function () {
   try { if (window.self === window.top) return; } catch (e) {}
-  var C = 'sf_keep', K = ['comet.token', 'comet.name', 'comet.played', 'range.days'], V = /^[a-z0-9]{16,32}$/;
-  function rd() { try { var m = document.cookie.match(/(?:^|;\s*)sf_keep=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } }
-  try {
-    var c = rd(), had = localStorage.getItem('comet.token');
-    if (c && V.test(c['comet.token'] || '') && !had) {
-      K.forEach(function (k) { if (c[k] != null && localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(c[k])); });
-      window.sfKeepRestored = true;
-      addEventListener('load', function () { setTimeout(function () { try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_restored', { where: location.pathname.indexOf('/range/') >= 0 ? 'range' : 'comet' }); } catch (e) {} }, 4000); });
-    }
-  } catch (e) {}
-  function wr() {
+  var V = /^[a-z0-9]{16,32}$/, J = [
+    { c: 'sf_keep', k: ['comet.token', 'comet.name', 'comet.played', 'range.days', 'comet.days'], need: 'comet.token' },
+    { c: 'sf_city', k: ['siege.city', 'siege.days'], need: 'siege.city' }];
+  function rd(n) { try { var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + n + '=([^;]*)')); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } }
+  function ok(j, v) { return j.need === 'comet.token' ? V.test(v || '') : !!(v && typeof v.key === 'string'); }
+  var back = [];
+  J.forEach(function (j) {
     try {
-      var o = {};
-      K.forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)); if (v == null) return; if (Array.isArray(v)) v = v.slice(-8); o[k] = v; } catch (e) {} });
-      if (!V.test(o['comet.token'] || '')) return;
-      var s = encodeURIComponent(JSON.stringify(o));
-      if (s.length > 3000) { delete o['comet.played']; delete o['range.days']; s = encodeURIComponent(JSON.stringify(o)); }
-      document.cookie = C + '=' + s + '; Max-Age=31536000; Path=/sevenfair/; Secure; SameSite=None; Partitioned';
+      var c = rd(j.c);
+      if (c && ok(j, c[j.need]) && localStorage.getItem(j.need) == null) {
+        j.k.forEach(function (k) { if (c[k] != null && localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(c[k])); });
+        back.push(j.c);
+      }
     } catch (e) {}
+  });
+  if (back.length) {
+    window.sfKeepRestored = true;
+    addEventListener('load', function () { setTimeout(function () { try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_restored', { where: location.pathname.split('/')[2] || 'park', what: back.join('+') }); } catch (e) {} }, 4000); });
   }
-  setTimeout(wr, 2500); setTimeout(wr, 20000);
+  function trim(v) {
+    if (Array.isArray(v)) return v.slice(-8);
+    if (v && typeof v === 'object' && !Array.isArray(v)) { var ks = Object.keys(v); if (ks.length > 8 && ks.every(function (x) { return /^\d{4}-\d\d-\d\d$/.test(x); })) { var o = {}; ks.sort().slice(-8).forEach(function (x) { o[x] = v[x]; }); return o; } }
+    return v;
+  }
+  function wr() {
+    J.forEach(function (j) {
+      try {
+        var o = {};
+        j.k.forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)); if (v != null) o[k] = trim(v); } catch (e) {} });
+        if (!ok(j, o[j.need])) return;
+        var s = encodeURIComponent(JSON.stringify(o));
+        for (var i = j.k.length - 1; s.length > 3400 && i > 0; i--) { delete o[j.k[i]]; s = encodeURIComponent(JSON.stringify(o)); }
+        if (s.length > 3400) return;
+        document.cookie = j.c + '=' + s + '; Max-Age=31536000; Path=/sevenfair/; Secure; SameSite=None; Partitioned';
+      } catch (e) {}
+    });
+  }
+  setTimeout(wr, 2500); setTimeout(wr, 20000); setInterval(wr, 60000);
   addEventListener('pagehide', wr);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') wr(); });
 })();
