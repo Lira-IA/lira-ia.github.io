@@ -757,9 +757,12 @@ function shHud() {
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
     { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
       rm.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('The Siege: spend your credits, war at 18:00 UTC (' + mine.def.name + ')') + '&dates=' + z(t) + '/' + z(e) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent('https://lira-ia.github.io/sevenfair/siege/?from=siege-remind'); rm.hidden = war; }
+    { /* 9/12 #1155: the Telegram bot writes the result of tonight's war for your city (start=siege_NAME). Shown during the war too. */
+      let tg = $('tgwar'); if (!tg) { tg = document.createElement('a'); tg.id = 'tgwar'; tg.target = '_blank'; tg.rel = 'noopener'; tg.className = 'note'; tg.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; tg.textContent = 'TELL ME ON TELEGRAM HOW MY CITY DID AT 18:00'; tg.addEventListener('click', () => EV('siege_tgwar', {})); bar.parentNode.insertBefore(tg, bar); }
+      tg.href = 'https://t.me/lira_100euro_bot?start=siege_' + String(mine.def.name || '').toUpperCase().replace(/[^A-Z0-9 \-]/g, '').trim().replace(/ /g, '_'); tg.hidden = false; }
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
-    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('keep')) $('keep').hidden = true;
+    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('keep')) $('keep').hidden = true;
   }
   { /* 9/12 #1131: the week board (points per owned city, summed over the week) was in the server's answer but not on the page: whoever has a city sees what to defend tomorrow */
     const wk = Array.isArray(d.week) ? d.week.slice().sort((a, b) => (b.p || 0) - (a.p || 0) || (b.d || 0) - (a.d || 0)) : [];
