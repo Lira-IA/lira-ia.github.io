@@ -871,7 +871,8 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 window.__siege = { state: () => ({ phase: S.phase, t: S.t, tanks: S.tanks.length, buildings: S.b.length, over: S.over }) };
-$('boot').hidden = true;
+/* 10/12 #1472: with ?world= (park tile, endcard, posts) the local preview showed for ~6 s ('PREVIEW', YOU building) and then the island swapped under the visitor's finger. Keep the boot screen until the shared island is drawn (max 12 s). */
+const HOLD = !!WORLD && !Q.has('preview'); const unhold = () => { $('boot').hidden = true; }; if (HOLD) { $('boot').textContent = 'OPENING THE SHARED ISLAND…'; setTimeout(unhold, 12000); } else unhold();
 // the shared island takes over as soon as its server answers; until then the preview keeps running (?preview forces it)
-if (!Q.has('preview')) shStart().then((ok) => { if (!ok && Q.has('shared')) say('THE SHARED ISLAND IS NOT OPEN YET'); });
+if (!Q.has('preview')) shStart().then((ok) => { unhold(); if (!ok && Q.has('shared')) say('THE SHARED ISLAND IS NOT OPEN YET'); }, unhold); else unhold();
 setTimeout(() => EV('siege_open', { lite: LITE ? 1 : 0, rider: (() => { try { return localStorage.getItem('comet.name') ? '1' : '0'; } catch (e) { return '?'; } })(), mine: (() => { try { return localStorage.getItem(LSK) ? '1' : '0'; } catch (e) { return '?'; } })() }), 2500);
