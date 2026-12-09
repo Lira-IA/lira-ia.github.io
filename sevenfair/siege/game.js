@@ -756,6 +756,13 @@ function shHud() {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
     bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('keep')) $('keep').hidden = true;
   }
+  { /* 9/12 #1131: the week board (points per owned city, summed over the week) was in the server's answer but not on the page: whoever has a city sees what to defend tomorrow */
+    const wk = Array.isArray(d.week) ? d.week.slice().sort((a, b) => (b.p || 0) - (a.p || 0) || (b.d || 0) - (a.d || 0)) : [];
+    let wb = $('weekb'); if (!wb && wk.length) { wb = document.createElement('div'); wb.id = 'weekb'; wb.className = 'note'; wb.style.cssText = 'display:block;pointer-events:none;opacity:.9;color:var(--gold,#e8c35a)'; bar.parentNode.insertBefore(wb, bar); }
+    if (wb) { const me = SH.mine && SH.mine.name ? String(SH.mine.name).toUpperCase() : '', esc = (t) => String(t).replace(/[<>&]/g, ''), row = (x, i) => (i + 1) + '. ' + (String(x.name).toUpperCase() === me ? '★ ' : '') + esc(x.name).toUpperCase() + ' ' + (x.p || 0) + ' PT' + ((x.p || 0) === 1 ? '' : 'S');
+      const top = wk.slice(0, 3).map(row), mi = me ? wk.findIndex((x) => String(x.name).toUpperCase() === me) : -1; if (mi >= 3) top.push(row(wk[mi], mi));
+      wb.textContent = wk.length ? 'THIS WEEK · ' + top.join(' · ') + ' · WIN = 3 PTS, STANDING = 1' : ''; wb.hidden = !wk.length || (war && !SH.done); }
+  }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, it builds itself until 18:00 UTC and fights whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
 /* v42: prompt() is blocked inside alldle's sandboxed iframe, so TAKE A CITY did nothing there. A small form instead. */
