@@ -739,7 +739,7 @@ function shHud() {
     else rb.hidden = true; }
   if (mine) {
     const c = mine.shc || {}; $('credits').textContent = Math.floor(c.credits_now || 0);
-    $('income').textContent = '+' + (SH.M.incomePerHour(c.buildings || [])) + '/h · ' + ((c.army && c.army.tanks) || 0) + ' tanks at 18:00';
+    { /* 9/12 #1118: a new city starts with 0 credits; say when the first home is affordable, so a newcomer knows to come back */ const inc = SH.M.incomePerHour(c.buildings || []), cr = c.credits_now || 0, need = SH.M.COSTS.house; $('income').textContent = '+' + inc + '/h · ' + (!war && cr < need && inc > 0 ? 'A HOME IN ' + Math.max(1, Math.ceil((need - cr) * 60 / inc)) + ' MIN' : ((c.army && c.army.tanks) || 0) + ' tanks at 18:00'); }
     for (const k of ['house', 'plant', 'factory', 'turret']) { $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k]; $('b-' + k).classList.remove('dis'); }
     bar.hidden = false; if (take) take.hidden = true;
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
