@@ -799,15 +799,20 @@ function askName() {
       for (const n of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) f.addEventListener(n, (e) => e.stopPropagation(), { passive: true });
       f.addEventListener('keydown', (e) => e.stopPropagation());
     }
+    /* 9/12 #1186: a Nostr user can take the city with their own key (NIP-07 extension) instead of a key made in this browser */
+    let xr = $('nipext'); const canX = !!(NR && SN && SN.hasExt && SN.hasExt() && !SN.usingExt());
+    if (canX && !xr) { xr = document.createElement('label'); xr.id = 'nipext'; xr.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;cursor:pointer;color:#c9d6c0'; xr.innerHTML = '<input type="checkbox" id="nipextc" checked style="width:18px;height:18px;margin:0">SIGN WITH MY NOSTR KEY (EXTENSION)'; const bt = f.querySelector('button[type=submit]'); bt.parentNode.parentNode.insertBefore(xr, bt.parentNode); }
+    if (xr) xr.hidden = !canX; SH.wantExt = false;
     const inp = $('namein'); inp.value = sugName(); f.hidden = false; setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { /* no focus */ } }, 50);
     const done = (v) => { f.hidden = true; f.onsubmit = null; $('namecancel').onclick = null; res(v); };
-    f.onsubmit = (e) => { e.preventDefault(); done(inp.value.trim()); };
+    f.onsubmit = (e) => { e.preventDefault(); const c = $('nipextc'); SH.wantExt = !!(canX && c && c.checked); done(inp.value.trim()); };
     $('namecancel').onclick = () => done('');
   });
 }
 async function shClaim() {
   if (SH.busy) return;
   const name = await askName(); if (!name) return;
+  if (SH.wantExt) { let pk = null; try { pk = await SN.useExt(); } catch (e) { pk = null; } if (!pk) { say('YOUR NOSTR EXTENSION SAID NO · UNTICK THE BOX TO USE A KEY MADE HERE'); EV('siege_nip07', { r: 'no' }); return; } EV('siege_nip07', { r: 'ok' }); }
   SH.busy = true; shHud(); if (NR) say('SENT · THE ISLAND ANSWERS IN ABOUT A MINUTE');
   try {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
@@ -840,7 +845,7 @@ window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server:
 async function shStart() {
   try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
   SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
-  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=1'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } /* 9/12 #1135: first paint from world.json (instant), the Nostr copy (up to 5 s of relays) right after */ SH.fast = 1; try { await shLoad(true); } catch (e2) { return false; } finally { SH.fast = 0; } if (NR) setTimeout(() => { if (!SH.busy && !SH.war) shLoad().catch(() => {}); }, 300); EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
+  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=2'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } /* 9/12 #1135: first paint from world.json (instant), the Nostr copy (up to 5 s of relays) right after */ SH.fast = 1; try { await shLoad(true); } catch (e2) { return false; } finally { SH.fast = 0; } if (NR) setTimeout(() => { if (!SH.busy && !SH.war) shLoad().catch(() => {}); }, 300); EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
   SH.on = true; shCam();
   const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO && !NR ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO && !NR) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
   $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
