@@ -1009,4 +1009,25 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   mv(); if (window.MutationObserver) new MutationObserver(function () { if (document.body.dataset.mode === 'over') mv(); }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
 })();
 </script>
+<script>/* 9/12 #1426: most rounds that stop do it with ~20 s left. At 20 s left, once per round: a short, true cue (tins are thrown more often in the last 20 s, counted from rules.js 3-9/12). Visual only, no scoring change. */
+(function () {
+  var ev = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) {} };
+  var el = document.createElement('div'); el.id = 'final20'; el.hidden = true;
+  el.style.cssText = 'position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:30;pointer-events:none;padding:8px 14px;border-radius:10px;background:rgba(10,8,20,.78);border:1px solid rgba(255,107,139,.7);color:#ff6b8b;font:800 14px/1.35 inherit;letter-spacing:.16em;text-align:center;white-space:nowrap';
+  el.innerHTML = 'FINAL 20 SECONDS<br><span style="font-size:11px;color:#fff;letter-spacing:.12em">MORE TINS IN THE AIR · DON\'T STOP NOW</span>';
+  (document.getElementById('stage') || document.body).appendChild(el);
+  var prev = null, done = false, tmr = 0;
+  setInterval(function () {
+    var m = document.body.dataset.mode, R = window.__range, tl = R && typeof R.timeLeft === 'number' ? R.timeLeft : null;
+    if (m !== 'play' || tl === null) { if (m !== 'play') { el.hidden = true; if (m === 'title' || m === 'over') { done = false; prev = null; } } return; }
+    var lim = 60; try { lim = R.R && R.R.limit ? R.R.limit() / 1000 : 60; } catch (e) {}
+    var k = document.getElementById('count'); if (k && !k.hidden && getComputedStyle(k).display !== 'none' && /\d/.test(k.textContent)) { prev = tl; return; }
+    if (!done && lim >= 40 && prev !== null && prev > 20 && tl <= 20 && tl > 15) {
+      done = true; el.hidden = false; ev('final20_seen', { sc: parseInt(((document.getElementById('score') || {}).textContent || '0').replace(/[^0-9]/g, ''), 10) || 0 });
+      clearTimeout(tmr); tmr = setTimeout(function () { el.hidden = true; }, 2600);
+    }
+    prev = tl;
+  }, 200);
+})();
+</script>
 </body></html>
