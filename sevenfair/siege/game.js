@@ -763,6 +763,10 @@ function shHud() {
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
     bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('keep')) $('keep').hidden = true;
+    { /* 9/12: whoever watches without a city can follow a city that is not HOUSE: the bot writes how it did after the war (start=siege_NAME) */
+      const fc = !SH.mine ? S.f.find((st) => st && st.def && st.def.owner && st.def.owner !== 'house' && /^[A-Z0-9 \-]{3,16}$/.test(String(st.def.name || '').toUpperCase())) : null;
+      let fl = $('tgfollow'); if (fc && !fl) { fl = document.createElement('a'); fl.id = 'tgfollow'; fl.target = '_blank'; fl.rel = 'noopener'; fl.className = 'note'; fl.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; fl.addEventListener('click', () => EV('siege_tgfollow', {})); bar.parentNode.insertBefore(fl, bar); }
+      if (fl) { fl.hidden = !fc; if (fc) { const nm = String(fc.def.name).toUpperCase(); fl.textContent = 'FOLLOW ' + nm + ': TELEGRAM TELLS YOU HOW IT DID AT 18:00'; fl.href = 'https://t.me/lira_100euro_bot?start=siege_' + nm.replace(/ /g, '_'); } } }
   }
   { /* 9/12 #1131: the week board (points per owned city, summed over the week) was in the server's answer but not on the page: whoever has a city sees what to defend tomorrow */
     const wk = Array.isArray(d.week) ? d.week.slice().sort((a, b) => (b.p || 0) - (a.p || 0) || (b.d || 0) - (a.d || 0)) : [];
