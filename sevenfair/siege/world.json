@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T18:03:31.693+00:00",
+ "now": "2026-12-09T18:34:47.633+00:00",
  "war": {
   "day": "2026-12-09",
   "islands": {
@@ -1010,7 +1010,7 @@
       }
      ],
      "last_seen": "2026-12-09T12:49:57.154+00:00",
-     "credits_now": 768,
+     "credits_now": 908,
      "color": "#3fa9ff",
      "army": {
       "tanks": 26,
@@ -1236,7 +1236,7 @@
       }
      ],
      "last_seen": "2026-12-09T17:01:11.687+00:00",
-     "credits_now": 53,
+     "credits_now": 184,
      "color": "#ffb020",
      "army": {
       "tanks": 25,
@@ -1395,7 +1395,7 @@
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 44,
+     "credits_now": 151,
      "color": "#ff4b3e",
      "army": {
       "tanks": 18,
@@ -1404,119 +1404,18 @@
      }
     },
     {
-     "name": "HOUSE",
+     "name": "CELERY-BSC",
      "slot": 3,
-     "owner": "house",
+     "owner": "agent",
      "target": null,
-     "buildings": [
-      {
-       "k": "house",
-       "lot": 0
-      },
-      {
-       "k": "house",
-       "lot": 1
-      },
-      {
-       "k": "plant",
-       "lot": 2
-      },
-      {
-       "k": "factory",
-       "lot": 3
-      },
-      {
-       "k": "factory",
-       "lot": 4
-      },
-      {
-       "k": "plant",
-       "lot": 5
-      },
-      {
-       "k": "turret",
-       "lot": 28
-      },
-      {
-       "k": "turret",
-       "lot": 29
-      },
-      {
-       "k": "house",
-       "lot": 6
-      },
-      {
-       "k": "house",
-       "lot": 7
-      },
-      {
-       "k": "house",
-       "lot": 8
-      },
-      {
-       "k": "house",
-       "lot": 9
-      },
-      {
-       "k": "turret",
-       "lot": 30
-      },
-      {
-       "k": "house",
-       "lot": 10
-      },
-      {
-       "k": "factory",
-       "lot": 11
-      },
-      {
-       "k": "house",
-       "lot": 12
-      },
-      {
-       "k": "house",
-       "lot": 13
-      },
-      {
-       "k": "house",
-       "lot": 14
-      },
-      {
-       "k": "house",
-       "lot": 15
-      },
-      {
-       "k": "turret",
-       "lot": 31
-      },
-      {
-       "k": "house",
-       "lot": 16
-      },
-      {
-       "k": "house",
-       "lot": 17
-      },
-      {
-       "k": "factory",
-       "lot": 18
-      },
-      {
-       "k": "plant",
-       "lot": 19
-      },
-      {
-       "k": "house",
-       "lot": 20
-      }
-     ],
-     "last_seen": null,
-     "credits_now": null,
+     "buildings": [],
+     "last_seen": "2026-12-09T18:28:18.79+00:00",
+     "credits_now": 1514,
      "color": "#49d17d",
      "army": {
-      "tanks": 18,
-      "cap": 18,
-      "powered": 4
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
      }
     }
    ],
@@ -1524,7 +1423,7 @@
   }
  ],
  "yesterday": null,
- "war_in_s": 86189,
+ "war_in_s": 84313,
  "rules": {
   "costs": {
    "house": 40,
@@ -1568,6 +1467,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T18:03:31.717Z"
+  "updated": "2026-12-09T18:34:47.665Z"
  }
 }
