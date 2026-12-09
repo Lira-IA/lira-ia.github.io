@@ -357,7 +357,7 @@ window.addEventListener('error', function (e) { var t = e.target; if (t && t !==
 })();
 </script>
 <script src="../cal.js?v=7" defer></script>
-<script defer src="/sevenfair/siegeline.js?v=7"></script>
+<script defer src="/sevenfair/siegeline.js?v=8"></script>
 <script>/* 8/12 A/B inside alldle only: 64% of alldle sessions left the title after 3.6 s (alldle get_screens 30d). Variant 'auto' starts the ride by itself after a visible 3-2-1 on the button; any touch or key starts it at once. Measured with alldle get_experiments. */
 (function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle,t=document.getElementById('title'),g=document.getElementById('go');if(!A||!A.experiment||!t||!g||!g.textContent){if(++tries<40)return setTimeout(wait,150);return;}
