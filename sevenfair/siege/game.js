@@ -811,6 +811,7 @@ function askName() {
 }
 async function shClaim() {
   if (SH.busy) return;
+  { const n = new Date(); if ((SH.data && SH.data.phase === 'war') || n.getUTCHours() >= 18) { const ms = 864e5 - n.getTime() % 864e5, h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); say('TONIGHT\'S WAR IS ON · CITIES OPEN AGAIN AT 00:00 UTC (IN ' + (h ? h + 'H ' : '') + m + 'M) · COME BACK THEN'); EV('siege_claim_closed', {}); return; } } /* 9/12 #1207: claims are refused 18:00-24:00 UTC; say when they reopen instead of a silent fail */
   const name = await askName(); if (!name) return;
   if (SH.wantExt) { let pk = null; try { pk = await SN.useExt(); } catch (e) { pk = null; } if (!pk) { say('YOUR NOSTR EXTENSION SAID NO · UNTICK THE BOX TO USE A KEY MADE HERE'); EV('siege_nip07', { r: 'no' }); return; } EV('siege_nip07', { r: 'ok' }); }
   SH.busy = true; shHud(); if (NR) say('SENT · THE ISLAND ANSWERS IN ABOUT A MINUTE');
