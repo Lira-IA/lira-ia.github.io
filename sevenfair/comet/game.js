@@ -783,7 +783,7 @@ function drawBoard() {
    (screenshots /mondo/aiutanti/fine1081). The fixed hint under that window now carries it: days this week and what day 3 gives. */
 function hintLine() {
   try {
-    const h = $('morehint'); if (!h || !CHALLENGE_ON || ENDLESS) return;
+    const h = $('morehint'); if (!h || !CHALLENGE_ON || (ENDLESS && !endDaily)) return; // 9/12 #1091: endless starts on today's track, and that result shows the challenge too
     const n = Object.keys(myDays()).length;
     h.innerHTML = n >= 3 ? '↓ YOUR WEEK · THE BOARD' : '🎯 DAY <b style="color:#ffd23f">' + n + '/3</b> THIS WEEK · DAY 3 = 👑 · ↓ BOARD';
   } catch (e) { /* keep the default hint */ }
