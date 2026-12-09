@@ -215,7 +215,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
   #title .how, #title .queen i { display: none; }
   #title .queen { margin-top: 0; } #title .park { margin-top: 6px; } #title h1 { font-size: clamp(40px, calc(20 * var(--v)), 90px); }
   #title .today { margin-top: 8px; padding: 6px 12px; font-size: 13px; } #title .go { padding: 11px 28px 10px; font-size: 20px; } #title .best { margin: 8px 0 2px; }
-  #result .card { padding: 12px 14px; } #result .big { font-size: clamp(40px, calc(16 * var(--v)), 70px); } #result .week .bars { height: 30px; }
+  #result .card { padding: 12px 14px; } #result .big { font-size: clamp(40px, calc(16 * var(--v)), 70px); } #result .week .bars { height: 30px; } /* 9/12 #1408: in alldle's 948x510 frame the 2nd line of the result (yesterday's-you ghost) fell 7px under the fold of the top block */ #result .big { font-size: clamp(36px, calc(14 * var(--v)), 60px); } #result .sub { font-size: 12px; line-height: 1.25; }
 }
 @media (max-height: 620px) and (max-aspect-ratio: 1/1) {
   #result .card { padding: 13px 14px 12px; } #result .big { font-size: clamp(46px, calc(16 * var(--u)), 70px); margin: 2px 0 0; }
