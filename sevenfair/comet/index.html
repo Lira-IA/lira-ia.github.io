@@ -370,5 +370,27 @@ try{A.track('autostart',{mode:'daily'});}catch(e){}window.__lfAuto=true;window.d
 (function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle;if(!A||!document.body){if(++tries<40)return setTimeout(wait,150);return;}
 document.body.classList.add('rmab');})();})();</script>
+<script>/* 9/12 #1017: Comet ENDLESS auto-next. From the 2nd endless result on (the first one leaves the reminder on screen untouched),
+   the NEXT TRACK button counts down 6 s and starts the next past track. Any touch, click, key, scroll or wheel cancels it for that screen. */
+(function(){
+ var res=document.getElementById('result'),ag=document.getElementById('again'); if(!res||!ag)return;
+ var tm=null,left=0,shown=0;
+ function ev(n,p){try{if(typeof window.afsa==='function')window.afsa('event',n,p||{})}catch(e){}}
+ function tag(){var s=document.getElementById('autonext');if(!s){s=document.createElement('span');s.id='autonext';s.style.cssText='display:block;font-size:.48em;letter-spacing:.1em;margin-top:3px;opacity:.85';}if(s.parentNode!==ag)ag.appendChild(s);return s}
+ function stop(why){if(!tm)return;clearInterval(tm);tm=null;var s=document.getElementById('autonext');if(s)s.remove();if(why)ev('endless_autonext',{act:why,left:left})}
+ function cancel(e){if(tm&&!(e&&e.target&&ag.contains(e.target)))stop('cancel')}
+ ['pointerdown','keydown','wheel','touchmove'].forEach(function(t){window.addEventListener(t,cancel,true)});
+ res.addEventListener('scroll',cancel,true);
+ ag.addEventListener('click',function(){if(tm)stop('tap')},true);
+ function check(){
+  var on=res.classList.contains('on')&&!res.hidden&&document.body.classList.contains('endless')&&/^NEXT TRACK/.test(ag.textContent||'');
+  if(!on){stop();return}
+  if(tm||res.dataset.autonext==='1')return; res.dataset.autonext='1'; shown++;
+  if(shown<2)return; // first endless result: nothing moves, the reminder gets its time
+  left=6; tag().textContent='NEXT RIDE IN '+left+' · TAP ANYWHERE TO STAY';
+  tm=setInterval(function(){left--; if(left<=0){stop(); ev('endless_autonext',{act:'go'}); ag.click(); return} tag().textContent='NEXT RIDE IN '+left+' · TAP ANYWHERE TO STAY'},1000);
+ }
+ new MutationObserver(function(){ if(!res.classList.contains('on'))res.dataset.autonext=''; check(); }).observe(res,{attributes:true,attributeFilter:['class','hidden']});
+})();</script>
 </body>
 </html>
