@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T16:33:10.84+00:00",
+ "now": "2026-12-09T16:48:11.84+00:00",
  "war": null,
  "week": [],
  "phase": "truce",
@@ -231,7 +231,7 @@
       }
      ],
      "last_seen": "2026-12-09T12:49:57.154+00:00",
-     "credits_now": 365,
+     "credits_now": 432,
      "color": "#3fa9ff",
      "army": {
       "tanks": 26,
@@ -424,10 +424,15 @@
        "k": "turret",
        "lot": 35,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 36,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T12:46:44.463+00:00",
-     "credits_now": 33,
+     "credits_now": 36,
      "color": "#ffb020",
      "army": {
       "tanks": 25,
@@ -436,18 +441,138 @@
      }
     },
     {
-     "name": "HOUSE",
+     "name": "ERMAGERDNESS",
      "slot": 2,
-     "owner": "house",
+     "owner": "person",
      "target": null,
-     "buildings": [],
-     "last_seen": null,
-     "credits_now": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 7,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 8,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 9,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 10,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 11,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 12,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 13,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 14,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 15,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 16,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 17,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 18,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 19,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 20,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 21,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 22,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 23
+      }
+     ],
+     "last_seen": "2026-12-09T16:42:18.737+00:00",
+     "credits_now": 39,
      "color": "#ff4b3e",
      "army": {
-      "tanks": 2,
-      "cap": 8,
-      "powered": 0
+      "tanks": 18,
+      "cap": 18,
+      "powered": 4
      }
     },
     {
@@ -470,7 +595,7 @@
   }
  ],
  "yesterday": null,
- "war_in_s": 5210,
+ "war_in_s": 4309,
  "rules": {
   "costs": {
    "house": 40,
@@ -514,6 +639,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T16:33:10.867Z"
+  "updated": "2026-12-09T16:48:11.875Z"
  }
 }
