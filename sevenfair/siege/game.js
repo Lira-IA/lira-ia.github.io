@@ -770,6 +770,13 @@ function shHud() {
   }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, it builds itself until 18:00 UTC and fights whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
+/* 9/12 #1134: the name form starts filled (your Comet rider name, else a city name): one tap on TAKE IT is enough */
+function sugName() {
+  const ok = (v) => typeof v === 'string' && /^[A-Za-z0-9 \-]{3,16}$/.test(v.trim()) ? v.trim().toUpperCase() : '';
+  try { const g = (k) => { const r = localStorage.getItem('comet.' + k); try { return JSON.parse(r); } catch (e) { return r; } }; const v = ok(g('name')) || (typeof g('token') === 'string' && g('token').length >= 4 ? ok('RIDER-' + g('token').slice(0, 4)) : ''); if (v) return v; } catch (e) { /* no storage */ }
+  const A = ['NORTH', 'IRON', 'SALT', 'RED', 'STONE', 'HIGH', 'EMBER', 'LONG', 'GREY', 'WOLF'], B = ['GATE', 'HAVEN', 'FORD', 'HOLD', 'WATCH', 'REACH', 'MOOR', 'KEEP', 'CROSS', 'FELL'];
+  return A[Math.floor(Math.random() * A.length)] + B[Math.floor(Math.random() * B.length)] + ' ' + (10 + Math.floor(Math.random() * 90));
+}
 /* v42: prompt() is blocked inside alldle's sandboxed iframe, so TAKE A CITY did nothing there. A small form instead. */
 function askName() {
   return new Promise((res) => {
@@ -785,7 +792,7 @@ function askName() {
       for (const n of ['pointerdown', 'touchstart', 'mousedown', 'wheel']) f.addEventListener(n, (e) => e.stopPropagation(), { passive: true });
       f.addEventListener('keydown', (e) => e.stopPropagation());
     }
-    const inp = $('namein'); inp.value = ''; f.hidden = false; setTimeout(() => { try { inp.focus(); } catch (e) { /* no focus */ } }, 50);
+    const inp = $('namein'); inp.value = sugName(); f.hidden = false; setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { /* no focus */ } }, 50);
     const done = (v) => { f.hidden = true; f.onsubmit = null; $('namecancel').onclick = null; res(v); };
     f.onsubmit = (e) => { e.preventDefault(); done(inp.value.trim()); };
     $('namecancel').onclick = () => done('');
