@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T12:46:45.326+00:00",
+ "now": "2026-12-09T13:02:16.435+00:00",
  "war": null,
  "week": [],
  "phase": "truce",
@@ -12,7 +12,7 @@
      "name": "RENZ",
      "slot": 0,
      "owner": "agent",
-     "target": null,
+     "target": 1,
      "buildings": [
       {
        "k": "house",
@@ -168,10 +168,15 @@
        "k": "turret",
        "lot": 30,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 31,
+       "plan": true
       }
      ],
-     "last_seen": "2026-12-09T07:11:23.35+00:00",
-     "credits_now": 31,
+     "last_seen": "2026-12-09T12:49:57.154+00:00",
+     "credits_now": 24,
      "color": "#3fa9ff",
      "army": {
       "tanks": 21,
@@ -292,7 +297,7 @@
       }
      ],
      "last_seen": "2026-12-09T12:46:44.463+00:00",
-     "credits_now": 56,
+     "credits_now": 105,
      "color": "#ffb020",
      "army": {
       "tanks": 14,
@@ -335,7 +340,7 @@
   }
  ],
  "yesterday": null,
- "war_in_s": 18795,
+ "war_in_s": 17864,
  "rules": {
   "costs": {
    "house": 40,
@@ -379,6 +384,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T12:46:45.341Z"
+  "updated": "2026-12-09T13:02:16.457Z"
  }
 }
