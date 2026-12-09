@@ -131,7 +131,7 @@ if(played.length){
  const t=document.getElementById('metxt');
  t.innerHTML= days[today]>0 ? `Today: <b>${fmt(days[today])}</b> on track #${trackNo}. You can still beat it before midnight UTC.` : `<b style="color:var(--gold)">You haven't ridden track #${trackNo} yet.</b> One ride today adds to your week.`;
  /* 9/12 #1096: the 3-day crown challenge of The Comet, said where a returning rider lands */
- if(played.length<3) t.innerHTML+= days[today]>0 ? `<br>🎯 Day <b style="color:var(--gold)">${played.length}/3</b> this week · come back tomorrow · day 3 puts a 👑 on your rider.` : `<br>🎯 Ride today = day <b style="color:var(--gold)">${played.length+1}/3</b> this week · day 3 puts a 👑 on your rider.`;
+ if(played.length<3) t.innerHTML+= days[today]>0 ? `<br>🎯 Day <b style="color:var(--gold)">${played.length}/3</b> this week · come back tomorrow · day 3 puts a 👑 on your rider.` : `<br>🎯 Ride today = day <b style="color:var(--gold)">${played.length+1}/3</b> this week` + (played.length===2 ? ` · today's ride puts a 👑 on your rider.` : ` · day 3 puts a 👑 on your rider.`);
  window._me={tot,t};
 }
 fetch('https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/park').then(r=>r.json()).then(j=>j&&!j.yesterday?fetch('yesterday.json?d='+new Date().toISOString().slice(0,10)).then(r=>r.json()).then(y=>{j.yesterday=y;return j}).catch(()=>j):j).then(j=>{
