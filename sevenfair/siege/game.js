@@ -650,7 +650,7 @@ function riderToken() {
 let SN = null, NR = false;
 async function api(body) {
   if (NR && body) { const o = Object.assign({}, body); delete o.key; delete o.rider; return SN.send(o, 150000); }
-  if (NR && !body) { let w = null; try { w = await SN.world(); } catch (e) { /* relays down */ } if (w && w.phase) return w; }
+  if (NR && !body && !SH.fast) { let w = null; try { w = await SN.world(); } catch (e) { /* relays down */ } if (w && w.phase) return w; }
   const r = await fetch(body ? API : GET_URL, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
   let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
   if ((!r.ok && (!j || !body)) || !j) throw new Error('http ' + r.status); return j;
@@ -833,7 +833,7 @@ window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server:
 async function shStart() {
   try { SH.M = await import('./siege_sim.js?v=' + SIM_V); } catch (e) { return false; }
   SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
-  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=1'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } try { await shLoad(true); } catch (e2) { return false; } EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
+  try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=1'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } /* 9/12 #1135: first paint from world.json (instant), the Nostr copy (up to 5 s of relays) right after */ SH.fast = 1; try { await shLoad(true); } catch (e2) { return false; } finally { SH.fast = 0; } if (NR) setTimeout(() => { if (!SH.busy && !SH.war) shLoad().catch(() => {}); }, 300); EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
   SH.on = true; shCam();
   const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO && !NR ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO && !NR) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
   $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
