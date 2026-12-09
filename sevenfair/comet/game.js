@@ -779,8 +779,17 @@ function drawBoard() {
   if (you && you.rank > 8) html += '<li class="me"><span>' + you.rank + '. ' + cleanName(you.n) + '</span><span>' + fmt(you.p) + '</span></li>';
   $('blist').innerHTML = html;
 }
+/* 9/12 #1085: on a phone the result card scrolls inside a 150 px window, so the week challenge (inside #rrank) sat out of sight
+   (screenshots /mondo/aiutanti/fine1081). The fixed hint under that window now carries it: days this week and what day 3 gives. */
+function hintLine() {
+  try {
+    const h = $('morehint'); if (!h || !CHALLENGE_ON || ENDLESS) return;
+    const n = Object.keys(myDays()).length;
+    h.innerHTML = n >= 3 ? '↓ YOUR WEEK · THE BOARD' : '🎯 DAY <b style="color:#ffd23f">' + n + '/3</b> THIS WEEK · DAY 3 = 👑 · ↓ BOARD';
+  } catch (e) { /* keep the default hint */ }
+}
 function rankLine() {
-  const el = $('rrank'); if (!you) { el.hidden = true; return; }
+  hintLine(); const el = $('rrank'); if (!you) { el.hidden = true; return; }
   el.hidden = false; el.classList.toggle('court', you.rank <= 5);
   el.innerHTML = 'YOU ARE <b>#' + fmt(you.rank) + '</b> OF ' + fmt(you.of) + ' THIS WEEK' + (you.rank === 1 ? ' · THE CROWN IS YOURS ON MONDAY' : you.rank <= 5 ? ' · IN THE QUEEN\'S COURT' : '') + (twoDayLine() || chaseLine()) + crownChase() + challengeLine() + govLine();
 }
