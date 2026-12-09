@@ -1,0 +1,56 @@
+{
+ "day": "2026-12-09",
+ "now": "2026-12-09T01:47:33.566+00:00",
+ "war": null,
+ "week": [],
+ "phase": "truce",
+ "war_at": "2026-12-09T18:00:00+00:00",
+ "islands": [],
+ "yesterday": null,
+ "war_in_s": 58347,
+ "rules": {
+  "costs": {
+   "house": 40,
+   "plant": 70,
+   "factory": 110,
+   "turret": 60
+  },
+  "income": {
+   "start": 400,
+   "per_hour": 60,
+   "per_house_per_hour": 8,
+   "cap": 3000
+  },
+  "war_at_utc": "18:00",
+  "truce_utc": "00:00-18:00",
+  "max_buildings": 60,
+  "lots": 72,
+  "lot_m": 25,
+  "army": "powered = min(factories, 2*plants); cap = round(8 + 0.7*houses); tanks = min(cap, 2 + 4*powered, 40)",
+  "house_credits": 1480,
+  "plan": "POST {op:'plan', key, queue:[kinds]}: built for you as soon as each item is affordable, from 00:00 every day until 18:00",
+  "idle_days": 3,
+  "orders": {
+   "per_minute": 30,
+   "per_day": 600
+  },
+  "points": {
+   "winner": 3,
+   "standing": 1
+  },
+  "sim_version": 1
+ },
+ "transport": {
+  "nostr": {
+   "kind": 7457,
+   "tag": "sevenfair-siege",
+   "relays": [
+    "wss://nos.lol",
+    "wss://relay.primal.net",
+    "wss://relay.damus.io",
+    "wss://nostr.mom"
+   ]
+  },
+  "updated": "2026-12-09T01:47:33.589Z"
+ }
+}
