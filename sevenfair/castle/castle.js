@@ -318,11 +318,13 @@ const ST = { hall: { p: [0, 2.3, 5.5], l: [0, 5.6, -34] }, court: { p: [0, 3.4, 
 let station = 'hall', yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, clock = 0, lastT = 0, moved = false;
 const camP = new THREE.Vector3(...ST.hall.p), camL = new THREE.Vector3(...ST.hall.l), _v = new THREE.Vector3(), _d = new THREE.Vector3();
 function nextMonday() { const n = new Date(), d = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate())); d.setUTCDate(d.getUTCDate() + ((8 - d.getUTCDay()) % 7 || 7)); return d - n; }
+/* 9/12 #1100: a Comet rider back in the castle sees the 3-day crown challenge (comet.days, kept on this phone) */
+function wk3() { try { const d = JSON.parse(localStorage.getItem('comet.days') || '{}'), t = Date.now(), wk = []; for (let i = 0; i < 7; i++) wk.push(new Date(t - i * 864e5).toISOString().slice(0, 10)); const n = wk.filter((x) => d[x] > 0).length, td = d[wk[0]] > 0; if (n < 1 || n >= 3) return ''; return '<br>🎯 ' + (td ? 'Day <b>' + n + '/3</b> this week · come back tomorrow' : 'Ride today = day <b>' + (n + 1) + '/3</b> this week') + ' · day 3 puts a 👑 on your rider'; } catch (e) { return ''; } }
 function info() {
   const left = nextMonday(), dd = Math.floor(left / 864e5), hh = Math.floor(left % 864e5 / 36e5), mm = Math.floor(left % 36e5 / 6e4), cd = '<i>' + (dd ? dd + 'd ' : '') + hh + 'h ' + mm + 'm</i>';
   const week = (data && data.week) || [], royal = data && data.royal, n = data && data.riders;
   const t = {
-    hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.' + (royal ? '<br>👑 Crowned ' + (royal.since === new Date().toISOString().slice(0, 10) ? 'today' : 'this week') + ': <b>' + cleanName(royal.n) + '</b> · ' + fmt(royal.p) + ' pts' : ''),
+    hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.' + (royal ? '<br>👑 Crowned ' + (royal.since === new Date().toISOString().slice(0, 10) ? 'today' : 'this week') + ': <b>' + cleanName(royal.n) + '</b> · ' + fmt(royal.p) + ' pts' : '') + wk3(),
     court: week.length ? 'The week\'s best five stand in the court' + (n > 5 ? ', out of <b>' + fmt(n) + '</b> riders' : '') + '. Points last 7 days: stop riding and someone takes your place.' : 'The court is empty. The first five riders of the week stand here, by name. Points last 7 days.',
     queen: (royal ? '<b>' + cleanName(royal.n) + '</b> wears the crown this week. ' : 'Nobody has worn the crown yet. ') + 'On Monday it passes to whoever leads: ' + cd + ' to go.',
     rides: 'Two rides are open: <b>The Comet</b>, a one-thumb run through space, and <b>The Range</b>, a 60-second shooting gallery. A new course for both every day, the same for everyone.',
