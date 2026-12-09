@@ -780,7 +780,7 @@ async function shClaim() {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
     SH.mine = { key: NR ? 'nostr' : out.key, via: NR ? 'nostr' : undefined, island: out.island, slot: out.slot, name: out.name }; if (NR) { EV('siege_nr_claim', {}); await new Promise((r) => setTimeout(r, 3000)); } localStorage.setItem(LSK, JSON.stringify(SH.mine));
-    SH.island = out.island; EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam();
+    SH.island = out.island; EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam(); if (NR) shSoon();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
 async function shBuild(kind) {
@@ -788,9 +788,10 @@ async function shBuild(kind) {
   try {
     const out = await api({ op: 'build', key: SH.mine.key, kind }); if (NR && out && out.ok) await new Promise((r) => setTimeout(r, 3000));
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); if (out && /key/.test(out.reason || '')) { localStorage.removeItem(LSK); SH.mine = null; } }
-    else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); }
+    else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); if (NR) shSoon(); }
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
+function shSoon() { for (const ms of [15000, 35000]) setTimeout(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); }, ms); }
 function shCam() { const s = SH.mine && SH.mine.island === SH.island ? SH.mine.slot : null; if (s == null) { cam.tx = 0; cam.tz = 0; cam.dist = MOBILE ? 1250 : 950; cam.pitch = MOBILE ? 0.95 : 0.75; return; } const F = FACTIONS[s]; cam.tx = F.x * (MOBILE ? 0.85 : 0.55); cam.tz = F.z * (MOBILE ? 0.85 : 0.55); cam.px = F.x + 37.5 * Math.sign(-F.x || 1); cam.pz = F.z + 122 * Math.sign(-F.z || 1); cam.dist = MOBILE ? 620 : 520; }
 window.__siegeShared = () => ({ on: SH.on, war: !!SH.war, done: SH.done, server: SH.res || null, local: SH.war ? SH.war.result : null });
 async function shStart() {
