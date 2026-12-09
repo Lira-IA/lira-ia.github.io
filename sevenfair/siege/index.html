@@ -102,10 +102,15 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   fetch("./world.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
     if (!w || !w.islands) return;
     if (w.phase === "war" && w.war && w.war.day === w.day && w.war.islands) { var out = [];
-      Object.keys(w.war.islands).forEach(function (k) { var x = w.war.islands[k], r = x.result || {}, cs = x.cities || [], win = null;
-        cs.forEach(function (c) { if (c.slot === r.winner_slot) win = c; });
-        cs.forEach(function (c) { if (c.owner !== "agent" && c.owner !== "person") return; var f = (r.order_of_fall || []).indexOf(c.slot);
-          out.push(c.slot === r.winner_slot ? c.name + " WON THE ISLAND" : (f >= 0 ? c.name + " FELL" + (f === 0 ? " FIRST" : "") : c.name + " STILL STANDS") + (win ? ", " + (win.owner === "agent" || win.owner === "person" ? win.name : "HOUSE " + (win.slot + 1)) + " WON" + ((r.hq_hp || []).filter(function (h) { return h > 0; }).length > 1 ? " ON POINTS" : "") : "")); }); });
+      /* 9/12 #1370: one short line per island (winner, who fell), own city first; before it repeated the winner for every city */
+      var mn = ""; try { var mc = JSON.parse(localStorage.getItem("siege.city") || "null"); mn = mc && mc.name ? String(mc.name).toUpperCase() : ""; } catch (e) {}
+      var mine = "";
+      Object.keys(w.war.islands).forEach(function (k) { var x = w.war.islands[k], r = x.result || {}, cs = x.cities || [], win = null, real = 0, nm = {};
+        cs.forEach(function (c) { nm[c.slot] = (c.owner === "agent" || c.owner === "person") ? c.name : "HOUSE " + (c.slot + 1); if (c.slot === r.winner_slot) win = c; if (c.owner === "agent" || c.owner === "person") real++; });
+        if (!real || !win) return; var of = r.order_of_fall || [], pts = (r.hq_hp || []).filter(function (h) { return h > 0; }).length > 1;
+        cs.forEach(function (c) { if (mn && String(c.name || "").toUpperCase() === mn) { var f = of.indexOf(c.slot); mine = "YOUR CITY " + mn + (c.slot === r.winner_slot ? " WON" : f >= 0 ? " FELL" : " STILL STANDS"); } });
+        out.push(nm[win.slot] + (pts ? " WON ON POINTS" : " WON THE ISLAND") + " · " + (of.length ? of.map(function (sl) { return nm[sl]; }).join(", ") + " FELL" : "NO CITY FELL")); });
+      if (mine) out.unshift(mine);
       if (!out.length) return;
       a.href = "./?world=./world.json&from=siege-replay"; var nx = 864e5 - Date.now() % 864e5, nh = Math.floor(nx / 36e5), nm = Math.floor(nx % 36e5 / 6e4); a.textContent = "TONIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY → · TAKE A CITY NOW FOR TOMORROW'S WAR"; a.hidden = false;
       a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_replay_banner", {}); } catch (e) {} }); return; }
