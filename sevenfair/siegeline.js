@@ -5,14 +5,19 @@
   try {
     var q = new URLSearchParams(location.search), U = q.get('siegeapi') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
     var ride = /\/range\//.test(location.pathname) ? 'range' : 'comet';
+    /* 9/12 #1117: while /siege is off, the shared island runs over Nostr (world.json) and people can take a city there */
     fetch(U, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
+      if (d && d.phase) return [d, false];
+      return fetch('/sevenfair/siege/world.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (w) { return [null, !!(w && Array.isArray(w.islands))]; });
+    }).then(function (x) {
+      var d = x[0], res = x[1];
       var live = !!(d && d.phase && Array.isArray(d.islands));
       var taken = 0, agents = 0;
       if (live) d.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === 'agent' || c.owner === 'person') { taken++; if (c.owner === 'agent') agents++; } }); });
-      var a = document.createElement('a'); a.id = 'siegeline'; a.href = '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
+      var a = document.createElement('a'); a.id = 'siegeline'; a.href = res ? '/sevenfair/siege/?world=./world.json&from=' + ride + '-end' : '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
       a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ff5a45;text-decoration:none;text-align:center';
-      a.textContent = live ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →' : (ride === 'comet' ? '⚔ RIDE 03 · THE SIEGE (PREVIEW): TODAY\'S TOP 3 ON THIS TRACK GOVERN A CITY ON THE ISLAND TOMORROW →' : '⚔ NEW · RIDE 03 · THE SIEGE (PREVIEW): BUILD A CITY, HOLD THE ISLAND · NEW RIVALS EVERY DAY →');
-      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (live ? '' : '-preview') }); } catch (e) {} });
+      a.textContent = res ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND · IT GOES TO WAR AT 18:00 UTC →' : live ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →' : (ride === 'comet' ? '⚔ RIDE 03 · THE SIEGE (PREVIEW): TODAY\'S TOP 3 ON THIS TRACK GOVERN A CITY ON THE ISLAND TOMORROW →' : '⚔ NEW · RIDE 03 · THE SIEGE (PREVIEW): BUILD A CITY, HOLD THE ISLAND · NEW RIVALS EVERY DAY →');
+      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (live ? '' : res ? '-take' : '-preview') }); } catch (e) {} });
       // the Range builds its end screen late (#tocomet, the box that points to the Comet): sit right under it when it exists
       var place = function () { var host = ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank')); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
       place(); setInterval(place, 1500);
