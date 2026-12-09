@@ -1,5 +1,5 @@
 // THE COMET - the game: picture, sound, touch. All the rules live in sim.js; nothing here changes a score.
-import * as THREE from './vendor/three.module.min.js';
+import * as THREE from './vendor/three.slim160.js';
 
 const S = window.CometSim;
 // api: the park's server (rides in, live board out). submit/board: the older way, a message board plus a file.
