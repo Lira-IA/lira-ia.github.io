@@ -560,7 +560,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   }, 1000);
   var leave = function () { if (quit || document.body.dataset.mode !== 'play') return; quit = true; var c = ctx(); c.left = String(Math.round((tl() || 0) / 10) * 10); c.fps = String(fps >= 50 ? '50+' : fps >= 30 ? '30-49' : fps >= 15 ? '15-29' : '<15'); c.hit = (parseInt(((document.getElementById('score') || {}).textContent || '0').replace(/,/g, ''), 10) || 0) > 0 ? 'y' : 'n'; c.shots = sb(shots); c.el = pt ? eb((Date.now() - pt) / 1000) : 'na'; ev('range_quit', c); };
   window.addEventListener('pagehide', leave);
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leave(); else if (quit && document.body.dataset.mode === 'play') { quit = false; var c = ctx(); c.left = String(Math.round((tl() || 0) / 10) * 10); c.shots = sb(shots); ev('range_back', c); } }); /* 9/12 #1418: a quit followed by range_back was only a tab switch */
 })();
 </script>
 <!-- Lira 28/11: serie di giorni al parco (Cometa o Range) sul titolo e a fine giro -->
