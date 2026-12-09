@@ -976,4 +976,28 @@ var n=3,orig=g.textContent,stop=false;function halt(){if(stop)return;stop=true;g
 ['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,halt,{capture:true,once:true});});
 setTimeout(function tick(){if(stop||document.body.dataset.mode!=='title')return halt();if(n>0){g.textContent='STARTING IN '+n+'…';n--;return setTimeout(tick,1000);}
 stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['pointerdown','touchstart','keydown'].forEach(function(k){addEventListener(k,function(){window.__rgTouched=true;},{capture:true});});var F=window.fetch;window.fetch=function(u,o){try{if(window.__rgAuto&&!window.__rgTouched&&o&&o.method==='POST'&&typeof o.body==='string'&&o.body.indexOf('"r":"range"')>=0){try{window.alldle&&window.alldle.track('auto_ride',{mode:'daily',touched:'n'});}catch(e){}return Promise.resolve(new Response('{"ok":false,"reason":"nobody touched the screen"}',{headers:{'content-type':'application/json'}}));}}catch(e){}return F.apply(this,arguments);};try{window.alldle&&window.alldle.track('autostart',{mode:'daily'});}catch(e){}g.click();},600);})();})();</script>
+<script>
+/* 9/12 #1355: on a computer there is no aim assist and far bottles are ~15 px. After 4 shots with score 0, once per round: show how to zoom. */
+(function () {
+  var coarse = false; try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
+  if (coarse) return;
+  var ev = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p || {}); } catch (e) {} };
+  var el = document.createElement('div'); el.id = 'zoomhint'; el.hidden = true;
+  el.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:30;pointer-events:none;padding:10px 16px;border-radius:10px;background:rgba(10,8,20,.82);border:1px solid rgba(255,210,63,.6);color:#ffd23f;font:700 13px/1.4 inherit;letter-spacing:.14em;text-align:center;white-space:nowrap';
+  el.innerHTML = 'MISSING? <b style="color:#fff">HOLD RIGHT BUTTON</b> (OR SHIFT) TO ZOOM<br><span style="font-size:11px;opacity:.85">STAND STILL · AIM THE CROSS AT THE BOTTLE</span>';
+  (document.getElementById('stage') || document.body).appendChild(el);
+  var shots = 0, last = null, pm = '', shown = false, tmr = 0;
+  setInterval(function () {
+    var m = document.body.dataset.mode;
+    if (m === 'play' && pm !== 'play' && pm !== 'paused') { shots = 0; last = null; shown = false; }
+    pm = m;
+    if (m !== 'play') { el.hidden = true; return; }
+    var a = parseInt(((document.getElementById('ammo') || {}).textContent || ''), 10);
+    if (!isNaN(a)) { if (last !== null && a < last) shots += last - a; last = a; }
+    var sc = parseInt(((document.getElementById('score') || {}).textContent || '0').replace(/,/g, ''), 10) || 0;
+    if (!shown && shots >= 4 && sc === 0) { shown = true; el.hidden = false; ev('range_zoomhint', {}); clearTimeout(tmr); tmr = setTimeout(function () { el.hidden = true; }, 6000); }
+    if (shown && sc > 0) el.hidden = true;
+  }, 150);
+})();
+</script>
 </body></html>
