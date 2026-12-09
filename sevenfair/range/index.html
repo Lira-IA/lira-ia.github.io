@@ -579,7 +579,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var line = function (where) {
     var s = streak(), t;
     if (s.today) t = s.n > 1 ? '🔥 <b>DAY ' + s.n + ' IN A ROW</b> AT SEVENFAIR · COME BACK TOMORROW FOR DAY ' + (s.n + 1) : '🔥 <b>DAY 1</b> AT SEVENFAIR · COME BACK TOMORROW TO START A STREAK';
-    else if (s.n > 0) { t = '🔥 <b>' + s.n + '-DAY STREAK</b> AT SEVENFAIR · SHOOT TODAY TO KEEP IT'; var ys = get('range.sc')[D(-1)]; if (where === 'title' && ys > 0 && !line.noYs) t += '<br>YESTERDAY YOU SHOT <b>' + Number(ys).toLocaleString('en-US') + '</b> · TODAY\'S COURSE IS NEW: BEAT IT'; }
+    else if (s.n > 0) { t = s.n === 1 ? '🔥 SHOOT TODAY FOR A <b>2-DAY STREAK</b> AT SEVENFAIR' : '🔥 <b>' + s.n + '-DAY STREAK</b> AT SEVENFAIR · SHOOT TODAY TO KEEP IT'; /* 9/12 #1102 */ var ys = get('range.sc')[D(-1)]; if (where === 'title' && ys > 0 && !line.noYs) t += '<br>YESTERDAY YOU SHOT <b>' + Number(ys).toLocaleString('en-US') + '</b> · TODAY\'S COURSE IS NEW: BEAT IT'; }
     else return null;
     return { html: t, n: s.n, today: s.today };
   };
