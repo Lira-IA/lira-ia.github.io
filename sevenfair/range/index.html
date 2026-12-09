@@ -595,6 +595,8 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     var g = document.getElementById('tlast'); if (!g) return dd++ < 40 && setTimeout(dedupe, 250);
     var ys = get('range.sc')[D(-1)], lr = get('range.last'), f = g.firstChild;
     if (ys > 0 && lr.d === D(-1) && f && f.nodeType === 3 && /^LAST TIME/.test(f.nodeValue)) { f.nodeValue = 'YESTERDAY YOU SHOT ' + Number(lr.s).toLocaleString('en-US') + " · TODAY'S COURSE IS NEW: BEAT IT"; line.noYs = 1; paint(tl, 'title'); }
+    /* 10/12 #1476: a returning player who scored 0 read 'LAST TIME 0 · 8 DEC'. Say it without the zero */
+    if (lr && Number(lr.s) === 0 && f && f.nodeType === 3 && /^LAST TIME 0\b/.test(f.nodeValue)) f.nodeValue = f.nodeValue.replace(/^LAST TIME 0 · ([^·]+)·.*$/, 'YOU CAME BY ON $1· TODAY\'S COURSE IS NEW: HIT ONE BOTTLE TO SCORE');
     var sp = g.querySelector('span'); if (sp && T && T.n > 0 && !T.today) sp.remove();
   };
   dedupe();
