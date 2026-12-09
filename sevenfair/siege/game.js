@@ -664,7 +664,7 @@ function shLayout(cities, instant) {
   SH.bmap = new Map();
   for (const c of shCities(cities)) {
     const F = FACTIONS[c.slot], mine = SH.mine && SH.mine.island === SH.island && SH.mine.slot === c.slot;
-    const def = { id: c.slot, name: String(c.name || 'HOUSE').slice(0, 16), color: F.color, x: F.x, z: F.z, human: mine, owner: c.owner || 'house' };
+    const def = { id: c.slot, name: (((c.owner || 'house') === 'house' && (!c.name || String(c.name).toUpperCase() === 'HOUSE')) ? 'HOUSE ' + (c.slot + 1) : String(c.name || 'HOUSE')).slice(0, 16), color: F.color, x: F.x, z: F.z, human: mine, owner: c.owner || 'house' };
     const st = { def, credits: c.credits_now || 0, lots: [], alive: c.alive !== false, auto: false, units: (c.army && c.army.tanks) || c.tanks || 0, cap: (c.army && c.army.cap) || 0, income: 0, shc: c };
     S.f.push(st);
     cityRoot.add(cityPad(F));

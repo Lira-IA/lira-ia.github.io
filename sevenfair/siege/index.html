@@ -105,7 +105,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
       Object.keys(w.war.islands).forEach(function (k) { var x = w.war.islands[k], r = x.result || {}, cs = x.cities || [], win = null;
         cs.forEach(function (c) { if (c.slot === r.winner_slot) win = c; });
         cs.forEach(function (c) { if (c.owner !== "agent" && c.owner !== "person") return; var f = (r.order_of_fall || []).indexOf(c.slot);
-          out.push(c.slot === r.winner_slot ? c.name + " WON THE ISLAND" : (f >= 0 ? c.name + " FELL" + (f === 0 ? " FIRST" : "") : c.name + " STILL STANDS") + (win ? ", " + win.name + " WON" : "")); }); });
+          out.push(c.slot === r.winner_slot ? c.name + " WON THE ISLAND" : (f >= 0 ? c.name + " FELL" + (f === 0 ? " FIRST" : "") : c.name + " STILL STANDS") + (win ? ", " + (win.owner === "agent" || win.owner === "person" ? win.name : "HOUSE " + (win.slot + 1)) + " WON" + ((r.hq_hp || []).filter(function (h) { return h > 0; }).length > 1 ? " ON POINTS" : "") : "")); }); });
       if (!out.length) return;
       a.href = "./?world=./world.json&from=siege-replay"; var nx = 864e5 - Date.now() % 864e5, nh = Math.floor(nx / 36e5), nm = Math.floor(nx % 36e5 / 6e4); a.textContent = "TONIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY → · CITIES OPEN AGAIN AT 00:00 UTC (IN " + (nh ? nh + "H " : "") + nm + "M)"; a.hidden = false;
       a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_replay_banner", {}); } catch (e) {} }); return; }
@@ -129,5 +129,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
     a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_tonight", { free: String(free) }); } catch (e) {} });
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=78"></script>
+<script type="module" src="./game.js?v=79"></script>
 </body></html>
