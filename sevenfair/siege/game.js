@@ -820,7 +820,7 @@ async function shClaim() {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
     SH.mine = { key: NR ? 'nostr' : out.key, via: NR ? 'nostr' : undefined, island: out.island, slot: out.slot, name: out.name }; if (NR) { EV('siege_nr_claim', {}); await new Promise((r) => setTimeout(r, 3000)); } localStorage.setItem(LSK, JSON.stringify(SH.mine));
-    SH.island = out.island; SH.noted = 0; /* 9/12 #1129: the header and the note named island 1 after a claim that landed on island 2 */ { const bs = document.querySelector('.brand small'); if (bs) bs.innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; } EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + (LATE ? ' IS YOURS · IT FIGHTS IN TOMORROW\'S WAR, 18:00 UTC' : ' IS YOURS')); if (LATE) EV('siege_claim_late', {}); await shLoad(true); shCam(); if (NR) shSoon();
+    SH.island = out.island; SH.noted = 0; /* 9/12 #1129: the header and the note named island 1 after a claim that landed on island 2 */ { const bs = document.querySelector('.brand small'); if (bs) bs.innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; } EV('siege_claim', { island: out.island, rider: (() => { try { return localStorage.getItem('comet.name') ? '1' : '0'; } catch (e) { return '?'; } })() }); /* 9/12 #1384: does the city owner also ride the Comet? */ AL('track', 'claim', {}); say(out.name + (LATE ? ' IS YOURS · IT FIGHTS IN TOMORROW\'S WAR, 18:00 UTC' : ' IS YOURS')); if (LATE) EV('siege_claim_late', {}); await shLoad(true); shCam(); if (NR) shSoon();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
   if (SH.mine && !SH.mine.plan) shPlan();
 }
@@ -871,4 +871,4 @@ window.__siege = { state: () => ({ phase: S.phase, t: S.t, tanks: S.tanks.length
 $('boot').hidden = true;
 // the shared island takes over as soon as its server answers; until then the preview keeps running (?preview forces it)
 if (!Q.has('preview')) shStart().then((ok) => { if (!ok && Q.has('shared')) say('THE SHARED ISLAND IS NOT OPEN YET'); });
-setTimeout(() => EV('siege_open', { lite: LITE ? 1 : 0 }), 2500);
+setTimeout(() => EV('siege_open', { lite: LITE ? 1 : 0, rider: (() => { try { return localStorage.getItem('comet.name') ? '1' : '0'; } catch (e) { return '?'; } })(), mine: (() => { try { return localStorage.getItem(LSK) ? '1' : '0'; } catch (e) { return '?'; } })() }), 2500);
