@@ -749,7 +749,7 @@ function shHud() {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
     bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true;
   }
-  const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, and it fights at 18:00 UTC whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
+  const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, it builds itself until 18:00 UTC and fights whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
 /* v42: prompt() is blocked inside alldle's sandboxed iframe, so TAKE A CITY did nothing there. A small form instead. */
 function askName() {
@@ -782,6 +782,16 @@ async function shClaim() {
     SH.mine = { key: NR ? 'nostr' : out.key, via: NR ? 'nostr' : undefined, island: out.island, slot: out.slot, name: out.name }; if (NR) { EV('siege_nr_claim', {}); await new Promise((r) => setTimeout(r, 3000)); } localStorage.setItem(LSK, JSON.stringify(SH.mine));
     SH.island = out.island; EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam(); if (NR) shSoon();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
+  if (SH.mine && !SH.mine.plan) shPlan();
+}
+/* 9/12 #1125: a person who takes a city and closes the page would face three HOUSE cities with ~nothing built and fall first.
+   A standing plan (the same build order HOUSE uses) keeps the city growing until 18:00 UTC; tapping a building still works. */
+async function shPlan() {
+  try {
+    const queue = SH.M.houseBuild(1e6).map((b) => b.k).slice(0, 60);
+    const pr = await api({ op: 'plan', key: SH.mine.key, queue });
+    if (pr && pr.ok) { SH.mine.plan = 1; localStorage.setItem(LSK, JSON.stringify(SH.mine)); EV('siege_plan', {}); say('YOUR CITY BUILDS ITSELF UNTIL 18:00 UTC · COME BACK FOR THE WAR'); if (NR) shSoon(); else shLoad().catch(() => {}); }
+  } catch (e) { /* the plan is a bonus: manual building still works */ }
 }
 async function shBuild(kind) {
   if (!SH.mine || SH.busy) return; SH.busy = true; shHud(); if (NR) say('SENT · BUILT IN ABOUT A MINUTE');
