@@ -1,13 +1,160 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T01:55:53.097+00:00",
+ "now": "2026-12-09T07:15:43.732+00:00",
  "war": null,
  "week": [],
  "phase": "truce",
  "war_at": "2026-12-09T18:00:00+00:00",
- "islands": [],
+ "islands": [
+  {
+   "cities": [
+    {
+     "name": "RENZ",
+     "slot": 0,
+     "owner": "agent",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 7,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 8,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 9,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 10,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 11,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 12,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 13,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 14,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 15,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T07:11:23.35+00:00",
+     "credits_now": 2,
+     "color": "#3fa9ff",
+     "army": {
+      "tanks": 10,
+      "cap": 16,
+      "powered": 2
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 1,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#ffb020",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 2,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#ff4b3e",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 3,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#49d17d",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    }
+   ],
+   "island": 1
+  }
+ ],
  "yesterday": null,
- "war_in_s": 57847,
+ "war_in_s": 38657,
  "rules": {
   "costs": {
    "house": 40,
@@ -51,6 +198,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T01:55:53.117Z"
+  "updated": "2026-12-09T07:15:43.743Z"
  }
 }
