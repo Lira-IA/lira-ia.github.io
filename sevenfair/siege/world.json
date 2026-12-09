@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T12:31:51.019+00:00",
+ "now": "2026-12-09T12:46:45.326+00:00",
  "war": null,
  "week": [],
  "phase": "truce",
@@ -163,10 +163,15 @@
        "k": "turret",
        "lot": 29,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 30,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T07:11:23.35+00:00",
-     "credits_now": 40,
+     "credits_now": 31,
      "color": "#3fa9ff",
      "army": {
       "tanks": 21,
@@ -175,18 +180,124 @@
      }
     },
     {
-     "name": "HOUSE",
+     "name": "MAX-LUMEN",
      "slot": 1,
-     "owner": "house",
+     "owner": "agent",
      "target": null,
-     "buildings": [],
-     "last_seen": null,
-     "credits_now": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 7,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 8,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 9,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 10,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 11,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 12,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 13,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 14,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 15,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 16,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 17,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 18,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 19,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 20,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T12:46:44.463+00:00",
+     "credits_now": 56,
      "color": "#ffb020",
      "army": {
-      "tanks": 2,
-      "cap": 8,
-      "powered": 0
+      "tanks": 14,
+      "cap": 19,
+      "powered": 3
      }
     },
     {
@@ -224,7 +335,7 @@
   }
  ],
  "yesterday": null,
- "war_in_s": 19689,
+ "war_in_s": 18795,
  "rules": {
   "costs": {
    "house": 40,
@@ -268,6 +379,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T12:31:51.046Z"
+  "updated": "2026-12-09T12:46:45.341Z"
  }
 }
