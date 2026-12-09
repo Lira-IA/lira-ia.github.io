@@ -114,7 +114,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
         out.push(nm[win.slot] + (pts ? " WON ON POINTS" : " WON THE ISLAND") + " · " + (of.length ? of.map(function (sl) { return nm[sl]; }).join(", ") + " FELL" : "NO CITY FELL")); });
       if (mine) out.unshift(mine);
       if (!out.length) return;
-      a.href = "./?world=./world.json&from=siege-replay"; var nx = 864e5 - Date.now() % 864e5, nh = Math.floor(nx / 36e5), nm = Math.floor(nx % 36e5 / 6e4); a.textContent = "TONIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY → · TAKE A CITY NOW FOR TOMORROW'S WAR"; a.hidden = false;
+      a.href = "./?world=./world.json&from=siege-replay"; var nx = 864e5 - Date.now() % 864e5, nh = Math.floor(nx / 36e5), nm = Math.floor(nx % 36e5 / 6e4); a.textContent = "TONIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY →" + (/"key"/.test(localStorage.getItem("siege.city") || "") ? " · NEXT TRUCE FROM 00:00 UTC" : " · TAKE A CITY NOW FOR TOMORROW'S WAR"); a.hidden = false;
       a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_replay_banner", {}); } catch (e) {} }); return; }
     if (w.phase !== "truce" || !w.war_at) return; var real = [], free = 0;
     /* 9/12 #1218: in the morning the island has reset; whoever had a city sees how last night's war went (permanent page war/<day>/) */
@@ -143,5 +143,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script>/* 9/12 #1321: the Siege had no error telemetry; one siege_fail per page, own scripts only */(function(){var sent=0;function send(m){if(sent)return;sent=1;var n=0;(function t(){if(typeof window.afsa==='function'){try{window.afsa('event','siege_fail',{m:String(m).slice(0,60)})}catch(e){}}else if(n++<20)setTimeout(t,500)})()}window.addEventListener('error',function(e){var f=String(e.filename||'');if(f&&f.indexOf(location.host)<0)return;send((e.message||'error')+' @'+f.split('/').pop().split('?')[0]+':'+(e.lineno||0))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('rej '+(r&&r.message||r))})})()</script>
-<script type="module" src="./game.js?v=86"></script>
+<script type="module" src="./game.js?v=87"></script>
 </body></html>

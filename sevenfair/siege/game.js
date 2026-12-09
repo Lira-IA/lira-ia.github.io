@@ -633,7 +633,7 @@ const SH = { spd: Math.min(8, Math.max(1, Number(Q.get('warspeed')) || 1)), on: 
 const API = Q.get('api') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
 // #821 reserve: if /siege does not answer, read the island from a static world.json written by the Nostr bridge (read-only here).
 // 8/12 #845: without ?world= the page also tries ./world.json (absent today = preview as before; present = the Nostr reserve is on).
-const WORLD = Q.get('world') ? new URL(Q.get('world'), location.href).href : ''; // 9/12: people keep the playable preview; the read-only shared island only with ?world=
+const WORLD = Q.get('world') ? new URL(Q.get('world'), location.href).href : ((!Q.has('preview') && (() => { try { const c = JSON.parse(localStorage.getItem('siege.city') || 'null'); return !!(c && typeof c.key === 'string'); } catch (e) { return false; } })()) ? new URL('./world.json', location.href).href : ''); /* 10/12 #1477: a city owner lands on the shared island even without ?world */ // 9/12: people keep the playable preview; the read-only shared island only with ?world=
 let GET_URL = API, RO = false;
 const LSK = 'siege.city';
 function shMineRes() { if (!SH.on || !SH.mine || SH.mine.island !== SH.island) return null; const st = S.f[SH.mine.slot]; if (!st) return null; return { name: st.def.name, alive: !!st.alive, won: !!(S.winner && S.winner === st), fall: (() => { const r = SH.res || (SH.war && SH.war.result) || {}; const i = (r.order_of_fall || []).indexOf(st.def.id); return i < 0 ? 0 : i + 1; })(), tanks: st.units || 0, bld: S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0 && b.kind !== 'hq'), 0) }; }
