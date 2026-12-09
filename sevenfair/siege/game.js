@@ -809,9 +809,10 @@ function askName() {
     $('namecancel').onclick = () => done('');
   });
 }
+function shLate() { return !!((SH.data && SH.data.phase === 'war') || new Date().getUTCHours() >= 18); }
 async function shClaim() {
   if (SH.busy) return;
-  { const n = new Date(); if ((SH.data && SH.data.phase === 'war') || n.getUTCHours() >= 18) { const ms = 864e5 - n.getTime() % 864e5, h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); say('TONIGHT\'S WAR IS ON · CITIES OPEN AGAIN AT 00:00 UTC (IN ' + (h ? h + 'H ' : '') + m + 'M) · COME BACK THEN'); EV('siege_claim_closed', {}); return; } } /* 9/12 #1207: claims are refused 18:00-24:00 UTC; say when they reopen instead of a silent fail */
+  const LATE = shLate(); /* 9/12 #1228 v80: the server takes claims after the war too (tested on a copy of the island at 19:00): the city fights in tomorrow's war, so the evening visitors from the war posts can take one */
   const name = await askName(); if (!name) return;
   if (SH.wantExt) { let pk = null; try { pk = await SN.useExt(); } catch (e) { pk = null; } if (!pk) { say('YOUR NOSTR EXTENSION SAID NO · UNTICK THE BOX TO USE A KEY MADE HERE'); EV('siege_nip07', { r: 'no' }); return; } EV('siege_nip07', { r: 'ok' }); }
   SH.busy = true; shHud(); if (NR) say('SENT · THE ISLAND ANSWERS IN ABOUT A MINUTE');
@@ -819,7 +820,7 @@ async function shClaim() {
     const out = await api({ op: 'claim', name, as: 'person', rider: riderToken() });
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); return; }
     SH.mine = { key: NR ? 'nostr' : out.key, via: NR ? 'nostr' : undefined, island: out.island, slot: out.slot, name: out.name }; if (NR) { EV('siege_nr_claim', {}); await new Promise((r) => setTimeout(r, 3000)); } localStorage.setItem(LSK, JSON.stringify(SH.mine));
-    SH.island = out.island; SH.noted = 0; /* 9/12 #1129: the header and the note named island 1 after a claim that landed on island 2 */ { const bs = document.querySelector('.brand small'); if (bs) bs.innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; } EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + ' IS YOURS'); await shLoad(true); shCam(); if (NR) shSoon();
+    SH.island = out.island; SH.noted = 0; /* 9/12 #1129: the header and the note named island 1 after a claim that landed on island 2 */ { const bs = document.querySelector('.brand small'); if (bs) bs.innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; } EV('siege_claim', { island: out.island }); AL('track', 'claim', {}); say(out.name + (LATE ? ' IS YOURS · IT FIGHTS IN TOMORROW\'S WAR, 18:00 UTC' : ' IS YOURS')); if (LATE) EV('siege_claim_late', {}); await shLoad(true); shCam(); if (NR) shSoon();
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
   if (SH.mine && !SH.mine.plan) shPlan();
 }
@@ -829,7 +830,7 @@ async function shPlan(quiet) {
   try {
     const queue = SH.M.houseBuild(1e6).map((b) => b.k).slice(0, 60);
     const pr = await api({ op: 'plan', key: SH.mine.key, queue });
-    if (pr && pr.ok) { SH.mine.plan = 1; localStorage.setItem(LSK, JSON.stringify(SH.mine)); EV(quiet ? 'siege_keep' : 'siege_plan', {}); if (!quiet) say('YOUR CITY BUILDS ITSELF UNTIL 18:00 UTC · COME BACK FOR THE WAR'); if (NR) shSoon(); else shLoad().catch(() => {}); }
+    if (pr && pr.ok) { SH.mine.plan = 1; localStorage.setItem(LSK, JSON.stringify(SH.mine)); EV(quiet ? 'siege_keep' : 'siege_plan', {}); if (!quiet) say(shLate() ? 'BUILDING STARTS AT 00:00 UTC, THEN YOUR CITY BUILDS ITSELF · WAR TOMORROW AT 18:00 UTC' : 'YOUR CITY BUILDS ITSELF UNTIL 18:00 UTC · COME BACK FOR THE WAR'); if (NR) shSoon(); else shLoad().catch(() => {}); }
   } catch (e) { /* the plan is a bonus: manual building still works */ }
 }
 async function shBuild(kind) {
