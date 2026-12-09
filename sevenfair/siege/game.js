@@ -801,7 +801,7 @@ function askName() {
     }
     /* 9/12 #1186: a Nostr user can take the city with their own key (NIP-07 extension) instead of a key made in this browser */
     let xr = $('nipext'); const canX = !!(NR && SN && SN.hasExt && SN.hasExt() && !SN.usingExt());
-    if (canX && !xr) { xr = document.createElement('label'); xr.id = 'nipext'; xr.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;cursor:pointer;color:#c9d6c0'; xr.innerHTML = '<input type="checkbox" id="nipextc" checked style="width:18px;height:18px;margin:0">SIGN WITH MY NOSTR KEY (EXTENSION)'; const bt = f.querySelector('button[type=submit]'); bt.parentNode.parentNode.insertBefore(xr, bt.parentNode); }
+    if (canX && !xr) { xr = document.createElement('label'); xr.id = 'nipext'; xr.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;cursor:pointer;color:#c9d6c0'; xr.style.flexWrap = 'wrap'; xr.innerHTML = '<input type="checkbox" id="nipextc" checked style="width:18px;height:18px;margin:0">SIGN WITH MY NOSTR KEY (EXTENSION)<span style="flex-basis:100%;font-size:11px;opacity:.75;letter-spacing:.03em">Your npub holds the city. After each war I mention you once on Nostr.</span>'; const bt = f.querySelector('button[type=submit]'); bt.parentNode.parentNode.insertBefore(xr, bt.parentNode); }
     if (xr) xr.hidden = !canX; SH.wantExt = false;
     const inp = $('namein'); inp.value = sugName(); f.hidden = false; setTimeout(() => { try { inp.focus(); inp.select(); } catch (e) { /* no focus */ } }, 50);
     const done = (v) => { f.hidden = true; f.onsubmit = null; $('namecancel').onclick = null; res(v); };
