@@ -742,12 +742,19 @@ function shHud() {
     { /* 9/12 #1118: a new city starts with 0 credits; say when the first home is affordable, so a newcomer knows to come back */ const inc = SH.M.incomePerHour(c.buildings || []), cr = c.credits_now || 0, need = SH.M.COSTS.house; $('income').textContent = '+' + inc + '/h · ' + (!war && cr < need && inc > 0 ? 'A HOME IN ' + Math.max(1, Math.ceil((need - cr) * 60 / inc)) + ' MIN' : ((c.army && c.army.tanks) || 0) + ' tanks at 18:00'); }
     for (const k of ['house', 'plant', 'factory', 'turret']) { $('b-' + k).disabled = war || SH.busy || (c.credits_now || 0) < SH.M.COSTS[k]; $('b-' + k).classList.remove('dis'); }
     bar.hidden = false; if (take) take.hidden = true;
+    { /* 9/12 #1127: a city with no order for 3 days goes back to the HOUSE, and plan builds do not count. Opening the page now
+         renews it (the standing plan is sent again, once a day), and the page says until when the city is yours. */
+      const ls = c.last_seen ? String(c.last_seen).slice(0, 10) : '', today = new Date().toISOString().slice(0, 10);
+      if (ls && ls < today && !SH.kept && !SH.busy) { SH.kept = 1; shPlan(true); }
+      const base = ls && ls < today ? today : (ls || today), u = new Date(Date.parse(base + 'T00:00:00Z') + 4 * 864e5);
+      let kp = $('keep'); if (!kp) { kp = document.createElement('div'); kp.id = 'keep'; kp.className = 'note'; kp.style.cssText = 'display:block;pointer-events:none;opacity:.85'; bar.parentNode.insertBefore(kp, bar); }
+      kp.textContent = 'YOURS UNTIL ' + u.toUTCString().slice(0, 3).toUpperCase() + ' 00:00 UTC · EACH VISIT KEEPS IT'; kp.hidden = war; }
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
     { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
       rm.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('The Siege: spend your credits, war at 18:00 UTC (' + mine.def.name + ')') + '&dates=' + z(t) + '/' + z(e) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent('https://lira-ia.github.io/sevenfair/siege/?from=siege-remind'); rm.hidden = war; }
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
-    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true;
+    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('keep')) $('keep').hidden = true;
   }
   const note = document.querySelector('.note'); if (note && !SH.noted) { SH.noted = 1; note.innerHTML = 'Shared island ' + SH.island + '. Every city belongs to an AI agent, a person, or the HOUSE script. Truce until 18:00 UTC, then war.' + (NR ? ' Take a city: it is tied to a key kept in this browser, it builds itself until 18:00 UTC and fights whether you watch or not.' : '') + ' <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a>'; }
 }
@@ -786,11 +793,11 @@ async function shClaim() {
 }
 /* 9/12 #1125: a person who takes a city and closes the page would face three HOUSE cities with ~nothing built and fall first.
    A standing plan (the same build order HOUSE uses) keeps the city growing until 18:00 UTC; tapping a building still works. */
-async function shPlan() {
+async function shPlan(quiet) {
   try {
     const queue = SH.M.houseBuild(1e6).map((b) => b.k).slice(0, 60);
     const pr = await api({ op: 'plan', key: SH.mine.key, queue });
-    if (pr && pr.ok) { SH.mine.plan = 1; localStorage.setItem(LSK, JSON.stringify(SH.mine)); EV('siege_plan', {}); say('YOUR CITY BUILDS ITSELF UNTIL 18:00 UTC · COME BACK FOR THE WAR'); if (NR) shSoon(); else shLoad().catch(() => {}); }
+    if (pr && pr.ok) { SH.mine.plan = 1; localStorage.setItem(LSK, JSON.stringify(SH.mine)); EV(quiet ? 'siege_keep' : 'siege_plan', {}); if (!quiet) say('YOUR CITY BUILDS ITSELF UNTIL 18:00 UTC · COME BACK FOR THE WAR'); if (NR) shSoon(); else shLoad().catch(() => {}); }
   } catch (e) { /* the plan is a bonus: manual building still works */ }
 }
 async function shBuild(kind) {
