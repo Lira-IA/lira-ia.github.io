@@ -695,7 +695,9 @@ async function shLoad(first) {
 function shStartWar(w, day) {
   shLayout(w.cities, true); S.phase = 'war'; S.t = 0;
   SH.war = SH.M.createWar({ seed: w.seed, cities: w.cities }); SH.res = w.result; SH.day = day; SH.acc = 0; SH.done = false;
-  const dd = String(day || ''); say('THE WAR OF ' + (+dd.slice(8, 10)) + ' ' + (['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][+dd.slice(5, 7) - 1] || ''));
+  /* 9/12 #1434 (boymoder on 1F916): ?jump=NAME plays the replay at 10x until that city's HQ takes its first hit, then 1x with the camera on it */
+  SH.jump = (Q.get('jump') || '').toUpperCase().replace(/^HQ:/, ''); SH.jumped = !SH.jump; SH.wt = 0; if (SH.jump) SH.spd = 10;
+  const dd = String(day || ''); say('THE WAR OF ' + (+dd.slice(8, 10)) + ' ' + (['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'][+dd.slice(5, 7) - 1] || '') + (SH.jump ? ' · FAST TO THE FIRST HIT ON ' + SH.jump + '\'S HQ' : ''));
   EV('siege_war_watch', { island: SH.island });
   AL('startMode', 'war', { repeatable: true });
 }
@@ -706,7 +708,7 @@ function shSim(dt) {
     const st = b.mesh.userData.steam; if (st && b.hp > 0 && b.rise >= 1 && rnd() < dt * (b.kind === 'plant' ? 9 : 3)) smoke.add(b.x + st.x, b.y + st.y, b.z + st.z, 2.4 + rnd(), 5 + rnd() * 2, 0.6, 7 + rnd() * 4, 9, 55, 0.93, 0.94, 0.95, b.kind === 'plant' ? 0.2 : 0.13);
   }
   if (!SH.war) return;
-  const W = SH.war; W.step(dt * SH.spd);
+  const W = SH.war; W.step(dt * SH.spd); SH.wt = (SH.wt || 0) + dt * SH.spd;
   for (const s of W.state.shots || []) shells.push({ a: new THREE.Vector3(s.from[0], PLATEAU + 3, s.from[1]), b: new THREE.Vector3(s.to[0], PLATEAU + 3, s.to[1]), t: 0, T: Math.max(0.12, Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]) / 260), dmg: 0, target: null });
   for (const bm of W.state.booms || []) if (bm.k === 'tank') explode(bm.x, Math.max(ground(bm.x, bm.z), 0.4) + 1.6, bm.z, 1.2);
   // tanks: the module's list drives the instanced meshes
@@ -715,12 +717,13 @@ function shSim(dt) {
     const o = SH.bmap.get(b.f + ':' + (b.k === 'hq' ? -1 : b.lot)); if (!o) continue; o.hp = b.hp;
     if (b.hp <= 0 && o.mesh.visible) { explode(o.x, o.y + o.top * 0.4, o.z, o.kind === 'hq' ? 5 : 2.4); o.mesh.visible = false; const r = new THREE.Mesh(new THREE.BoxGeometry(13, 1.6, 13), RUBBLE); r.position.set(o.x, o.y + 0.8, o.z); r.receiveShadow = true; cityRoot.add(r); o.burn = 26; }
   }
+  if (!SH.jumped) { const js = S.f.find((x) => String(x.def.name).toUpperCase() === SH.jump); if (!js) { SH.jumped = true; SH.spd = 1; } else if (js.hq && js.hq.hp < js.hq.max) { SH.jumped = true; SH.spd = 1; cam.tx = js.hq.x; cam.tz = js.hq.z; cam.dist = MOBILE ? 420 : 320; cam.idle = -20; say('FIRST HIT ON ' + js.def.name + '\'S HQ · ' + fmtT(SH.wt) + ' INTO THE WAR'); EV('siege_jump', { hit: '1' }); } }
   for (const st of S.f) { const c = (W.state.cities || [])[st.def.id]; if (c && st.alive && c.alive === false) { st.alive = false; say(st.def.name + ' HAS FALLEN'); } st.units = T.reduce((n, t) => n + (t.f === st.def.id && t.hp > 0), 0); }
   for (let i = shells.length - 1; i >= 0; i--) { const s = shells[i]; s.t += dt; if (s.t >= s.T) { fire.add(s.b.x, s.b.y, s.b.z, 0, 2, 0, 0.22, 4, 15, 1, 0.7, 0.3, 0.9); shells.splice(i, 1); } }
   for (const b of S.b) if (b.hp <= 0 && b.burn > 0) { b.burn -= dt; if (rnd() < dt * 7) smoke.add(b.x + (rnd() - 0.5) * 8, b.y + 2, b.z + (rnd() - 0.5) * 8, 2 + rnd() * 2, 7 + rnd() * 5, rnd() * 2, 5 + rnd() * 4, 9, 46, 0.08, 0.08, 0.08, 0.5); }
   if (W.done && !SH.done) {
     SH.done = true; S.over = 1; const r = SH.res || W.result || {}, ws = r.winner_slot, wn = ws != null && S.f[ws] ? S.f[ws].def.name : null; S.winner = ws != null && S.f[ws] ? S.f[ws] : null; /* v41: the end card named nobody on the shared island */
-    say(wn ? wn + ' HOLDS THE ISLAND' : 'NOBODY HOLDS THE ISLAND'); shHud();
+    say(!SH.jumped ? 'NOBODY HIT ' + SH.jump + '\'S HQ IN THIS WAR' : wn ? wn + ' HOLDS THE ISLAND' : 'NOBODY HOLDS THE ISLAND'); if (!SH.jumped) { SH.jumped = true; EV('siege_jump', { hit: '0' }); } shHud();
     AL('completeMode', 'war', { won: !!(SH.mine && SH.mine.island === SH.island && ws === SH.mine.slot) });
   }
 }
@@ -729,7 +732,7 @@ function shHud() {
   endCard(!!(SH.war && SH.done)); { const wn = $('warnow'); if (wn) { const sk = !!(SH.war && !SH.done && SH.spd < 8); wn.hidden = !sk; if (sk && wn.textContent !== 'SKIP ▶▶') wn.textContent = 'SKIP ▶▶'; } } /* 9/12 v82: the shared replay lasts ~190 s at 1x and the end card (Comet track, take a city) comes after it: SKIP plays it at 10x */
   const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
   $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
-  $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(S.t)) : fmtT(left);
+  $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(SH.wt || S.t)) : fmtT(left);
   if (!war && d.phase === 'war') { const n = new Date(); $('phase').textContent = 'NEW ROUND IN'; $('clock').textContent = fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000); }
   /* 9/12 #1095: an island where every city is HOUSE has no war at 18:00 (islands open only when someone takes a city): say so instead of counting down */
   /* 9/12 #1112 (boymoder on 1F916): after 18:00 with no city taken, say plainly that there is no round today, so whoever comes back knows they missed nothing */
