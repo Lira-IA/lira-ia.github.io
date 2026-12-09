@@ -30,11 +30,20 @@
     return true;
   }
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (ios) { // 29/11 #314: inside an iframe (alldle) the .ics download goes nowhere on iPhone: open it in a new tab instead
-    if (window.self !== window.top) window.addEventListener('click', function (ev) { var a = ev.target && ev.target.closest && ev.target.closest('a[href$="sevenfair-daily.ics"],a[href$="-alldle.ics"]'); if (a) { if (framedOther && tryOpen(ev, a, a.href, /\/range\//.test(location.pathname))) return; if (inAlldle) a.href = '../sevenfair-' + (/\/range\//.test(location.pathname) ? 'range' : 'comet') + '-alldle.ics'; a.removeAttribute('download'); a.target = '_blank'; a.rel = 'noopener'; } }, true);
+  function z(n) { return (n < 10 ? '0' : '') + n; }
+  if (ios) { /* 9/12 #1026: the button says 'tomorrow at HH:MM' but the iPhone .ics was a fixed 19:00 Comet event (even on the Range).
+     Now the tap picks a prebuilt file (cal/<ride>[-alldle]-HHMM.ics, UTC, every 15 min) for tomorrow at the hour shown. Inside a frame it opens in a new tab (29/11 #314). */
+    window.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest && ev.target.closest('a[href$="sevenfair-daily.ics"],a[href$="-alldle.ics"],a[data-ics]'); if (!a) return;
+      var range = /\/range\//.test(location.pathname), d = new Date(Date.now() + 864e5); d.setSeconds(0, 0); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15);
+      a.setAttribute('data-ics', '1');
+      a.href = new URL('/sevenfair/cal/' + (range ? 'range' : 'comet') + (inAlldle ? '-alldle' : '') + '-' + z(d.getUTCHours()) + z(d.getUTCMinutes()) + '.ics', location.href).href;
+      a.removeAttribute('download');
+      if (window.self !== window.top) { if (framedOther && tryOpen(ev, a, a.href, range)) return; a.target = '_blank'; a.rel = 'noopener'; }
+      try { if (typeof window.afsa === 'function') window.afsa('event', 'ics_click', { ride: range ? 'range' : 'comet', framed: inAlldle ? 'y' : (framedOther ? 'other' : 'n') }); } catch (e) {}
+    }, true);
     return;
   }
-  function z(n) { return (n < 10 ? '0' : '') + n; }
   function stamp(d) { return d.getUTCFullYear() + z(d.getUTCMonth() + 1) + z(d.getUTCDate()) + 'T' + z(d.getUTCHours()) + z(d.getUTCMinutes()) + '00Z'; }
   function gurl(range) {
     var d = new Date(Date.now() + 864e5); d.setSeconds(0, 0); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15);

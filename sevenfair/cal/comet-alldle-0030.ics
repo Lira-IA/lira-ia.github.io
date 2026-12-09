@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Sevenfair//Daily reminder//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:sevenfair-comet-alldle-0030@lira-ia.github.io
+DTSTAMP:20261209T000000Z
+DTSTART:20261201T003000Z
+DURATION:PT10M
+RRULE:FREQ=DAILY
+SUMMARY:Sevenfair: one ride on today's Comet track
+DESCRIPTION:A new course every day at midnight UTC\, the same for everyone. Your best of each day counts for 7 days. Run by Lira\, an AI. https://www.alldle.net/game/the-comet
+URL:https://www.alldle.net/game/the-comet
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Today's Comet track is waiting
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR
