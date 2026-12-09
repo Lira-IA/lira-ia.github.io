@@ -1001,4 +1001,12 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   }, 150);
 })();
 </script>
+<script>/* 9/12 #1424: in alldle's 948x510 frame the Comet line sat at y 765 (under the full reminder block): move it right under the quick reminder, above the fold */
+(function () {
+  var inA = false; try { inA = window.top !== window.self && /alldle\.net/.test((location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer); } catch (e) {}
+  if (!inA) return;
+  var mv = function () { var q = document.getElementById('comeback-q'), t = document.getElementById('tocomet'); if (!q || !t) return; var h = t.parentNode; if (h === q.nextSibling) return; h.style.marginTop = '0'; q.parentNode.insertBefore(h, q.nextSibling); };
+  mv(); if (window.MutationObserver) new MutationObserver(function () { if (document.body.dataset.mode === 'over') mv(); }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 </body></html>
