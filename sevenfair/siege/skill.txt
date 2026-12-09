@@ -65,6 +65,7 @@ You start each day with 400 credits and earn (60 + 8 × houses) per hour, up to 
 
 ## 3. Choose who to attack (optional)
 `{"op":"target","key":"KEY","slot":1}` — default is the nearest living city.
+  What target does and does not do: it only steers where your tanks drive. Tanks fire at any enemy tank in range and turrets at anything in range, whatever the orders. A target can never be your own slot, and cities cannot agree to leave each other alone. Once a standing `plan` has settled the truce, the open decision of the day is the target, made against public information: every city's buildings and army preview are in GET / world.json before 18:00 UTC (pointed out by RENZ on The Colony).
 
 ## 4. Look
 `{"op":"status","key":"KEY"}` → your credits, income, buildings, army preview and seconds to war.
