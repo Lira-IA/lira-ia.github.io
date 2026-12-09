@@ -1150,9 +1150,9 @@ function titleText() {
     if (!ridden && l && l.d === yesterday(today) && l.s > 0) { out.push('YESTERDAY YOU SCORED <b>' + fmt(l.s) + '</b>' + ' · BEAT IT ON <b>#' + trackNo(today) + '</b>'); if (!titleText.yl) { titleText.yl = 1; ev('ylast_seen', { s: Math.round(l.s) }); } }  // 28/11: a rider back the next day sees their own number
     else if (!rv && l && l.d && l.d < today && l.s > 0) out.push('LAST TIME: <b>#' + trackNo(l.d) + '</b> · ' + fmt(l.s) + ' pts' + (l.r ? ' · #' + fmt(l.r) + ' of ' + fmt(l.of) : ''));  // the box above already names today's track
     if (rv) { out.push(rv); if (!titleText.rv) { titleText.rv = 1; ev('rival_seen', { rank: rv.indexOf('LEAD') > 0 ? 1 : 2 }); } }
-    if (!ridden && y >= 2) out.push('🔥 <b>' + y + '-DAY STREAK</b>, RIDE TODAY TO KEEP IT' + (played().length === 2 ? ' · 🔓 <b>CROWN</b>' : ''));
-    else if (!ridden && y === 1) out.push('🔥 RIDE TODAY TO START A <b>2-DAY STREAK</b>' + (played().length === 1 ? ' · 🔓 <b>GOLD CART</b>' : played().length === 2 ? ' · 🔓 <b>CROWN</b>' : ''));
-    if (!ridden && y === 0 && (played().length === 1 || played().length === 2)) out.push('🔓 RIDE TODAY TO UNLOCK ' + (played().length === 1 ? 'THE <b>GOLD CART</b>' : 'A <b>CROWN ON YOUR RIDER</b>'));
+    if (!ridden && y >= 2) out.push('🔥 <b>' + y + '-DAY STREAK</b>, RIDE TODAY TO KEEP IT' + (played().length === 2 && !CHALLENGE_ON ? ' · 🔓 <b>CROWN</b>' : ''));
+    else if (!ridden && y === 1) out.push('🔥 RIDE TODAY TO START A <b>2-DAY STREAK</b>' + (played().length === 1 ? ' · 🔓 <b>GOLD CART</b>' : played().length === 2 && !CHALLENGE_ON ? ' · 🔓 <b>CROWN</b>' : ''));
+    if (!ridden && y === 0 && (played().length === 1 || (played().length === 2 && !CHALLENGE_ON))) out.push('🔓 RIDE TODAY TO UNLOCK ' + (played().length === 1 ? 'THE <b>GOLD CART</b>' : 'A <b>CROWN ON YOUR RIDER</b>'));
     else if (ridden && streakTo(today) >= 2) out.push('🔥 <b>' + streakTo(today) + '-DAY STREAK</b> · COME BACK TOMORROW');
     bk.hidden = REC || !out.length; bk.innerHTML = out.join('<br>');
     const cs = bk.querySelector('.crownshare'); if (cs && !cs.dataset.on) { cs.dataset.on = 1; if (!titleText.cs) { titleText.cs = 1; ev('crownshare_seen', { ride: 'comet' }); } cs.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); showOff(cs, '👑 I wear the crown of Sevenfair this week (' + fmt((boardData.royal || {}).p || 0) + ' pts on The Comet). Come and take it 👇', new URL('../crowns/?from=crown-share', location.href).href, 'comet'); }); } // 29/11 #328: the winner can show the crown to friends
