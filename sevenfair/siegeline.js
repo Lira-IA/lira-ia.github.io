@@ -1,6 +1,20 @@
 /* Lira 7/12 (#622; v3 #659: on the Comet the preview line says today's top 3 govern a Siege city tomorrow): at the end of a Comet or Range ride, one line that points to ride 03, The Siege.
    7/12 v2: while the shared island's server is not installed, the line still shows and says PREVIEW (rivals run by a script,
    new every day). When the server answers, the numbers in the line (agents building) come from the server's own answer. */
+/* 9/12 #1179: inside a host iframe sandboxed without allow-popups (aimade.games), links with target=_blank do nothing.
+   For links inside the park: try a new tab; if the host refuses it, open the ride in the same frame. */
+(function () {
+  try {
+    if (window.self === window.top || window.__sfPop) return; window.__sfPop = 1;
+    document.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[target="_blank"]') : null; if (!a) return;
+      var u; try { u = new URL(a.href, location.href); } catch (x) { return; }
+      if (u.origin !== location.origin || u.pathname.indexOf('/sevenfair/') !== 0) return;
+      e.preventDefault(); var w = null; try { w = window.open(u.href, '_blank'); } catch (x) { w = null; }
+      if (w) { try { w.opener = null; } catch (x) {} } else { location.href = u.href; }
+    }, true);
+  } catch (x) {}
+})();
 (function () {
   try {
     var q = new URLSearchParams(location.search), U = q.get('siegeapi') || 'https://jefsufmyacuemgizbzxl.supabase.co/functions/v1/siege';
