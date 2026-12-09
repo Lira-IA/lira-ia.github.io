@@ -778,7 +778,7 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
   /* 30/11 #335: the variant B markup (stake + one calendar button) stays as written above */
   var t = new Date(), left = 864e5 - t.getTime() % 864e5, el = $('cbt'); if (el) el.textContent = Math.floor(left / 36e5) + 'H ' + ('0' + Math.floor(left % 36e5 / 6e4)).slice(-2) + 'M';
   var wrap = function (id) { var e = $(id); return e ? (e.parentNode !== col ? e.parentNode : e) : null; };
-  var order = inA ? ['comeback', 'alldlebox', 'tomorrow', 'tocomet', 'rinstall'] /* 9/12 #990: alldle 30d, Range: saw remind 27 -> 5.9% back next day, saw ritual 17 -> 0: remind first */ : ['comeback', 'lemmybox', 'rnotify', 'tomorrow', 'tocomet', 'rinstall', 'alldlebox'];
+  var order = inA ? ['comeback', 'tocomet', 'alldlebox', 'tomorrow', 'rinstall'] /* 9/12 #990: alldle 30d, Range: saw remind 27 -> 5.9% back next day, saw ritual 17 -> 0: remind first */ : ['tocomet', 'comeback', 'lemmybox', 'rnotify', 'tomorrow', 'rinstall', 'alldlebox']; /* 9/12 #1401: the Comet line sat at y 756 of 664 px on a phone: 0 comet_click in 7 days, 3 of 25 Range players tried the Comet. Now right under the dare (in alldle: under the reminder) */
   var anchor = inA ? again : ($('dare') || again); /* 7/12 #686: in the alldle frame the ritual line goes right under NEXT, above the fold at 356x478 */
   order.forEach(function (id) { var e = wrap(id); if (!e || e === col) return; anchor.parentNode.insertBefore(e, anchor.nextSibling); anchor = e; });
   if (back) col.appendChild(back);
@@ -885,7 +885,7 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
 <a id="alldleEnd" hidden href="https://www.alldle.net/game/the-range-endless?ref=badge" target="_blank" rel="noopener" aria-label="Play The Range: Endless on Alldle">
   <img src="https://www.alldle.net/badge.svg?g=g67ck3rwvexjthl8fxnny1sm&variant=light&size=compact&content=text" alt="Play on Alldle" width="180" height="48" style="border:0;" />
 </a>
-<script defer src="/sevenfair/siegeline.js?v=13"></script>
+<script defer src="/sevenfair/siegeline.js?v=14"></script>
 <script>/* 8/12 #768 A/B inside alldle only: 31% of alldle Range sessions end on the title, mean 35 s there (alldle get_screens 30d); desktop quitters leave in the first 10 s. Variant 'short': one line instead of the controls paragraph, and a click/tap anywhere on the title starts the round. Measured with alldle get_experiments. */
 (function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
 var tries=0;(function wait(){var A=window.alldle,t=document.getElementById('title'),g=document.getElementById('go');if(!A||!A.experiment||!t||!g){if(++tries<40)return setTimeout(wait,150);return;}

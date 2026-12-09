@@ -43,7 +43,7 @@
       if (mc) a.textContent = '⚔ YOUR CITY ' + String(mc.name).toUpperCase() + ' · ' + mc.n + ' BUILDING' + (mc.n === 1 ? '' : 'S') + (mc.war ? ' · TODAY\'S WAR IS OVER: SEE HOW IT WENT →' : ' · WAR AT 18:00 UTC: CHECK ON IT →');
       a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (mc ? '-mine' : wl ? '-war' : live ? '' : res ? '-take' : '-preview') }); } catch (e) {} });
       // the Range builds its end screen late (#tocomet, the box that points to the Comet): sit right under it when it exists
-      var place = function () { var host = ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank')); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
+      var place = function () { var host = ride === 'range' ? (document.getElementById('comeback') || document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank')); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
       place(); setInterval(place, 1500);
     }).catch(function () {});
   } catch (e) {}
@@ -61,7 +61,7 @@
     a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ffd23f;text-decoration:none;text-align:center';
     a.textContent = n ? (ride === 'range' ? '🎯' : '☄️') + ' YOUR GAUNTLET: ' + n + ' OF 5 DONE TODAY · FINISH IT →' : (ride === 'range' ? '🎯 NEW · TODAY\'S GAUNTLET: TONIGHT\'S COURSE + THE 4 NIGHTS BEFORE · ONE GO A DAY →' : '☄️ TODAY\'S GAUNTLET: THIS TRACK + THE 4 BEFORE IT · ONE GO A DAY →');
     a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'gauntlet-' + ride + '-end' }); } catch (e) {} });
-    var place = function () { var host = document.getElementById('siegeline') || (ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank'))); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
+    var place = function () { var host = document.getElementById('siegeline') || (ride === 'range' ? (document.getElementById('comeback') || document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank'))); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
     place(); setInterval(place, 1500);
   } catch (e) {}
 })();
