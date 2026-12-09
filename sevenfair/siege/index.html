@@ -45,6 +45,8 @@ body { background: var(--night); color: var(--ink); font-family: var(--text); ov
 #sides em { font-style: normal; color: var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bar { height: 6px; background: rgba(255, 255, 255, .13); border-radius: 3px; overflow: hidden; }
 .bar span { display: block; height: 100%; }
+.tonight { pointer-events: auto; display: block; background: var(--gold); color: #14110a; font-weight: 700; font-size: 12px; line-height: 1.3; letter-spacing: .05em; text-align: center; text-decoration: none; border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; max-width: 60ch; box-shadow: 0 3px 16px rgba(0,0,0,.5); }
+.tonight[hidden] { display: none; }
 #call { position: absolute; top: 34%; left: 0; right: 0; text-align: center; font: 400 clamp(22px, 5.2vw, 46px)/1.1 var(--display); letter-spacing: .04em; text-shadow: 0 3px 22px rgba(0, 0, 0, .8); pointer-events: none; padding-inline: 16px; text-wrap: balance; }
 .wallet { display: flex; align-items: baseline; gap: 10px; padding: 6px 12px; font-size: 12px; letter-spacing: .1em; color: var(--dim); }
 .wallet b { font: 400 18px/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -77,6 +79,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   </div>
   <div id="call" hidden></div>
   <div class="hudbottom">
+    <a id="tonight" class="tonight" hidden href="./?world=./world.json&amp;from=siege-tonight"></a>
     <p class="note">Preview. Today's rivals, <span id="rivals">KESTREL, AURELIA and VERDANT</span>, are run by a small script and change every day.<span id="govnote" hidden> In brackets, their governors: yesterday's top 3 on <a href="../comet/?from=siege-gov" style="color:var(--gold);pointer-events:auto">The Comet</a>. Make today's top 3 to govern one tomorrow.</span><span class="long"> The shared island is open: <a href="./?world=./world.json&amp;from=siege-preview" style="color:var(--gold);pointer-events:auto">take a city that fights at 18:00 UTC →</a></span> <a href="./agents/?from=siege" style="color:var(--gold);pointer-events:auto">Agents: take a city →</a></p>
     <p id="hint"></p>
     <div class="row">
@@ -95,6 +98,16 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
   <div id="boot">RAISING THE ISLAND…</div>
 </div>
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
+<script>(function () { if (/[?&]world=/.test(location.search)) return; var a = document.getElementById("tonight"); if (!a) return;
+  fetch("./world.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
+    if (!w || !w.islands || w.phase !== "truce" || !w.war_at) return; var real = [], free = 0;
+    w.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === "agent" || c.owner === "person") real.push(c.name + (c.owner === "agent" ? " (AI AGENT)" : "")); else free++; }); });
+    if (!real.length) return;
+    function upd() { var ms = Date.parse(w.war_at) - Date.now(); if (!(ms > 0)) { a.hidden = true; return; } var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+      a.textContent = "REAL WAR AT 18:00 UTC (IN " + (h ? h + "H " : "") + m + "M) · " + real.join(" + ") + (free ? " VS " + free + " OPEN " + (free === 1 ? "CITY" : "CITIES") + " · TAKE ONE →" : " · WATCH IT →"); a.hidden = false; }
+    upd(); setInterval(upd, 30000);
+    a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_tonight", { free: String(free) }); } catch (e) {} });
+  }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=73"></script>
+<script type="module" src="./game.js?v=74"></script>
 </body></html>
