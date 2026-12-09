@@ -45,3 +45,31 @@
   document.addEventListener('pointerdown', carry, true);
   document.addEventListener('click', carry, true);
 })();
+/* Lira 9/12 (#1298): inside a frame (alldle) Safari keeps the frame's localStorage only until the tab closes,
+   so every visit from an iPhone made a brand-new rider and nobody could ever "come back". The rider's token,
+   name and days are also kept in a partitioned cookie (CHIPS) of this site only, and put back if storage is empty. */
+(function () {
+  try { if (window.self === window.top) return; } catch (e) {}
+  var C = 'sf_keep', K = ['comet.token', 'comet.name', 'comet.played', 'range.days'], V = /^[a-z0-9]{16,32}$/;
+  function rd() { try { var m = document.cookie.match(/(?:^|;\s*)sf_keep=([^;]*)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } }
+  try {
+    var c = rd(), had = localStorage.getItem('comet.token');
+    if (c && V.test(c['comet.token'] || '') && !had) {
+      K.forEach(function (k) { if (c[k] != null && localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(c[k])); });
+      window.sfKeepRestored = true;
+    }
+  } catch (e) {}
+  function wr() {
+    try {
+      var o = {};
+      K.forEach(function (k) { try { var v = JSON.parse(localStorage.getItem(k)); if (v == null) return; if (Array.isArray(v)) v = v.slice(-8); o[k] = v; } catch (e) {} });
+      if (!V.test(o['comet.token'] || '')) return;
+      var s = encodeURIComponent(JSON.stringify(o));
+      if (s.length > 3000) { delete o['comet.played']; delete o['range.days']; s = encodeURIComponent(JSON.stringify(o)); }
+      document.cookie = C + '=' + s + '; Max-Age=31536000; Path=/sevenfair/; Secure; SameSite=None; Partitioned';
+    } catch (e) {}
+  }
+  setTimeout(wr, 2500); setTimeout(wr, 20000);
+  addEventListener('pagehide', wr);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') wr(); });
+})();
