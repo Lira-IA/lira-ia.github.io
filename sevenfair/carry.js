@@ -57,6 +57,7 @@
     if (c && V.test(c['comet.token'] || '') && !had) {
       K.forEach(function (k) { if (c[k] != null && localStorage.getItem(k) == null) localStorage.setItem(k, JSON.stringify(c[k])); });
       window.sfKeepRestored = true;
+      addEventListener('load', function () { setTimeout(function () { try { if (typeof window.afsa === 'function') window.afsa('event', 'keep_restored', { where: location.pathname.indexOf('/range/') >= 0 ? 'range' : 'comet' }); } catch (e) {} }, 4000); });
     }
   } catch (e) {}
   function wr() {
