@@ -969,4 +969,11 @@ var n=0,t0=performance.now();(function f(){n++;if(performance.now()-t0<2000)requ
 function chk(fps){if(fps>=20||document.body.dataset.mode!=='title')return;var go=document.getElementById('go');if(!go)return;var u=new URL(location.href);u.searchParams.set('lite','1');
 var a=document.createElement('a');a.id='liteoffer';a.href=u.toString();a.textContent='CHOPPY? PLAY IN LIGHT MODE →';a.style.cssText='display:block;margin:10px auto 0;color:var(--pink,#ff4f9a);font:700 13px/1.3 "Chakra Petch",sans-serif;letter-spacing:.06em;text-decoration:underline;pointer-events:auto';
 var fb=String(fps<10?'<10':'10-19');a.addEventListener('click',function(){ev('range_lite_click',{fps:fb});try{localStorage.setItem('range.lite','1')}catch(e){}});go.parentNode.insertBefore(a,go.nextSibling);ev('range_lite_offer',{fps:fb});}},300);})();</script>
+<script>/* #1040 (online 9/12): inside alldle, daily only. 32 of 42 alldle players left the Range title in 7 days without a shot (get_screens 9/12). The title counts 3-2-1 on START and the round begins by itself; any touch, click or key during the count stops the countdown (the touch itself may start the round through START). */
+(function(){try{if(window.top===window.self)return;var anc=location.ancestorOrigins&&location.ancestorOrigins.length?location.ancestorOrigins[0]:'';if(!/alldle\.net/.test(anc+' '+document.referrer))return;if(/[?&]mode=(endless|gauntlet)(&|$)/.test(location.search))return;}catch(e){return;}
+var tries=0;(function wait(){var g=document.getElementById('go');if(!g||document.body.dataset.mode!=='title'){if(++tries<120)return setTimeout(wait,250);return;}
+var n=3,orig=g.textContent,stop=false;function halt(){if(stop)return;stop=true;g.textContent=orig;}
+['pointerdown','keydown','wheel','touchstart'].forEach(function(k){addEventListener(k,halt,{capture:true,once:true});});
+setTimeout(function tick(){if(stop||document.body.dataset.mode!=='title')return halt();if(n>0){g.textContent='STARTING IN '+n+'…';n--;return setTimeout(tick,1000);}
+stop=true;g.textContent=orig;window.__rgAuto=true;try{window.alldle&&window.alldle.track('autostart',{mode:'daily'});}catch(e){}g.click();},600);})();})();</script>
 </body></html>
