@@ -1129,6 +1129,8 @@ function titleText() {
     if (nd) {
       const tot = Object.values(mine).reduce((a, b) => a + b, 0), t = mine[today];
       wk.hidden = false; wk.innerHTML = 'YOUR WEEK <b>' + fmt(tot) + '</b> pts · ' + nd + ' of 7 days · ' + (t ? 'today: <b>' + fmt(t) + '</b>, beat it' : "today's track <b>not ridden yet</b>");
+      /* 9/12 #1093: a rider back on day 2 saw '1 of 7 days' but not the 3-day crown challenge; the title now says what today's ride gives */
+      try { if (CHALLENGE_ON && nd < 3) wk.innerHTML = (t ? wk.innerHTML : 'YOUR WEEK <b>' + fmt(tot) + '</b> pts · ' + nd + ' of 7 days') + '<br>🎯 ' + (t ? 'DAY <b style="color:#ffd23f">' + nd + '/3</b> · come back tomorrow for DAY ' + (nd + 1) : 'RIDE TODAY = DAY <b style="color:#ffd23f">' + (nd + 1) + '/3</b>') + ' · DAY 3 = 👑 ON YOUR RIDER'; } catch (e) { /* title keeps the week line */ }
     } else wk.hidden = true;
   }
   const bk = $('back');
