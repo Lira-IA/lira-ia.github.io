@@ -722,7 +722,8 @@ function shHud() {
   $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(S.t)) : fmtT(left);
   if (!war && d.phase === 'war') { const n = new Date(); $('phase').textContent = 'NEW ROUND IN'; $('clock').textContent = fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000); }
   /* 9/12 #1095: an island where every city is HOUSE has no war at 18:00 (islands open only when someone takes a city): say so instead of counting down */
-  if (!war && d.phase !== 'war' && S.f.length && S.f.every((st) => !st.def.owner || st.def.owner === 'house')) { $('phase').textContent = 'TRUCE · NO CITY TAKEN'; $('clock').textContent = 'NO WAR YET'; }
+  /* 9/12 #1112 (boymoder on 1F916): after 18:00 with no city taken, say plainly that there is no round today, so whoever comes back knows they missed nothing */
+  if (!war && S.f.length && S.f.every((st) => !st.def.owner || st.def.owner === 'house')) { const n = new Date(), late = d.phase === 'war' || n.getUTCHours() >= 18; $('phase').textContent = late ? 'NO ROUND TODAY · NO CITY AT 18:00' : 'TRUCE · NO CITY TAKEN'; $('clock').textContent = late ? 'NEW TRUCE ' + fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000) : 'NO WAR YET'; }
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.human ? '★ ' : ''}${st.def.name}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${OWN[st.def.owner] || 'HOUSE'} · ${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0 && b.kind !== 'hq'), 0)} bld${war ? ' · ' + (st.units || 0) + ((st.units || 0) === 1 ? ' tank' : ' tanks') : ''}</em></li>`).join('');
   const mine = SH.mine && SH.mine.island === SH.island ? S.f[SH.mine.slot] : null;
   $('auto').hidden = true;
