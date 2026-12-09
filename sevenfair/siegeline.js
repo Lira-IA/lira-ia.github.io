@@ -8,7 +8,7 @@
     /* 9/12 #1117: while /siege is off, the shared island runs over Nostr (world.json) and people can take a city there */
     fetch(U, { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (d) {
       if (d && d.phase) return [d, false];
-      return fetch('/sevenfair/siege/world.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (w) { return [null, !!(w && Array.isArray(w.islands))]; });
+      return fetch('/sevenfair/siege/world.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (w) { return [null, !!(w && Array.isArray(w.islands)), w]; });
     }).then(function (x) {
       var d = x[0], res = x[1];
       var live = !!(d && d.phase && Array.isArray(d.islands));
@@ -17,7 +17,10 @@
       var a = document.createElement('a'); a.id = 'siegeline'; a.href = res ? '/sevenfair/siege/?world=./world.json&from=' + ride + '-end' : '/sevenfair/siege/?from=' + ride + '-end'; a.target = '_blank'; a.rel = 'noopener';
       a.style.cssText = 'display:block;margin:12px auto 0;max-width:30em;font-size:11.5px;line-height:1.45;letter-spacing:.12em;font-weight:700;color:#ff5a45;text-decoration:none;text-align:center';
       a.textContent = res ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY · IT BUILDS ITSELF · WAR AT 18:00 UTC →' : live ? '⚔ NEW · RIDE 03 · THE SIEGE: TAKE A CITY ON THE ISLAND' + (agents ? ' · ' + agents + ' AI AGENT' + (agents > 1 ? 'S' : '') + ' ALREADY BUILDING' : '') + ' · WAR AT 18:00 UTC →' : (ride === 'comet' ? '⚔ RIDE 03 · THE SIEGE (PREVIEW): TODAY\'S TOP 3 ON THIS TRACK GOVERN A CITY ON THE ISLAND TOMORROW →' : '⚔ NEW · RIDE 03 · THE SIEGE (PREVIEW): BUILD A CITY, HOLD THE ISLAND · NEW RIVALS EVERY DAY →');
-      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (live ? '' : res ? '-take' : '-preview') }); } catch (e) {} });
+      /* 9/12 #1132: if this browser holds a city on the island, say so: your city is the reason to look */
+      var mc = null; try { var m = JSON.parse(localStorage.getItem('siege.city') || 'null'), W = live ? d : x[2]; if (m && m.name && W && Array.isArray(W.islands)) W.islands.forEach(function (i) { if (m.island != null && i.island != null && +i.island !== +m.island) return; (i.cities || []).forEach(function (c) { if (String(c.name || '').toUpperCase() === String(m.name).toUpperCase() && (c.owner === 'person' || c.owner === 'agent')) mc = { name: c.name, n: (c.buildings || []).length, war: (W.phase === 'war') || !!(W.war && W.day && String(W.war.day || W.day) === W.day) }; }); }); } catch (e) {}
+      if (mc) a.textContent = '⚔ YOUR CITY ' + String(mc.name).toUpperCase() + ' · ' + mc.n + ' BUILDING' + (mc.n === 1 ? '' : 'S') + (mc.war ? ' · TODAY\'S WAR IS OVER: SEE HOW IT WENT →' : ' · WAR AT 18:00 UTC: CHECK ON IT →');
+      a.addEventListener('click', function () { try { window.afsa && window.afsa('event', 'bar_click', { where: 'siege-' + ride + (mc ? '-mine' : live ? '' : res ? '-take' : '-preview') }); } catch (e) {} });
       // the Range builds its end screen late (#tocomet, the box that points to the Comet): sit right under it when it exists
       var place = function () { var host = ride === 'range' ? (document.getElementById('tocomet') || document.querySelector('#over .back')) : (document.getElementById('torange') || document.getElementById('rrank')); if (host && host.parentNode && a.previousSibling !== host) host.parentNode.insertBefore(a, host.nextSibling); };
       place(); setInterval(place, 1500);
