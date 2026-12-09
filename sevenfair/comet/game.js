@@ -579,7 +579,7 @@ function showResult() {
   if (!REC) { markPlayed(rideDay); const was = looksN; applyLooks(); const u = unlockLine(); if (u) ev('unlock_seen', { n: looksN, up: looksN > was && looksN >= 2 ? 1 : 0 }); const l = store.get('last', {}); store.set('last', l.d === rideDay ? Object.assign(l, { s: Math.max(l.s || 0, sc) }) : { d: rideDay, s: sc }); }
   if (isBest) { days[rideDay] = sc; const keep = {}; for (const d of weekDays(dayOf(Date.now()))) if (days[d]) keep[d] = days[d]; if (days[rideDay]) keep[rideDay] = days[rideDay]; store.set('days', keep); }
   $('hud').classList.remove('on');
-  $('rtrack').textContent = "THE COMET #" + trackNo(rideDay) + " · TODAY'S TRACK";
+  $('rtrack').textContent = "THE COMET #" + trackNo(rideDay) + " · TODAY'S TRACK"; hintLine();
   $('rnb').hidden = !(isBest && before > 0);
   $('rm').textContent = fmt(Math.floor(R.s / S.U)); $('rs').textContent = R.stars; $('rx').textContent = '×' + R.best_mult; $('rn').textContent = R.near;
   const sub = $('rsub');
