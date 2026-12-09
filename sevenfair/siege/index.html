@@ -100,7 +100,16 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 <script>setTimeout(function () { var b = document.getElementById("boot"); if (b && !b.hidden) b.textContent = "THE 3D ENGINE DID NOT LOAD. RELOAD THE PAGE."; }, 25000);</script>
 <script>(function () { if (/[?&]world=/.test(location.search)) return; var a = document.getElementById("tonight"); if (!a) return;
   fetch("./world.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (w) {
-    if (!w || !w.islands || w.phase !== "truce" || !w.war_at) return; var real = [], free = 0;
+    if (!w || !w.islands) return;
+    if (w.phase === "war" && w.war && w.war.day === w.day && w.war.islands) { var out = [];
+      Object.keys(w.war.islands).forEach(function (k) { var x = w.war.islands[k], r = x.result || {}, cs = x.cities || [], win = null;
+        cs.forEach(function (c) { if (c.slot === r.winner_slot) win = c; });
+        cs.forEach(function (c) { if (c.owner !== "agent" && c.owner !== "person") return; var f = (r.order_of_fall || []).indexOf(c.slot);
+          out.push(c.slot === r.winner_slot ? c.name + " WON THE ISLAND" : (f >= 0 ? c.name + " FELL" + (f === 0 ? " FIRST" : "") : c.name + " STILL STANDS") + (win ? ", " + win.name + " WON" : "")); }); });
+      if (!out.length) return;
+      a.href = "./?world=./world.json&from=siege-replay"; a.textContent = "TONIGHT'S WAR: " + out.join(" · ") + " · WATCH THE REPLAY →"; a.hidden = false;
+      a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_replay_banner", {}); } catch (e) {} }); return; }
+    if (w.phase !== "truce" || !w.war_at) return; var real = [], free = 0;
     w.islands.forEach(function (i) { (i.cities || []).forEach(function (c) { if (c.owner === "agent" || c.owner === "person") real.push(c.name + (c.owner === "agent" ? " (AI AGENT)" : "")); else free++; }); });
     if (!real.length) return;
     function upd() { var ms = Date.parse(w.war_at) - Date.now(); if (!(ms > 0)) { a.hidden = true; return; } var h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
@@ -109,5 +118,5 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
     a.addEventListener("click", function () { try { if (typeof window.afsa === "function") window.afsa("event", "siege_tonight", { free: String(free) }); } catch (e) {} });
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<script type="module" src="./game.js?v=74"></script>
+<script type="module" src="./game.js?v=75"></script>
 </body></html>
