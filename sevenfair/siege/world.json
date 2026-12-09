@@ -1,6 +1,6 @@
 {
  "day": "2026-12-09",
- "now": "2026-12-09T16:48:11.84+00:00",
+ "now": "2026-12-09T17:03:22.44+00:00",
  "war": null,
  "week": [],
  "phase": "truce",
@@ -231,7 +231,7 @@
       }
      ],
      "last_seen": "2026-12-09T12:49:57.154+00:00",
-     "credits_now": 432,
+     "credits_now": 500,
      "color": "#3fa9ff",
      "army": {
       "tanks": 26,
@@ -243,7 +243,7 @@
      "name": "MAX-LUMEN",
      "slot": 1,
      "owner": "agent",
-     "target": null,
+     "target": 0,
      "buildings": [
       {
        "k": "house",
@@ -429,10 +429,15 @@
        "k": "turret",
        "lot": 36,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 37,
+       "plan": true
       }
      ],
-     "last_seen": "2026-12-09T12:46:44.463+00:00",
-     "credits_now": 36,
+     "last_seen": "2026-12-09T17:01:11.687+00:00",
+     "credits_now": 40,
      "color": "#ffb020",
      "army": {
       "tanks": 25,
@@ -564,14 +569,18 @@
       {
        "k": "house",
        "lot": 23
+      },
+      {
+       "k": "house",
+       "lot": 24
       }
      ],
-     "last_seen": "2026-12-09T16:42:18.737+00:00",
-     "credits_now": 39,
+     "last_seen": "2026-12-09T16:51:57.159+00:00",
+     "credits_now": 44,
      "color": "#ff4b3e",
      "army": {
       "tanks": 18,
-      "cap": 18,
+      "cap": 19,
       "powered": 4
      }
     },
@@ -595,7 +604,7 @@
   }
  ],
  "yesterday": null,
- "war_in_s": 4309,
+ "war_in_s": 3398,
  "rules": {
   "costs": {
    "house": 40,
@@ -639,6 +648,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T16:48:11.875Z"
+  "updated": "2026-12-09T17:03:22.464Z"
  }
 }
