@@ -117,7 +117,7 @@ const fmt=n=>Number(n).toLocaleString('en');
 const DAY=864e5, EPOCH=Date.parse('2026-11-11T00:00:00Z');
 const dayOf=t=>new Date(t).toISOString().slice(0,10);
 const now=Date.now(), today=dayOf(now), trackNo=Math.floor((Date.parse(today)-EPOCH)/DAY)+1;
-const hm=ms=>{const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h+'h '+m+'m'};
+const hm=ms=>{const h=Math.floor(ms/36e5),m=Math.floor(ms%36e5/6e4);return h>=24?Math.floor(h/24)+(h>=48?' days ':' day ')+(h%24)+'h':h+'h '+m+'m'}; /* 10/12 #1599: 'IN 3D 3H' read like '3D' */
 document.getElementById('tno').textContent='#'+trackNo;
 document.getElementById('tnext').textContent='same for everyone · next one in '+hm(Date.parse(today)+DAY-now);
 const ls=k=>{try{return JSON.parse(localStorage.getItem('comet.'+k))}catch(e){return null}};
