@@ -966,7 +966,7 @@ t.style.cursor='pointer';t.addEventListener('click',function(e){if(e.target.clos
       if (r === 'new') { var one = function () { var st = document.getElementById('rstreak_o'), un = document.getElementById('runlock_o'), gh = document.getElementById('rghost'); if (!gh) return;
         var s1 = st && !st.hidden && /DAY 1<\/b> AT SEVENFAIR/.test(st.innerHTML), u1 = un && !un.hidden && /TOMORROW TO UNLOCK/.test(un.innerHTML);
         if (s1) st.hidden = true; if (u1) un.hidden = true;
-        if (s1 || u1) gh.innerHTML = '👻 COME BACK TOMORROW: YOUR BEST ROUND OF TODAY RACES YOU' + (u1 ? ' · 🔓 <b style="color:#ffd23f">GOLD SIGHT</b>' : '') + (s1 ? ' · 🔥 DAY 2' : ''); };
+        if (s1 || u1) gh.innerHTML = '👻 COME BACK TOMORROW: YOUR BEST ROUND OF TODAY RACES YOU' + (u1 ? ' · 🔓 THE <b style="color:#ffd23f">GOLD SIGHT</b> UNLOCKS' : '') + (s1 ? ' · 🔥 YOUR STREAK GOES TO DAY 2' : ''); }; /* 10/12 #1546: on a phone in alldle's frame '🔓 GOLD SIGHT · 🔥 DAY 2' read like a new player was already on day 2 with the sight: say what happens tomorrow */
         one(); setTimeout(one, 600); }
     }, 350);
     ev('ghost_end', { r: r });
