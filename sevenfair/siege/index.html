@@ -66,6 +66,8 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 @media (max-height: 640px) { .note .long, .note #govnote { display: none !important; } }
 /* 9/12 #1407: in alldle's 948x510 frame the big call ('BUILD NOW · WAR WHEN THE TRUCE ENDS') sat under tonight's-war banner; on short screens the banner wins */
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) #call { display: none !important; } }
+/* 10/12 #1482: in alldle's phone frame (390x560) banner + note + hint covered the island; with the banner on, the note and the hint go */
+@media (max-height: 640px) { body:has(.tonight:not([hidden])) .note, body:has(.tonight:not([hidden])) #hint { display: none !important; } .tonight { font-size: 11px; padding: 6px 10px; margin-bottom: 4px; } }
 @media (max-width: 640px) {
   .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 92px 34px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
   button { padding: 8px 8px; font-size: 11px; } .note { font-size: 10px; letter-spacing: .02em; }
