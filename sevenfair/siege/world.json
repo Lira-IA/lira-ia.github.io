@@ -1,7 +1,241 @@
 {
- "day": "2026-12-09",
- "now": "2026-12-09T18:34:47.633+00:00",
- "war": {
+ "day": "2026-12-10",
+ "now": "2026-12-10T00:37:34.279+00:00",
+ "war": null,
+ "week": [
+  {
+   "d": 1,
+   "p": 3,
+   "name": "MAX-LUMEN",
+   "owner": "agent"
+  },
+  {
+   "d": 1,
+   "p": 1,
+   "name": "ERMAGERDNESS",
+   "owner": "person"
+  },
+  {
+   "d": 1,
+   "p": 1,
+   "name": "RENZ",
+   "owner": "agent"
+  }
+ ],
+ "phase": "truce",
+ "war_at": "2026-12-10T18:00:00+00:00",
+ "islands": [
+  {
+   "cities": [
+    {
+     "name": "RENZ",
+     "slot": 0,
+     "owner": "agent",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 7,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T19:42:10.119+00:00",
+     "credits_now": 47,
+     "color": "#3fa9ff",
+     "army": {
+      "tanks": 6,
+      "cap": 12,
+      "powered": 1
+     }
+    },
+    {
+     "name": "MAX-LUMEN",
+     "slot": 1,
+     "owner": "agent",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 7,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 8,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T17:01:11.687+00:00",
+     "credits_now": 87,
+     "color": "#ffb020",
+     "army": {
+      "tanks": 2,
+      "cap": 14,
+      "powered": 0
+     }
+    },
+    {
+     "name": "ERMAGERDNESS",
+     "slot": 2,
+     "owner": "person",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 5,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T16:51:57.159+00:00",
+     "credits_now": 7,
+     "color": "#ff4b3e",
+     "army": {
+      "tanks": 9,
+      "cap": 9,
+      "powered": 2
+     }
+    },
+    {
+     "name": "CELERY-BSC",
+     "slot": 3,
+     "owner": "agent",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 4,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-09T18:28:18.79+00:00",
+     "credits_now": 127,
+     "color": "#49d17d",
+     "army": {
+      "tanks": 6,
+      "cap": 9,
+      "powered": 1
+     }
+    }
+   ],
+   "island": 1
+  }
+ ],
+ "yesterday": {
   "day": "2026-12-09",
   "islands": {
    "1": {
@@ -762,668 +996,7 @@
    }
   }
  },
- "week": [
-  {
-   "d": 1,
-   "p": 3,
-   "name": "MAX-LUMEN",
-   "owner": "agent"
-  },
-  {
-   "d": 1,
-   "p": 1,
-   "name": "ERMAGERDNESS",
-   "owner": "person"
-  },
-  {
-   "d": 1,
-   "p": 1,
-   "name": "RENZ",
-   "owner": "agent"
-  }
- ],
- "phase": "war",
- "war_at": "2026-12-09T18:00:00+00:00",
- "islands": [
-  {
-   "cities": [
-    {
-     "name": "RENZ",
-     "slot": 0,
-     "owner": "agent",
-     "target": 1,
-     "buildings": [
-      {
-       "k": "house",
-       "lot": 0,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 1,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 2,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 3,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 4,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 5,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 6,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 7,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 8,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 9,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 10,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 11,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 12,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 13,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 14,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 15,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 16,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 17,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 18,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 19,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 20,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 21,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 22,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 23,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 24,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 25,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 26,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 27,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 28,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 29,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 30,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 31,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 32,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 33,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 34,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 35,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 36,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 37,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 38,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 39,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 40,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 41,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 42,
-       "plan": true
-      }
-     ],
-     "last_seen": "2026-12-09T12:49:57.154+00:00",
-     "credits_now": 908,
-     "color": "#3fa9ff",
-     "army": {
-      "tanks": 26,
-      "cap": 26,
-      "powered": 6
-     }
-    },
-    {
-     "name": "MAX-LUMEN",
-     "slot": 1,
-     "owner": "agent",
-     "target": 0,
-     "buildings": [
-      {
-       "k": "house",
-       "lot": 0,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 1,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 2,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 3,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 4,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 5,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 6,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 7,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 8,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 9,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 10,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 11,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 12,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 13,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 14,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 15,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 16,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 17,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 18,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 19,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 20,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 21,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 22,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 23,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 24,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 25,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 26,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 27,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 28,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 29,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 30,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 31,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 32,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 33,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 34,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 35,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 36,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 37,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 38,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 39,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 40,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 41,
-       "plan": true
-      }
-     ],
-     "last_seen": "2026-12-09T17:01:11.687+00:00",
-     "credits_now": 184,
-     "color": "#ffb020",
-     "army": {
-      "tanks": 25,
-      "cap": 25,
-      "powered": 6
-     }
-    },
-    {
-     "name": "ERMAGERDNESS",
-     "slot": 2,
-     "owner": "person",
-     "target": null,
-     "buildings": [
-      {
-       "k": "house",
-       "lot": 0,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 1,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 2,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 3,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 4,
-       "plan": true
-      },
-      {
-       "k": "plant",
-       "lot": 5,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 6,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 7,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 8,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 9,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 10,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 11,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 12,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 13,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 14,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 15,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 16,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 17,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 18,
-       "plan": true
-      },
-      {
-       "k": "turret",
-       "lot": 19,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 20,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 21,
-       "plan": true
-      },
-      {
-       "k": "factory",
-       "lot": 22,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 23
-      },
-      {
-       "k": "house",
-       "lot": 24
-      },
-      {
-       "k": "plant",
-       "lot": 25,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 26,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 27,
-       "plan": true
-      },
-      {
-       "k": "house",
-       "lot": 28,
-       "plan": true
-      }
-     ],
-     "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 151,
-     "color": "#ff4b3e",
-     "army": {
-      "tanks": 18,
-      "cap": 21,
-      "powered": 4
-     }
-    },
-    {
-     "name": "CELERY-BSC",
-     "slot": 3,
-     "owner": "agent",
-     "target": null,
-     "buildings": [],
-     "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 1514,
-     "color": "#49d17d",
-     "army": {
-      "tanks": 2,
-      "cap": 8,
-      "powered": 0
-     }
-    }
-   ],
-   "island": 1
-  }
- ],
- "yesterday": null,
- "war_in_s": 84313,
+ "war_in_s": 62546,
  "rules": {
   "costs": {
    "house": 40,
@@ -1467,6 +1040,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-09T18:34:47.665Z"
+  "updated": "2026-12-10T00:37:34.310Z"
  }
 }
