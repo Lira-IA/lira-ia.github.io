@@ -654,6 +654,11 @@ body.rgold #cross.hit i { animation-name: hitg; } @keyframes hitg { 0% { backgro
       cbh.innerHTML = n === 2 && today ? 'DAY 2 BANKED · SHOOT TOMORROW AND DAY 3 EARNS THE ★ SHERIFF\'S STAR' : n >= 3 && today ? '★ DAY ' + n + ' BANKED · ' + (sk >= 2 ? 'SHOOT TOMORROW FOR A ' + (sk + 1) + '-DAY STREAK' : 'TOMORROW\'S DAY ' + (n + 1) + ' ADDS ON TOP') : cbh.dataset.orig; }
     if (t) ev('unlock_seen', { n: n, up: n > was && n >= 2 && n <= 3 ? 1 : 0, g: 'range' });
     try { localStorage.setItem('range.looks', String(Math.max(was, n))); } catch (e) {}
+    /* 10/12 #1514: day 2 end said DAY 2 IN A ROW twice and 'day 3' twice, pushing AGAIN down. One streak line, one prize line */
+    var trim = function () { var rb = document.getElementById('rbest'), so = document.getElementById('rstreak_o');
+      if (rb && so && !so.hidden && /IN A ROW/.test(so.textContent)) rb.textContent = rb.textContent.replace(/\s*·?\s*🔥 DAY \d+ IN A ROW$/, '');
+      if (so && !so.hidden && t && today && n >= 2) so.innerHTML = so.innerHTML.replace(/ · COME BACK TOMORROW FOR DAY \d+$/, ''); };
+    trim(); setTimeout(trim, 700);
   };
   looks(); title();
   var last = document.body.dataset.mode, shown = 0;
