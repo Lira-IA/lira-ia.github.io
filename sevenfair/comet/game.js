@@ -1158,7 +1158,7 @@ function titleText() {
     const rv = rivalLine(), ry = royalLine();
     const lw = lastWeekLine(); if (lw) out.push(lw);
     if (ry && (!rv || ry.indexOf('NEW CROWN') >= 0 || ry.indexOf('YOU WEAR') >= 0)) out.unshift(ry);
-    if (!ridden && l && l.d === yesterday(today) && l.s > 0) { out.push('YESTERDAY YOU SCORED <b>' + fmt(l.s) + '</b>' + ' · BEAT IT ON <b>#' + trackNo(today) + '</b>'); if (!titleText.yl) { titleText.yl = 1; ev('ylast_seen', { s: Math.round(l.s) }); } }  // 28/11: a rider back the next day sees their own number
+    if (!ridden && l && l.d === yesterday(today) && l.s > 0) { out.push(played().length === 1 ? 'YESTERDAY <b>' + fmt(l.s) + '</b> · BEAT IT ON <b>#' + trackNo(today) + '</b> · 🔓 <b>GOLD CART</b>' /* 10/12 #1513: in the 560px frame fitTitle drops the streak line, so the day-2 unlock rides on this one */ : 'YESTERDAY YOU SCORED <b>' + fmt(l.s) + '</b>' + ' · BEAT IT ON <b>#' + trackNo(today) + '</b>'); if (!titleText.yl) { titleText.yl = 1; ev('ylast_seen', { s: Math.round(l.s) }); } }  // 28/11: a rider back the next day sees their own number
     else if (!rv && l && l.d && l.d < today && l.s > 0) out.push('LAST TIME: <b>#' + trackNo(l.d) + '</b> · ' + fmt(l.s) + ' pts' + (l.r ? ' · #' + fmt(l.r) + ' of ' + fmt(l.of) : ''));  // the box above already names today's track
     if (rv) { out.push(rv); if (!titleText.rv) { titleText.rv = 1; ev('rival_seen', { rank: rv.indexOf('LEAD') > 0 ? 1 : 2 }); } }
     if (!ridden && y >= 2) out.push('🔥 <b>' + y + '-DAY STREAK</b>, RIDE TODAY TO KEEP IT' + (played().length === 2 && !CHALLENGE_ON ? ' · 🔓 <b>CROWN</b>' : ''));
