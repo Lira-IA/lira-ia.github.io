@@ -1,6 +1,6 @@
 {
  "day": "2026-12-10",
- "now": "2026-12-10T16:08:25.143+00:00",
+ "now": "2026-12-10T16:23:25.906+00:00",
  "war": null,
  "week": [
   {
@@ -290,7 +290,7 @@
       }
      ],
      "last_seen": "2026-12-10T08:11:15.969+00:00",
-     "credits_now": 765,
+     "credits_now": 832,
      "color": "#3fa9ff",
      "army": {
       "tanks": 26,
@@ -571,7 +571,7 @@
       }
      ],
      "last_seen": "2026-12-09T17:01:11.687+00:00",
-     "credits_now": 847,
+     "credits_now": 910,
      "color": "#ffb020",
      "army": {
       "tanks": 25,
@@ -874,10 +874,15 @@
        "k": "factory",
        "lot": 57,
        "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 58,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 16,
+     "credits_now": 35,
      "color": "#ff4b3e",
      "army": {
       "tanks": 34,
@@ -918,7 +923,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 1306,
+     "credits_now": 1325,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -1691,7 +1696,7 @@
    }
   }
  },
- "war_in_s": 6695,
+ "war_in_s": 5795,
  "rules": {
   "costs": {
    "house": 40,
@@ -1735,6 +1740,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-10T16:08:25.230Z"
+  "updated": "2026-12-10T16:23:25.935Z"
  }
 }
