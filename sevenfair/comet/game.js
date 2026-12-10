@@ -680,6 +680,8 @@ function streakLine() {
   const now = Date.now(), d = dayOf(now), n = streakTo(d), left = Date.parse(d) + DAY - now;
   const u = unlockLine();
   el.hidden = false; el.innerHTML = '🔥 STREAK <b>' + Math.max(1, n) + '</b> · TRACK #' + (trackNo(d) + 1) + ' IN <span class="cd">' + hms(left) + '</span>' + (u ? '<br>' + u : '');
+  /* 10/12 #1513: in alldle's 560 px phone frame the streak line sat under the fade of the score area and the gold-cart unlock (the reason to ride tomorrow) was out of view: one short line instead (the countdown is already under RIDE AGAIN) */
+  if (u && innerHeight < 640) { el.innerHTML = u + ' · 🔥 <b>' + Math.max(1, n) + '</b>'; el.classList.add('one'); }
 }
 /* end of a ride: a real peek at tomorrow's track, generated from tomorrow's seed with the same Course the ride uses */
 function trackFacts(day, M) {
