@@ -313,6 +313,14 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
     /* 8/12 #774: inside alldle's iframe the clipboard API is refused and the link sat on the button for 9 s, where nobody can copy it. Try the old copy, else show the dare in a box, already selected. */
     var show = function () { var all = txt + '\n' + u, ok = false, ta = document.createElement('textarea'); ta.value = all; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try { ta.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); try { if (typeof window.afsa === 'function') window.afsa('event', 'share_fallback', { ride: 'range', ok: ok ? 'y' : 'n' }); } catch (e) {} if (ok) { done(); return; } var bx = document.getElementById('darebox'); if (!bx) { bx = document.createElement('div'); bx.id = 'darebox'; bx.style.cssText = 'margin:8px auto 0;max-width:30em;text-align:center;font-size:10.5px;letter-spacing:.08em;font-weight:700;color:#ffd23f'; bx.innerHTML = '<div>COPY THIS AND SEND IT TO A FRIEND</div><textarea readonly rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;font:12px/1.35 monospace;color:#fff;background:#10131c;border:1px solid #ffd23f;border-radius:8px;padding:8px;resize:none"></textarea>'; b.insertAdjacentElement('afterend', bx); } var t2 = bx.querySelector('textarea'); t2.value = all; bx.hidden = false; try { t2.focus(); t2.select(); t2.setSelectionRange(0, all.length); } catch (e) {} b.textContent = 'YOUR DARE IS BELOW · COPY IT'; setTimeout(lab, 6000); };
     var copy = function () { try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt + '\n' + u).then(done, show); } else show(); } catch (e) { show(); } };
+    /* 10/12 #1521: daily-game players post their grids on Bluesky; after a share tap, one tap more puts it there (popups are allowed in alldle's frame) */
+    try { var r = $('shsoc'); if (!r) { r = document.createElement('div'); r.id = 'shsoc'; r.style.cssText = 'display:flex;gap:7px;justify-content:center;max-width:340px;margin:7px auto 0;font-size:12px;font-weight:700;letter-spacing:.06em'; b.insertAdjacentElement('afterend', r); }
+      var st = 'flex:1;text-align:center;padding:9px 6px;border-radius:12px;text-decoration:none;', uf = function (f) { return u.replace('from=dare', 'from=' + f); };
+      r.innerHTML = '<a target="_blank" rel="noopener" style="' + st + 'color:#7cc4ff;border:1px solid rgba(124,196,255,.55);background:rgba(17,133,254,.12)">🦋 POST ON BLUESKY</a><a target="_blank" rel="noopener" style="' + st + 'color:#ddd;border:1px solid rgba(220,220,220,.4);background:rgba(255,255,255,.05)">𝕏 POST</a>';
+      r.firstChild.id = 'shbsky'; r.firstChild.href = 'https://bsky.app/intent/compose?text=' + encodeURIComponent(txt + '\n' + uf('share-bsky'));
+      r.lastChild.href = 'https://x.com/intent/post?text=' + encodeURIComponent(txt) + '&url=' + encodeURIComponent(uf('share-x'));
+      [['bsky', r.firstChild], ['x', r.lastChild]].forEach(function (p) { ['pointerdown', 'touchstart', 'mousedown'].forEach(function (e) { p[1].addEventListener(e, function (ev) { ev.stopPropagation(); }); }); p[1].addEventListener('click', function (ev) { ev.stopPropagation(); try { if (typeof window.afsa === 'function') window.afsa('event', 'share_social', { ride: 'range', to: p[0] }); } catch (e) {} }); });
+    } catch (e) { /* copy still works */ }
     if (shareOk) { navigator.share({ text: txt, url: u }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); }
     else copy();
   });
@@ -550,7 +558,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var tl = function () { return parseInt(((document.getElementById('time') || {}).textContent || ''), 10); };
   /* 9/12 #986: 10 of 46 quits leave at 60 s left with no hit: countdown, loading or controls? shots = ammo drops seen, el = seconds since the round began */
   var shots = 0, pt = 0, lastAmmo = null, pm = '';
-  setInterval(function () { var m = document.body.dataset.mode; if (m === 'play' && pm !== 'play' && pm !== 'paused') { shots = 0; pt = Date.now(); lastAmmo = null; } pm = m; if (m !== 'play') return; var a = parseInt(((document.getElementById('ammo') || {}).textContent || ''), 10); if (!isNaN(a)) { if (lastAmmo !== null && a < lastAmmo) shots += lastAmmo - a; lastAmmo = a; } }, 100);
+  setInterval(function () { var m = document.body.dataset.mode; if (m === 'play' && pm !== 'play' && pm !== 'paused') { try { var so = document.getElementById('shsoc'); if (so) so.remove(); } catch (e) {} /* 10/12 #1521 */ shots = 0; pt = Date.now(); lastAmmo = null; } pm = m; if (m !== 'play') return; var a = parseInt(((document.getElementById('ammo') || {}).textContent || ''), 10); if (!isNaN(a)) { if (lastAmmo !== null && a < lastAmmo) shots += lastAmmo - a; lastAmmo = a; } }, 100);
   var sb = function (n) { return n === 0 ? '0' : n <= 3 ? '1-3' : n <= 10 ? '4-10' : n <= 30 ? '11-30' : '31+'; };
   var eb = function (s) { return s < 5 ? '<5' : s < 10 ? '5-9' : s < 20 ? '10-19' : s < 40 ? '20-39' : '40+'; };
   setInterval(function () {
@@ -997,7 +1005,7 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   var shots = 0, last = null, pm = '', shown = false, tmr = 0;
   setInterval(function () {
     var m = document.body.dataset.mode;
-    if (m === 'play' && pm !== 'play' && pm !== 'paused') { shots = 0; last = null; shown = false; }
+    if (m === 'play' && pm !== 'play' && pm !== 'paused') { try { var so = document.getElementById('shsoc'); if (so) so.remove(); } catch (e) {} /* 10/12 #1521 */ shots = 0; last = null; shown = false; }
     pm = m;
     if (m !== 'play') { el.hidden = true; return; }
     var a = parseInt(((document.getElementById('ammo') || {}).textContent || ''), 10);
