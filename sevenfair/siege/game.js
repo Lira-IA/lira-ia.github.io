@@ -766,6 +766,12 @@ function shHud() {
         rc.textContent = 'LAST WAR: ' + (r.winner_slot === s ? 'YOUR CITY WON' : fi >= 0 ? 'YOUR CITY FELL ' + ord : 'YOUR CITY STOOD TO THE END') + ' · ' + p + (p === 1 ? ' PT' : ' PTS') + ' · YOUR TANKS DESTROYED ' + k + (top ? ', THE MOST ON THE ISLAND' : '') + (fi >= 0 ? ' · REBUILT AT ITS HQ: SPEND YOUR CREDITS BEFORE 18:00 UTC' : '');
         rc.hidden = war;
       } else rc.hidden = true; }
+    { /* 10/12 #1576: agents pick whom their tanks drive at ({op:'target'}), people could not: in both wars the winner was the one that aimed at the softest city. Tap to cycle; the softest is suggested */
+      const others = S.f.filter((st) => st && st.alive && st !== mine), sc = (st) => { const x = st.shc || {}; return (st.def.owner === 'house' && SH.M ? SH.M.houseBuild(SH.M.RULES.house_credits).length : (x.buildings || []).length) + 2 * ((x.army && x.army.tanks) || 0); };
+      const soft = others.slice().sort((a, b) => sc(a) - sc(b))[0], cur = Number.isInteger(c.target) ? S.f[c.target] : null;
+      let am = $('aim'); if (!am) { am = document.createElement('a'); am.id = 'aim'; am.href = '#'; am.className = 'note'; am.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; am.addEventListener('click', (e) => { e.preventDefault(); shAim(); }); bar.parentNode.insertBefore(am, bar); }
+      am.textContent = cur && cur.alive ? 'YOUR TANKS AIM AT ' + cur.def.name + (cur === soft ? ' (THE SOFTEST CITY)' : '') + ' · TAP TO CHANGE' : 'YOUR TANKS AIM AT THE NEAREST CITY · TAP TO AIM AT ' + (soft ? soft.def.name + ', THE SOFTEST' : 'ANOTHER');
+      am.hidden = war || d.phase === 'war' || !others.length; SH.aimList = others; SH.aimSoft = soft; SH.aimCur = cur; }
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
     { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
       rm.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('The Siege: spend your credits, war at 18:00 UTC (' + mine.def.name + ')') + '&dates=' + z(t) + '/' + z(e) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent('https://lira-ia.github.io/sevenfair/siege/?from=siege-remind'); rm.hidden = war; }
@@ -778,7 +784,7 @@ function shHud() {
     document.body.classList.add('owner'); /* 10/12: on a phone the owner's notes pushed the island intro over the city list; owners already know it */
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
-    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('tocomet')) $('tocomet').hidden = true; document.body.classList.remove('owner'); if ($('keep')) $('keep').hidden = true;
+    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('tocomet')) $('tocomet').hidden = true; if ($('aim')) $('aim').hidden = true; document.body.classList.remove('owner'); if ($('keep')) $('keep').hidden = true;
     { /* 9/12: whoever watches without a city can follow a city that is not HOUSE: the bot writes how it did after the war (start=siege_NAME) */
       const fc = !SH.mine ? S.f.find((st) => st && st.def && st.def.owner && st.def.owner !== 'house' && /^[A-Z0-9 \-]{3,16}$/.test(String(st.def.name || '').toUpperCase())) : null;
       let fl = $('tgfollow'); if (fc && !fl) { fl = document.createElement('a'); fl.id = 'tgfollow'; fl.target = '_blank'; fl.rel = 'noopener'; fl.className = 'note'; fl.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; fl.addEventListener('click', () => EV('siege_tgfollow', {})); bar.parentNode.insertBefore(fl, bar); }
@@ -856,6 +862,14 @@ async function shBuild(kind) {
     if (!out || !out.ok) { say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase()); if (out && /key/.test(out.reason || '')) { localStorage.removeItem(LSK); SH.mine = null; } }
     else { if (!evOnce['s' + kind]) { evOnce['s' + kind] = 1; EV('siege_shared_build', { what: kind }); } await shLoad(); if (NR) shSoon(); }
   } catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
+}
+async function shAim() { /* 10/12 #1576 */
+  if (!SH.mine || SH.busy || SH.war) return; const L = SH.aimList || []; if (!L.length) return;
+  const cur = SH.aimCur, nx = !cur || !L.includes(cur) ? (SH.aimSoft || L[0]) : L[(L.indexOf(cur) + 1) % L.length];
+  SH.busy = true; shHud(); say(NR ? 'SENT · YOUR TANKS TURN IN ABOUT A MINUTE' : 'AIMING…');
+  try { const out = await api({ op: 'target', key: SH.mine.key, slot: nx.slot }); if (!out || !out.ok) say(((out && (out.say || out.reason)) || 'NOT NOW').toUpperCase());
+    else { if (SH.mine.slot != null && S.f[SH.mine.slot] && S.f[SH.mine.slot].shc) S.f[SH.mine.slot].shc.target = nx.slot; EV('siege_aim', { soft: nx === SH.aimSoft ? 1 : 0 }); say('AT 18:00 UTC YOUR TANKS DRIVE AT ' + nx.def.name); if (NR) shSoon(); else shLoad().catch(() => {}); } }
+  catch (e) { say('THE ISLAND DID NOT ANSWER'); } finally { SH.busy = false; shHud(); }
 }
 function shSoon() { for (const ms of [15000, 35000]) setTimeout(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); }, ms); }
 function shCam() { const s = SH.mine && SH.mine.island === SH.island ? SH.mine.slot : null; if (s == null) { cam.tx = 0; cam.tz = 0; cam.dist = MOBILE ? 1250 : 950; cam.pitch = MOBILE ? 0.95 : 0.75; return; } const F = FACTIONS[s]; cam.tx = F.x * (MOBILE ? 0.85 : 0.55); cam.tz = F.z * (MOBILE ? 0.85 : 0.55); cam.px = F.x + 37.5 * Math.sign(-F.x || 1); cam.pz = F.z + 122 * Math.sign(-F.z || 1); cam.dist = MOBILE ? 620 : 520; }
