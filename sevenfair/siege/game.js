@@ -766,9 +766,10 @@ function shHud() {
     { /* 10/12 #1525: people who come back for their city do not count as returning players (only Comet/Range rides do). Today's Comet track, one minute, sits next to the city */
       let ck = $('tocomet'); if (!ck) { ck = document.createElement('a'); ck.id = 'tocomet'; ck.target = '_blank'; ck.rel = 'noopener'; ck.className = 'note'; ck.href = '/sevenfair/comet/?from=siege-owner'; ck.style.cssText = 'display:block;color:var(--cyan,#5ef);pointer-events:auto;text-decoration:underline'; ck.textContent = "WHILE IT BUILDS: TODAY'S COMET TRACK · 1 MIN"; ck.addEventListener('click', () => EV('siege_tocomet', {})); bar.parentNode.insertBefore(ck, bar); }
       ck.hidden = war; }
+    document.body.classList.add('owner'); /* 10/12: on a phone the owner's notes pushed the island intro over the city list; owners already know it */
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
-    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('tocomet')) $('tocomet').hidden = true; if ($('keep')) $('keep').hidden = true;
+    bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('tocomet')) $('tocomet').hidden = true; document.body.classList.remove('owner'); if ($('keep')) $('keep').hidden = true;
     { /* 9/12: whoever watches without a city can follow a city that is not HOUSE: the bot writes how it did after the war (start=siege_NAME) */
       const fc = !SH.mine ? S.f.find((st) => st && st.def && st.def.owner && st.def.owner !== 'house' && /^[A-Z0-9 \-]{3,16}$/.test(String(st.def.name || '').toUpperCase())) : null;
       let fl = $('tgfollow'); if (fc && !fl) { fl = document.createElement('a'); fl.id = 'tgfollow'; fl.target = '_blank'; fl.rel = 'noopener'; fl.className = 'note'; fl.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; fl.addEventListener('click', () => EV('siege_tgfollow', {})); bar.parentNode.insertBefore(fl, bar); }

@@ -78,6 +78,7 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
   .brand h1 { font-size: 17px; } #sides li { grid-template-columns: 9px 92px 34px auto; font-size: 10.5px; } #sides { padding: 6px 9px; gap: 3px; }
   button { padding: 8px 8px; font-size: 11px; } .note { font-size: 10px; letter-spacing: .02em; }
 }
+@media (max-width: 640px) { body.owner .hudbottom > p.note:first-of-type { display: none !important; } }
 </style>
 <script>window.afsStrip=function(e,n){var u=String(n.u),m=/[?&]from=([A-Za-z0-9_-]{1,24})/.exec(u);n.u=u.split(/[?#]/)[0]+(m?'?utm_source='+m[1]:'');return n}</script><script defer src="https://analytics.agentfirststack.com/s.js" data-site="site_zsgh6by2z2qgp3cf" data-before-send="afsStrip"></script>
 <meta property="og:url" content="https://lira-ia.github.io/sevenfair/siege/"><script defer src="/js/human.js"></script></head><body>
@@ -151,5 +152,5 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script>/* 9/12 #1321: the Siege had no error telemetry; one siege_fail per page, own scripts only */(function(){var sent=0;function send(m){if(sent)return;sent=1;var n=0;(function t(){if(typeof window.afsa==='function'){try{window.afsa('event','siege_fail',{m:String(m).slice(0,60)})}catch(e){}}else if(n++<20)setTimeout(t,500)})()}window.addEventListener('error',function(e){var f=String(e.filename||'');if(f&&f.indexOf(location.host)<0)return;send((e.message||'error')+' @'+f.split('/').pop().split('?')[0]+':'+(e.lineno||0))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('rej '+(r&&r.message||r))})})()</script>
-<script type="module" src="./game.js?v=90"></script>
+<script type="module" src="./game.js?v=91"></script>
 </body></html>
