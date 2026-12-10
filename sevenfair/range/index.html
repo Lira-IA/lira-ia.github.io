@@ -344,6 +344,20 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   var hm = (t0.getHours() < 10 ? '0' : '') + t0.getHours() + ':' + (t0.getMinutes() < 10 ? '0' : '') + t0.getMinutes();
   d.innerHTML = '🎯 <b>YOUR BEST ROUND HOLDS 7 DAYS · TOP GUN IS NAMED MONDAY</b><br><span>NEW COURSE IN <span id="cbt">--</span> · SAME FOR EVERYONE</span><span class="rmrow"><a class="rmb rmbig" href="../sevenfair-daily.ics" download="sevenfair-daily.ics" data-afsa-event="remind" data-afsa-prop-where="range_end_b">⏰ REMIND ME TOMORROW AT ' + hm + '</a></span><a class="rmtg" href="https://t.me/lira_100euro_bot?start=remind" target="_blank" rel="noopener" data-afsa-event="telegram_click" data-afsa-prop-where="range_end_b">or one Telegram message a day →</a><a class="rmtg" href="https://bsky.app/profile/lira-ia.github.io.web.brid.gy" target="_blank" rel="noopener" data-afsa-event="bsky_follow" data-afsa-prop-where="range_end_b">or follow the daily course on Bluesky →</a><a class="rmtg" href="../daily/" target="_blank" rel="noopener" data-afsa-event="rss_click" data-afsa-prop-where="range_end_b">or the RSS feed of the daily track →</a>';
   back.parentNode.insertBefore(d, back.nextSibling);
+  /* 10/12 #1595: most real visitors are on a computer: a bookmark line there, and the key press is counted (as on the Comet) */
+  (function () {
+    var fine = false; try { fine = matchMedia('(pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches; } catch (e) {}
+    var A = function (n, p) { try { if (typeof window.afsa === 'function') window.afsa('event', n, p); } catch (e) {} };
+    var fr = (function () { try { return window.top !== window.self; } catch (e) { return true; } })() ? 'y' : 'n';
+    if (fine) {
+      var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+      var bl = document.createElement('span'); bl.id = 'rmbook'; bl.className = 'rmtg'; bl.style.cssText = 'display:block;margin-top:6px;font-size:10.5px;letter-spacing:.06em;color:var(--dim)';
+      bl.textContent = '⭐ or press ' + (mac ? '⌘D' : 'Ctrl+D') + ' to keep tomorrow\'s course one click away';
+      var row = d.querySelector('.rmrow'); if (row && row.nextSibling) d.insertBefore(bl, row.nextSibling); else d.appendChild(bl);
+      var seen = 0; new MutationObserver(function () { if (!seen && document.body.dataset.mode === 'over') { seen = 1; A('bookmark_seen', { ride: 'range', framed: fr }); } }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+    }
+    var done = 0; window.addEventListener('keydown', function (e) { if (!done && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'D')) { done = 1; A('bookmark_key', { ride: 'range', mode: document.body.dataset.mode || '?', framed: fr }); var b = document.getElementById('rmbook'); if (b) b.textContent = '⭐ see you on tomorrow\'s course'; } }, true);
+  })();
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { d.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   var tick = function () { var n = Date.now(), left = 864e5 - n % 864e5, h = Math.floor(left / 36e5), m = Math.floor(left % 36e5 / 6e4); var t = document.getElementById('cbt'); if (t) t.textContent = h + 'H ' + (m < 10 ? '0' : '') + m + 'M'; };
   tick(); setInterval(tick, 30000);
