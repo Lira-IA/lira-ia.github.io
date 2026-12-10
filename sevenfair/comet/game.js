@@ -1018,7 +1018,7 @@ $('share').addEventListener('click', (e) => {
   const sc = Math.max(R ? R.score() : 0, myDays()[rideDay] || 0), base = CFG.url || (location.origin + location.pathname);
   const url = base + '?from=share&c=' + sc + '&n=' + encodeURIComponent(riderName) + '&d=' + rideDay;
   let text = '☄️ The Comet #' + trackNo(rideDay) + ' · ' + fmt(sc) + ' pts' + (you && you.rank ? ' · #' + fmt(you.rank) + '/' + fmt(you.of) + ' this week' : '') + ' · 🔥' + Math.max(1, streakTo(rideDay));
-  try { if (R && !R.demo && R.score() === sc) { const m = Math.floor(R.s / S.U); text += '\n' + '🟪'.repeat(Math.min(15, Math.floor(m / 200))) + (R.dead ? '💥' : '') + ' ' + fmt(m) + ' m · ⭐' + R.stars + ' · ×' + R.best_mult; } } catch (err) { /* the first line is enough */ } // 27/11: a run you can paste, like a Wordle grid
+  try { if (R && !R.demo && R.score() === sc) { const m = Math.floor(R.s / S.U); text += '\n' + '🟪'.repeat(Math.max(1, Math.min(15, Math.floor(m / 200)))) + (R.dead ? '💥' : '') + ' ' + fmt(m) + ' m · ⭐' + R.stars + ' · ×' + R.best_mult; } } catch (err) { /* the first line is enough */ } // 27/11: a run you can paste, like a Wordle grid
   if (dare && dare.day === rideDay && sc > dare.score) text = dare.name + ', I beat your ' + fmt(dare.score) + ' 😎\n' + text; // 29/11: the reply to a dare
   text += '\nSame track for everyone today. Beat me 👇'; // 29/11
   const done = (msg, ms) => { const b = $('share'); b.textContent = msg; setTimeout(shareLabel, ms || 1800); };
