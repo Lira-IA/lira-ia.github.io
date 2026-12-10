@@ -733,6 +733,7 @@ function shHud() {
   const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
   $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
   $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(SH.wt || S.t)) : fmtT(left);
+  if (!war && d.phase !== 'war' && d.war_at && Date.parse(d.war_at) <= Date.now()) { $('phase').textContent = 'THE WAR IS ON · REPLAY HERE BY'; $('clock').textContent = '18:30 UTC'; } /* 10/12 #1490: from 18:00 until the war reaches this page the header read 'TRUCE · WAR IN 0:00'; the page plays the war by itself when it arrives (45 s poll) */
   if (!war && d.phase === 'war') { const n = new Date(); $('phase').textContent = 'NEW ROUND IN'; $('clock').textContent = fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000); }
   /* 9/12 #1095: an island where every city is HOUSE has no war at 18:00 (islands open only when someone takes a city): say so instead of counting down */
   /* 9/12 #1112 (boymoder on 1F916): after 18:00 with no city taken, say plainly that there is no round today, so whoever comes back knows they missed nothing */
