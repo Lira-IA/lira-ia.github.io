@@ -579,6 +579,7 @@ function hud() {
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.name}${st.def.id > 0 && GOV[st.def.id - 1] ? '<small style="font-weight:400;opacity:.75"> · ' + escH(GOV[st.def.id - 1].replace(/^(RIDER|SHOOTER)-/, '')) + '</small>' : ''}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0), 0)} bld · ${st.units || 0} tank${(st.units || 0) === 1 ? '' : 's'}</em></li>`).join('');
   const you = S.f[0]; $('credits').textContent = Math.floor(you.credits); $('income').textContent = '+' + (you.income || 6).toFixed(0) + '/s · ' + (you.units || 0) + '/' + (you.cap || 6) + ' tanks';
   for (const k of ['house', 'plant', 'factory', 'turret']) { const bt = $('b-' + k), off = !you.alive || !!S.over || you.credits < KIND[k].cost; bt.disabled = false; bt.classList.toggle('dis', off); bt.setAttribute('aria-disabled', off ? 'true' : 'false'); } /* v49 #853: a disabled button swallows the tap; now it answers why */
+  try { document.body.classList.toggle('inwar', S.phase === 'war' && !S.over); } catch (e) { /* 11/12 #1688 */ }
   { const wn = $('warnow'); if (wn) { let on = false; try { on = SH.on; } catch (e) { /* before SH */ } wn.hidden = on || S.over || S.ff || !(S.phase === 'build' || S.phase === 'war'); const lb = S.phase === 'war' ? 'SKIP ▶▶' : 'WAR NOW'; if (wn.textContent !== lb) wn.textContent = lb; } } /* 8/12 v38: during the preview war WAR NOW becomes SKIP (today's alldle visitor pressed WAR NOW and left before the end card) */
   $('auto').textContent = you.auto ? 'AUTOPILOT ON' : 'AUTOPILOT OFF'; $('auto').setAttribute('aria-pressed', you.auto);
   endCard(!!S.over);
@@ -729,7 +730,7 @@ function shSim(dt) {
 }
 const fmtT = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + ':' + String(s % 60).padStart(2, '0'); };
 function shHud() {
-  endCard(!!(SH.war && SH.done)); { const wn = $('warnow'); if (wn) { const sk = !!(SH.war && !SH.done && SH.spd < 8); wn.hidden = !sk; if (sk && wn.textContent !== 'SKIP ▶▶') wn.textContent = 'SKIP ▶▶'; } } /* 9/12 v82: the shared replay lasts ~190 s at 1x and the end card (Comet track, take a city) comes after it: SKIP plays it at 10x */
+  endCard(!!(SH.war && SH.done)); try { document.body.classList.toggle('inwar', !!(SH.war && !SH.done)); } catch (e) { /* 11/12 #1688 */ } { const wn = $('warnow'); if (wn) { const sk = !!(SH.war && !SH.done && SH.spd < 8); wn.hidden = !sk; if (sk && wn.textContent !== 'SKIP ▶▶') wn.textContent = 'SKIP ▶▶'; } } /* 9/12 v82: the shared replay lasts ~190 s at 1x and the end card (Comet track, take a city) comes after it: SKIP plays it at 10x */
   const d = SH.data || {}, war = !!SH.war, left = d.war_in_s != null ? d.war_in_s - (Date.now() - SH.at) / 1000 : 0;
   $('phase').textContent = war ? (SH.done ? 'WAR · OVER' : 'WAR · REPLAY') : 'TRUCE · WAR IN'; $('phase').parentNode.dataset.war = war && !SH.done ? '1' : '';
   $('clock').textContent = war ? (SH.done ? 'NEXT 00:00' : fmtT(SH.wt || S.t)) : fmtT(left);

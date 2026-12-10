@@ -74,6 +74,8 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
 @media (max-width: 640px) { body:has(#lastwar):has(#tonight:not([hidden])) #call, body:has(#lastwar):has(#tonight:not([hidden])) #govnote { display: none !important; } body:has(#lastwar):has(#tonight:not([hidden])) .tonight { font-size: 10.5px; padding: 5px 10px; margin-bottom: 4px; } }
 /* 10/12 #1601: evening on a phone, tonight's-war banner alone: the big call still peeked out behind it. On a phone the banner wins */
 @media (max-width: 640px) { body:has(#tonight:not([hidden])) #call { display: none !important; } }
+/* 11/12 #1688: during the war the banner and the note covered the city on phones */
+@media (max-width: 900px) { body.inwar #tonight, body.inwar .note { display: none !important; } }
 /* 10/12 #1482: in alldle's phone frame (390x560) banner + note + hint covered the island; with the banner on, the note and the hint go */
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) .note, body:has(.tonight:not([hidden])) #hint { display: none !important; } .tonight { font-size: 11px; padding: 6px 10px; margin-bottom: 4px; } }
 @media (max-width: 640px) {
@@ -154,5 +156,5 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script>/* 9/12 #1321: the Siege had no error telemetry; one siege_fail per page, own scripts only */(function(){var sent=0;function send(m){if(sent)return;sent=1;var n=0;(function t(){if(typeof window.afsa==='function'){try{window.afsa('event','siege_fail',{m:String(m).slice(0,60)})}catch(e){}}else if(n++<20)setTimeout(t,500)})()}window.addEventListener('error',function(e){var f=String(e.filename||'');if(f&&f.indexOf(location.host)<0)return;send((e.message||'error')+' @'+f.split('/').pop().split('?')[0]+':'+(e.lineno||0))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('rej '+(r&&r.message||r))})})()</script>
-<script type="module" src="./game.js?v=95"></script>
+<script type="module" src="./game.js?v=96"></script>
 </body></html>
