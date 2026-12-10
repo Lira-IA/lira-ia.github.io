@@ -1296,8 +1296,10 @@ document.querySelectorAll('#pad button').forEach((b) => b.addEventListener('poin
 padShow();
 stage.addEventListener('contextmenu', (e) => e.preventDefault());
 window.addEventListener('keydown', (e) => {
-  if (e.repeat || e.target === nameEl) return;
+  if (e.target === nameEl) return;
   const k = e.key, a = k === 'ArrowLeft' || k === 'a' || k === 'A' ? 'L' : k === 'ArrowRight' || k === 'd' || k === 'D' ? 'R' : k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' ' ? 'U' : k === 'ArrowDown' || k === 's' || k === 'S' ? 'D' : '';
+  if (e.repeat) { if (mode === 'ride' && a) e.preventDefault(); return; } // 10/12: a held arrow must not scroll the page around the frame
+  if (mode === 'title' && /^Arrow/.test(k)) { ev('title_key', { k: k.slice(5).toLowerCase() }); startRide(); e.preventDefault(); return; } // 10/12: the title shows ← → ↑ ↓; pressing one now starts the ride (before only Enter/Space did)
   if (mode === 'paused') { resume(); e.preventDefault(); return; }
   if ((mode === 'title' || mode === 'result') && (k === 'Enter' || k === ' ')) { startRide(); e.preventDefault(); return; }
   if (mode === 'ride' && a) { auInit(); act(a); learn(a); e.preventDefault(); }
