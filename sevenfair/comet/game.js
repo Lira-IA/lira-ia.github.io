@@ -602,7 +602,7 @@ function showResult() {
   { const bst = Math.max(sc, myDays()[rideDay] || 0), lost = dare && dare.day === rideDay && bst <= dare.score; const ag = $('again'); ag.textContent = 'RIDE AGAIN'; if (endDaily) { document.body.classList.remove('endless'); const td0 = $('endtoday'); if (td0) td0.hidden = true; ag.innerHTML = (TURBO ? 'NEXT: TURBO ×1.5 · TRACK #' : NIGHT ? 'NEXT: NIGHT · TRACK #' : 'NEXT: ENDLESS · TRACK #') + Math.max(1, trackNo(rideDay) - (NIGHT ? 2 : 1)) + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">' + (TURBO ? 'YESTERDAY\'S TRACK, HALF AGAIN AS FAST' : NIGHT ? 'LIGHTS OUT · YOU SEE 50 M AHEAD' : 'PAST TRACKS, ONE AFTER ANOTHER') + '</span>'; } { let er = $('endretry'); if (endDaily && !TURBO) { if (!er) { er = document.createElement('button'); er.id = 'endretry'; er.className = 'disp'; er.style.cssText = 'display:block;width:100%;margin-top:10px;padding:11px 8px;border:2px solid #ffd23f;border-radius:14px;background:transparent;color:#ffd23f;font-size:17px;letter-spacing:.04em;cursor:pointer'; ag.parentNode.insertBefore(er, ag.nextSibling); er.addEventListener('click', (e) => { e.stopPropagation(); if (mode !== 'result') return; ev('endless_retry', { ride_n: ridesDone }); forceToday = true; startRide(); }); } er.hidden = false; er.textContent = '↻ TODAY\'S TRACK AGAIN · BEAT ' + fmt(bst); } else if (er) er.hidden = true; } if (lost) { const sm = document.createElement('span'); sm.style.cssText = 'display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85'; sm.textContent = fmt(dare.score - bst + 1) + ' MORE TO BEAT ' + dare.name; ag.appendChild(sm); } } // 29/11: a lost dare stays on the big button
   if (GAUNT && gDaily && !R.demo) { gDaily = false; const g = gauntState(); if (!g.sc.length) { g.sc.push(Math.round(sc)); store.set('gaunt', g); } const L = gauntList(g.d), ag = $('again'); ag.hidden = false; ag.innerHTML = 'GAUNTLET · NEXT: TRACK #' + L[1] + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:2px;opacity:.85">2 OF 5 · TOTAL SO FAR ' + fmt(g.sc[0]) + '</span>'; ev('ride_end', { sent: 'daily', gauntlet: 1 }); } // 8/12: gauntlet stage 1 is the daily result, with the next stage on the big button
   shareLabel(); // 29/11: the share button is a dare with your number on it (3 shares in 7 days with 'SHARE MY RESULT')
-  week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); installLine(); nameAsk();
+  week(); board(); remindLine(); streakLine(); nextLine(); pushLine(); try { bookmarkLine(); } catch (e) { /* not needed to ride */ } installLine(); nameAsk();
   alldleLine(); lemmyLine();
   setTimeout(askCount, 1500);
   const el = $('result'); el.hidden = false; void el.offsetWidth; el.classList.add('on');
@@ -919,6 +919,18 @@ const standalone = () => { try { return matchMedia('(display-mode: standalone)')
 const FRAMED = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
 const PUSH_ASK = /[?&]push=1/.test(location.search) && !FRAMED;  // 30/11 #402: opened from alldle's frame to switch the ping on
 const b64u = (s) => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+/* 10/12 #1594: 81% of real visitors are on a computer and none took the ping/mail/install. A bookmark is the oldest way back: one line, desktop only, and the key press itself is counted */
+function bookmarkLine() {
+  const r = $('remind'); if (!r || REC) return; let bl = $('rmbook');
+  let fine = false; try { fine = matchMedia('(pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches; } catch (e) { fine = false; }
+  if (!fine || standalone()) { if (bl) bl.hidden = true; return; }
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '');
+  if (!bl) { bl = document.createElement('span'); bl.id = 'rmbook'; bl.className = 'rmtg'; bl.style.cursor = 'default'; const row = r.querySelector('.rmrow'); row && row.nextSibling ? r.insertBefore(bl, row.nextSibling) : r.appendChild(bl); }
+  bl.hidden = false; bl.textContent = '⭐ or press ' + (mac ? '⌘D' : 'Ctrl+D') + ' to keep track #' + (trackNo(today) + 1) + ' one click away';
+  if (bookmarkLine.seen !== ridesDone) { bookmarkLine.seen = ridesDone; ev('bookmark_seen', { framed: FRAMED ? 'y' : 'n' }); }
+}
+window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'd' || e.key === 'D') && !bookmarkKey.done) { bookmarkKey.done = 1; bookmarkKey(); } }, true);
+function bookmarkKey() { ev('bookmark_key', { mode: typeof mode === 'string' ? mode : '?', framed: FRAMED ? 'y' : 'n' }); const bl = $('rmbook'); if (bl && !bl.hidden) bl.textContent = '⭐ see you on track #' + (trackNo(today) + 1) + ' tomorrow'; }
 function rmPushLine(b) { // 2/12 #597: the ping as one line inside the remind box
   const r = $('remind'); let pl = $('rmpush'); if (pl || !r) return pl;
   pl = document.createElement('a'); pl.id = 'rmpush'; pl.className = 'rmtg'; pl.href = '#';
