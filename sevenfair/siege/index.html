@@ -70,6 +70,8 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 body:has(#minecomet) #tonight, body:has(#minecomet) #call { display: none !important; }
 body:has(#minecomet) .note:not([id]) { display: none !important; }
 @media (max-width: 640px), (max-height: 640px) { body:has(#minecomet) .note:not([id]), body:has(#minecomet) #hint { display: none !important; } body:has(#minecomet) .tonight { font-size: 10.5px; padding: 5px 10px; margin-bottom: 4px; } body:has(#minecomet) .hudbottom .note[id] { padding: 3px 8px; margin: 0; } }
+/* 10/12 v89: a stranger on a phone in the morning gets last night's war + tonight's war: the two banners grew up over the cities table and the big call peeked out behind them. Keep both banners, compact; drop the call and the governors' note */
+@media (max-width: 640px) { body:has(#lastwar):has(#tonight:not([hidden])) #call, body:has(#lastwar):has(#tonight:not([hidden])) #govnote { display: none !important; } body:has(#lastwar):has(#tonight:not([hidden])) .tonight { font-size: 10.5px; padding: 5px 10px; margin-bottom: 4px; } }
 /* 10/12 #1482: in alldle's phone frame (390x560) banner + note + hint covered the island; with the banner on, the note and the hint go */
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) .note, body:has(.tonight:not([hidden])) #hint { display: none !important; } .tonight { font-size: 11px; padding: 6px 10px; margin-bottom: 4px; } }
 @media (max-width: 640px) {
