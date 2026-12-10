@@ -470,7 +470,7 @@ function startEndless() {
 function endlessResult() {
   mode = 'result'; ridesDone++; store.set('rides', ridesDone);
   const sc = R.score(), best = store.get(EK, 0) | 0, isBest = sc > best; if (isBest) store.set(EK, sc);
-  if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); if (A && A.completeMode) Promise.resolve(A.completeMode(XM || 'endless', { won: true, score: Math.min(999999, Math.round(sc)), puzzleId: (XM ? XM + '-' : 'comet-') + endTrack })).catch(() => {}); } catch (err) { /* optional */ }
+  if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); if (A && A.completeMode) Promise.resolve(A.completeMode(XM || 'endless', { won: true, score: Math.min(999999, Math.round(sc)), puzzleId: (XM ? XM + '-' : 'comet-') + endTrack, resultGrid: (() => { try { const m = Math.floor(R.s / S.U); return ((XM === 'turbo' ? '⚡' : XM === 'night' ? '🌑' : '♾️') + ' ' + '🟪'.repeat(Math.max(1, Math.min(15, Math.floor(m / 200)))) + (R.dead ? '💥' : '🏁') + '\n📏 ' + m + '  ⭐ ' + (R.stars | 0)).slice(0, 400); } catch (err) { return undefined; } })() /* 10/12: alldle's toast offers 'Copy result': Endless had no grid to copy */ })).catch(() => {}); } catch (err) { /* optional */ }
   document.body.classList.add('endless'); { const td0 = $('endtoday'); if (td0) td0.hidden = false; const er = $('endretry'); if (er) er.hidden = true; }
   $('hud').classList.remove('on');
   $('rtrack').textContent = (TURBO ? 'TURBO ×1.5 · TRACK #' : NIGHT ? 'NIGHT · TRACK #' : 'ENDLESS · PAST TRACK #') + endTrack;
