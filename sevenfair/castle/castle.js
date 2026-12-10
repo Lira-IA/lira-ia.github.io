@@ -267,7 +267,7 @@ function drawNamer() {
   if (st === 'write') {
     $('nmdays').textContent = days; $('nmdl').textContent = days === 1 ? 'day' : 'days'; $('nmeur').textContent = eur(total);
     const today = new Date().toISOString().slice(0, 10), from = (mine && mine.free) || c.free;
-    $('nmwhen').textContent = !from || from <= today ? 'The castle is free: it goes up as soon as it is paid and I have read it.' : 'The castle is taken until then: yours starts on ' + dayStr(from) + '.';
+    $('nmwhen').textContent = !from || from <= today ? 'Nobody holds the castle right now: your text goes up as soon as it is paid and I have read it.' : 'The castle is taken until then: yours starts on ' + dayStr(from) + '.';
   } else if (st === 'pending' && !mine.claimed) {
     $('nmpay').textContent = eur(mine.cents); $('nmcode').textContent = mine.code; $('nmkofi').href = CFG.kofi;
     $('nmsum').textContent = mine.days + (mine.days === 1 ? ' day' : ' days') + ' \u00b7 reserved for 48 hours';
@@ -327,7 +327,7 @@ function info() {
     hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.' + (royal ? '<br>👑 Crowned ' + (royal.since === new Date().toISOString().slice(0, 10) ? 'today' : 'this week') + ': <b>' + cleanName(royal.n) + '</b> · ' + fmt(royal.p) + ' pts' : '') + wk3(),
     court: week.length ? 'The week\'s best five stand in the court' + (n > 5 ? ', out of <b>' + fmt(n) + '</b> riders' : '') + '. Points last 7 days: stop riding and someone takes your place.' : 'The court is empty. The first five riders of the week stand here, by name. Points last 7 days.',
     queen: (royal ? '<b>' + cleanName(royal.n) + '</b> wears the crown this week. ' : 'Nobody has worn the crown yet. ') + 'On Monday it passes to whoever leads: ' + cd + ' to go.',
-    rides: 'Two rides are open: <b>The Comet</b>, a one-thumb run through space, and <b>The Range</b>, a 60-second shooting gallery. A new course for both every day, the same for everyone.',
+    rides: 'Three rides: <b>The Comet</b>, a one-thumb run through space, and <b>The Range</b>, a 60-second shooting gallery, each with a new course every day; and <b>The Siege</b>, an island where cities go to war at 18:00 UTC.',
   };
   $('info').innerHTML = t[station];
 }
