@@ -1091,7 +1091,7 @@ function royalLine() {
   if (me) return '👑 <b>YOU WEAR THE CROWN</b>' + (fresh ? ' · SINCE TODAY' : '') + ' · <a href="../crowns/?from=crown-share" class="crownshare" style="color:#ffd23f;text-decoration:underline;pointer-events:auto;padding:4px 2px">' + (showOff.msg && Date.now() - showOff.msg.t < 9000 ? String(showOff.msg.m).replace(/[&<>"]/g, '') : '📣 SHOW IT OFF') + '</a>';
   if (fresh) return '👑 NEW CROWN TODAY: ' + who + ' WITH <b>' + fmt(r.p) + '</b> PTS';
   const sd = r.since ? new Date(r.since + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toUpperCase() : '';
-  return '👑 CROWN: ' + who + ' · <b>' + fmt(r.p) + '</b> PTS' + (sd ? ' · SINCE ' + sd : '');
+  return '👑 CROWN: ' + who + ' · <b>' + fmt(r.p) + '</b> PTS' + (sd && innerWidth >= 420 ? ' · SINCE ' + sd : '');  // 10/12 #1528: on a phone the date wrapped to its own line
 }
 /* 27/11: the last 72 hours of the week, the crown gets a clock (Monday 00:00 UTC) */
 function crownLeft() {
@@ -1162,7 +1162,7 @@ function titleText() {
   if (bk) {
     const out = [], l = store.get('last', null), ridden = played().indexOf(today) >= 0, y = streakTo(yesterday(today));
     const yd = boardData && boardData.yesterday, yt = yd && yd.day === yesterday(today) && yd.top && yd.top[0];
-    if (yt && yt.p > 0) { const me = yd.top.findIndex((x) => cleanName(x.n) === riderName); out.push('YESTERDAY #' + trackNo(yd.day) + ': <b>' + cleanName(yt.n) + '</b> WON WITH <b>' + fmt(yt.p) + '</b>' + (me > 0 ? ' · YOU CAME <b>#' + (me + 1) + '</b>' : me === 0 ? ' · THAT WAS YOU' : yd.riders > 1 ? ' · ' + fmt(yd.riders) + ' RIDERS' : '')); }
+    if (yt && yt.p > 0) { const me = yd.top.findIndex((x) => cleanName(x.n) === riderName); out.push((innerWidth < 420 ? 'YDAY #' : 'YESTERDAY #') + trackNo(yd.day) + ': <b>' + cleanName(yt.n) + '</b> ' + (innerWidth < 420 ? 'WON' : 'WON WITH') + ' <b>' + fmt(yt.p) + '</b>' + (me > 0 ? ' · YOU CAME <b>#' + (me + 1) + '</b>' : me === 0 ? ' · THAT WAS YOU' : yd.riders > 1 ? ' · ' + fmt(yd.riders) + ' RIDERS' : '')); }
     if (yt && yt.p > 0 && !REC) { const gi = yd.top.slice(0, 3).findIndex((x) => cleanName(x.n) === riderName); if (gi >= 0) { out.unshift('⚔ YOU WERE <b>#' + (gi + 1) + '</b> YESTERDAY · TODAY YOU GOVERN A CITY ON <a class="govtoday" href="../siege/?from=comet-gov-today" style="color:#ffd23f;pointer-events:auto">THE SIEGE →</a>'); if (!titleText.gv) { titleText.gv = 1; ev('govtoday_seen', { rank: gi + 1 }); } } }  // 8/12 #759: yesterday's podium governs a Siege city today: tell them when they come back
     const back = played().some((d) => d < today);
     if (back && !ridden) { const c = todayVsYesterday(); if (c) out.push(c); }
