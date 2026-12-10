@@ -1483,3 +1483,6 @@ window.__comet = { S, get ride() { return R; }, get mode() { return mode; }, sta
   const upd = () => { if (sc) sc.classList.toggle('more', sc.scrollHeight - sc.scrollTop - sc.clientHeight > 24); };
   if (sc) { sc.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd); setInterval(() => { if (mode === 'result') upd(); }, 700); }
   if (h && sc) h.addEventListener('click', (e) => { e.stopPropagation(); ev('morehint_click', {}); const w = document.querySelector('#result .week'); sc.scrollTo({ top: w ? w.offsetTop - sc.offsetTop - 8 : sc.scrollHeight, behavior: 'smooth' }); }); }
+
+/* 10/12 #1628: a tap on TAP TO RIDE before this file ran (inside a frame it loads after the page) is kept by index.html and played now */
+window.__cgready = 1; { const gb = $('go'); if (gb && gb.textContent.indexOf('GET READY') === 0) gb.textContent = fine ? 'PRESS SPACE' : 'TAP TO RIDE'; } if (window.__cgo && mode === 'title') { window.__cgo = 0; ev('comet_pending_go', {}); setTimeout(() => { if (mode === 'title') startRide(); }, 0); }
