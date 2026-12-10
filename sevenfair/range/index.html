@@ -1034,6 +1034,7 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   var prev = null, done = false, tmr = 0;
   setInterval(function () {
     var m = document.body.dataset.mode, R = window.__range, tl = R && typeof R.timeLeft === 'number' ? R.timeLeft : null;
+    if (tl === null) { var tx = parseInt(((document.getElementById('time') || {}).textContent || ''), 10); if (!isNaN(tx)) tl = tx; } /* 10/12 #1534: window.__range exists only in test builds, so real players never got this cue (final20_seen 0 in 7 days with 20 range_half); read the HUD clock */
     if (m !== 'play' || tl === null) { if (m !== 'play') { el.hidden = true; if (m === 'title' || m === 'over') { done = false; prev = null; } } return; }
     var lim = 60; try { lim = R.R && R.R.limit ? R.R.limit() / 1000 : 60; } catch (e) {}
     var k = document.getElementById('count'); if (k && !k.hidden && getComputedStyle(k).display !== 'none' && /\d/.test(k.textContent)) { prev = tl; return; }
