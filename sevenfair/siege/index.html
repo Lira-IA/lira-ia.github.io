@@ -68,7 +68,7 @@ button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) #call { display: none !important; } }
 /* 10/12 #1485: an owner after the reset got 3 banners + note + big call stacked over the header on a phone; keep last night's war + the Comet line */
 body:has(#minecomet) #tonight, body:has(#minecomet) #call { display: none !important; }
-@media (max-width: 640px), (max-height: 640px) { body:has(#minecomet) .note, body:has(#minecomet) #hint { display: none !important; } }
+@media (max-width: 640px), (max-height: 640px) { body:has(#minecomet) .note:not([id]), body:has(#minecomet) #hint { display: none !important; } body:has(#minecomet) .tonight { font-size: 10.5px; padding: 5px 10px; margin-bottom: 4px; } body:has(#minecomet) .hudbottom .note[id] { padding: 3px 8px; margin: 0; } }
 /* 10/12 #1482: in alldle's phone frame (390x560) banner + note + hint covered the island; with the banner on, the note and the hint go */
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) .note, body:has(.tonight:not([hidden])) #hint { display: none !important; } .tonight { font-size: 11px; padding: 6px 10px; margin-bottom: 4px; } }
 @media (max-width: 640px) {
