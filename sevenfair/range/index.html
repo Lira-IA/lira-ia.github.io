@@ -895,7 +895,8 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
   if ((window.innerHeight > 620 && !em) || !anchor) return;
   row.id = 'rmquick'; var w = document.createElement('div'); w.id = 'comeback-q'; w.appendChild(row);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
-  anchor.parentNode.insertBefore(w, anchor.nextSibling);
+  var up = inA && anchor.id === 'again' && window.innerHeight <= 560; /* 10/12 #1623: in alldle's short frame (478-510 px) alldle's 'solved' toast covers the bottom ~110 px: on a phone REMIND sat under it. There it goes above AGAIN */
+  anchor.parentNode.insertBefore(w, up ? anchor : anchor.nextSibling); if (up) w.style.margin = '0 auto 8px';
 })();
 </script>
 <script>/* 30/11 #372: under START, the same rider and score written three times (week best, last week's top gun, yesterday) reads as clutter: keep the top gun line, hide yesterday when it only repeats it */
