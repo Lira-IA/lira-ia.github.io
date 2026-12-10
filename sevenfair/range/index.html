@@ -1045,4 +1045,16 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   }, 200);
 })();
 </script>
+<style id="r1533">#over.r1533g, #over.r1533g * { pointer-events: none !important; }</style>
+<script>/* Lira 10/12 #1533: a player still tapping targets when the clock hits 0 tapped straight through the end screen (test from a phone: bounced to The Comet). The end screen ignores taps for 900 ms after it appears. */
+(function () {
+  var ov = document.getElementById('over'); if (!ov || !window.MutationObserver) return;
+  var last = document.body.dataset.mode, t = 0;
+  new MutationObserver(function () {
+    var m = document.body.dataset.mode; if (m === last) return; var was = last; last = m;
+    if (m === 'over' && was === 'play') { ov.classList.add('r1533g'); clearTimeout(t); t = setTimeout(function () { ov.classList.remove('r1533g'); }, 900); }
+    else if (m !== 'over') ov.classList.remove('r1533g');
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 </body></html>
