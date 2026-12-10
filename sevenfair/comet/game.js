@@ -393,6 +393,7 @@ function newRide(seed, demo) {
   bufU = 0; lastScore = -1; lastMult = 1; lastStars = -1; ghP = null; ghOn = false; ghRec = []; ghLast = -1; ghPrev = ''; { const e = $('ghost'); if (e) e.hidden = true; } cart.visible = true; railTarget.setHex(MULT_COL[0]);
 }
 function startRide() {
+  { const o = document.getElementById('shsoc'); if (o) o.remove(); } // 10/12 #1521: the Bluesky/X row belongs to the last result
   auInit();
   today = dayOf(Date.now()); rideDay = today;
   gDaily = false; if (GAUNT) { if (gauntState().sc.length) return startGauntlet(); gDaily = true; }
@@ -1021,6 +1022,16 @@ $('share').addEventListener('click', (e) => {
   if (dare && dare.day === rideDay && sc > dare.score) text = dare.name + ', I beat your ' + fmt(dare.score) + ' 😎\n' + text; // 29/11: the reply to a dare
   text += '\nSame track for everyone today. Beat me 👇'; // 29/11
   const done = (msg, ms) => { const b = $('share'); b.textContent = msg; setTimeout(shareLabel, ms || 1800); };
+  /* 10/12 #1521: daily-game players post their grids on Bluesky; after a share tap, one tap more puts it there (popups are allowed in alldle's frame) */
+  const soc = () => { try { let r = $('shsoc'); if (!r) { r = document.createElement('div'); r.id = 'shsoc'; r.style.cssText = 'display:flex;gap:7px;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.06em'; $('share').insertAdjacentElement('afterend', r); }
+    const u = (f) => url.replace('from=share', 'from=' + f), st = 'flex:1;text-align:center;padding:9px 6px;border-radius:12px;text-decoration:none;';
+    r.innerHTML = '<a id="shbsky" target="_blank" rel="noopener" style="' + st + 'color:#7cc4ff;border:1px solid rgba(124,196,255,.55);background:rgba(17,133,254,.12)">🦋 POST ON BLUESKY</a><a id="shx" target="_blank" rel="noopener" style="' + st + 'color:#ddd;border:1px solid rgba(220,220,220,.4);background:rgba(255,255,255,.05)">𝕏 POST</a>';
+    r.firstChild.href = 'https://bsky.app/intent/compose?text=' + encodeURIComponent(text + '\n' + u('share-bsky'));
+    r.lastChild.href = 'https://x.com/intent/post?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(u('share-x'));
+    r.firstChild.addEventListener('click', (e) => { e.stopPropagation(); ev('share_social', { to: 'bsky', framed: IN_ALLDLE ? 'y' : 'n' }); });
+    r.lastChild.addEventListener('click', (e) => { e.stopPropagation(); ev('share_social', { to: 'x', framed: IN_ALLDLE ? 'y' : 'n' }); });
+  } catch (err) { /* sharing still works by copy */ } };
+  soc();
   const copy = () => { ev('share_click', { method: 'copy', ride_n: ridesDone }); try { navigator.clipboard.writeText(text + '\n' + url).then(() => done('LINK COPIED · SEND IT TO A FRIEND'), () => fallback(text + '\n' + url)); } catch (err) { fallback(text + '\n' + url); } };
   /* 8/12 #773: inside alldle's iframe the clipboard API is refused and the link sat on the button for 9 s, where nobody can copy it. Try the old copy, else show the dare in a box, already selected. */
   const fallback = (all) => { let ok = false; const ta = document.createElement('textarea'); ta.value = all; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'; document.body.appendChild(ta); try { ta.select(); ok = document.execCommand('copy'); } catch (e) { ok = false; } ta.remove(); ev('share_fallback', { ok: ok ? 'y' : 'n', framed: IN_ALLDLE ? 'y' : 'n' }); if (ok) { done('LINK COPIED · SEND IT TO A FRIEND'); return; } let bx = $('darebox'); if (!bx) { bx = document.createElement('div'); bx.id = 'darebox'; bx.style.cssText = 'margin:8px auto 0;max-width:30em;text-align:center;font-size:10.5px;letter-spacing:.08em;font-weight:700;color:#ffd34d'; bx.innerHTML = '<div>COPY THIS AND SEND IT TO A FRIEND</div><textarea readonly rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;font:12px/1.35 monospace;color:#fff;background:#140a26;border:1px solid #ffd34d;border-radius:8px;padding:8px;resize:none"></textarea>'; $('share').insertAdjacentElement('afterend', bx); } const t2 = bx.querySelector('textarea'); t2.value = all; bx.hidden = false; try { t2.focus(); t2.select(); t2.setSelectionRange(0, all.length); } catch (e) {} done('⚔️ YOUR DARE IS BELOW · COPY IT', 6000); };
