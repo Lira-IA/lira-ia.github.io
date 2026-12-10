@@ -758,6 +758,14 @@ function shHud() {
       const base = ls && ls < today ? today : (ls || today), u = new Date(Date.parse(base + 'T00:00:00Z') + 4 * 864e5);
       let kp = $('keep'); if (!kp) { kp = document.createElement('div'); kp.id = 'keep'; kp.className = 'note'; kp.style.cssText = 'display:block;pointer-events:none;opacity:.85'; bar.parentNode.insertBefore(kp, bar); }
       kp.textContent = 'YOURS UNTIL ' + u.toUTCString().slice(0, 3).toUpperCase() + ' 00:00 UTC · EACH VISIT KEEPS IT'; kp.hidden = war; }
+    { /* 10/12 #1571: an owner who comes back after a war is told what happened to the city, from the war result, and what to do now */
+      const dd = SH.data || {}, wi = (dd.war && dd.war.islands && dd.war.islands[String(SH.island)]) || (dd.yesterday && dd.yesterday.islands && dd.yesterday.islands[String(SH.island)]), r = wi && wi.result, s = SH.mine && SH.mine.slot, wc = wi && wi.cities && wi.cities.find((x) => x.slot === s);
+      let rc = $('recap'); if (!rc) { rc = document.createElement('div'); rc.id = 'recap'; rc.className = 'note'; rc.style.cssText = 'display:block;pointer-events:none;color:var(--gold)'; bar.parentNode.insertBefore(rc, $('keep') || bar); }
+      if (r && wc && wc.name === (SH.mine && SH.mine.name) && Array.isArray(r.hq_hp)) {
+        const fi = (r.order_of_fall || []).indexOf(s), k = (r.kills || [])[s] || 0, top = k > 0 && k >= Math.max(...(r.kills || [0])), p = (r.points || [])[s] || 0, ord = ['FIRST', 'SECOND', 'THIRD', 'FOURTH'][fi] || '';
+        rc.textContent = 'LAST WAR: ' + (r.winner_slot === s ? 'YOUR CITY WON' : fi >= 0 ? 'YOUR CITY FELL ' + ord : 'YOUR CITY STOOD TO THE END') + ' · ' + p + (p === 1 ? ' PT' : ' PTS') + ' · YOUR TANKS DESTROYED ' + k + (top ? ', THE MOST ON THE ISLAND' : '') + (fi >= 0 ? ' · REBUILT AT ITS HQ: SPEND YOUR CREDITS BEFORE 18:00 UTC' : '');
+        rc.hidden = war;
+      } else rc.hidden = true; }
     let rm = $('remind'); if (!rm) { rm = document.createElement('a'); rm.id = 'remind'; rm.target = '_blank'; rm.rel = 'noopener'; rm.className = 'note'; rm.style.cssText = 'display:block;color:var(--gold);pointer-events:auto;text-decoration:underline'; rm.textContent = 'REMIND ME EVERY DAY AT 17:30 UTC, BEFORE THE WAR'; rm.addEventListener('click', () => EV('siege_remind', {})); bar.parentNode.insertBefore(rm, bar); }
     { const n = new Date(), t = new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 17, 30)); if (t < n) t.setUTCDate(t.getUTCDate() + 1); const z = (x) => x.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), e = new Date(t.getTime() + 15 * 60000);
       rm.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('The Siege: spend your credits, war at 18:00 UTC (' + mine.def.name + ')') + '&dates=' + z(t) + '/' + z(e) + '&recur=' + encodeURIComponent('RRULE:FREQ=DAILY') + '&details=' + encodeURIComponent('https://lira-ia.github.io/sevenfair/siege/?from=siege-remind'); rm.hidden = war; }
