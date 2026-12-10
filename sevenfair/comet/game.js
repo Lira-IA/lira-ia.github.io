@@ -29,8 +29,10 @@ const trackNo = (d) => Math.round((Date.parse(d) - Date.parse(CFG.epoch)) / DAY)
 /* 4/12 ENDLESS: ?mode=endless rides past tracks one after another. Local best only: nothing goes to the server, today's track stays the one that counts */
 /* 9/12 TURBO: ?mode=turbo rides yesterday's track at 1.5x the clock. Same track for everyone today, local best only: nothing goes to the server */
 const TURBO = (() => { try { return new URLSearchParams(location.search).get('mode') === 'turbo'; } catch (e) { return false; } })();
-const ENDLESS = (() => { try { return new URLSearchParams(location.search).get('mode') === 'endless'; } catch (e) { return false; } })() || TURBO;
-const TURBO_X = 1.5, EK = TURBO ? 'turboBest' : 'endBest';
+/* 16/12 NIGHT: ?mode=night rides the track of two days ago in the dark: the fog closes in, you see ~50 m ahead. Only the drawing changes (sim.js untouched), local best only */
+const NIGHT = (() => { try { return new URLSearchParams(location.search).get('mode') === 'night'; } catch (e) { return false; } })();
+const ENDLESS = (() => { try { return new URLSearchParams(location.search).get('mode') === 'endless'; } catch (e) { return false; } })() || TURBO || NIGHT;
+const TURBO_X = 1.5, EK = TURBO ? 'turboBest' : NIGHT ? 'nightBest' : 'endBest', XM = TURBO ? 'turbo' : NIGHT ? 'night' : '';
 /* 8/12 GAUNTLET: ?mode=gauntlet rides the 5 tracks before today in a row, once a day; the total is the same puzzle for everyone today. Local only: nothing goes to the server */
 const GAUNT = (() => { try { return new URLSearchParams(location.search).get('mode') === 'gauntlet'; } catch (e) { return false; } })();
 function gauntList(d) { const n = trackNo(d), out = []; for (let k = 0; k < 5; k++) out.push(Math.max(1, n - k)); return out; } /* stage 1 is today's track and counts on the server like any daily ride, then the 4 before it */
@@ -38,7 +40,7 @@ let gDaily = false;
 function gauntState() { const d = dayOf(Date.now()); let g = store.get('gaunt', null); if (!g || g.d !== d || !Array.isArray(g.sc)) { g = { d, sc: [] }; store.set('gaunt', g); } return g; }
 const dayOfTrack = (n) => new Date(Date.parse(CFG.epoch) + (n - 1) * DAY).toISOString().slice(0, 10);
 let endTrack = 0, endDaily = false, forceToday = false; /* 10/12 #1541: endless players could not ride today's track again inside the frame */ /* 4/12 #607: in endless, the first ride of the day is today's track and counts (sent like any daily ride); then past tracks */
-function nextEndless() { if (TURBO) return Math.max(1, trackNo(dayOf(Date.now())) - 1); const last = trackNo(dayOf(Date.now())) - 1; if (last < 1) return 1; let n = (store.get('endN', 0) | 0) - 1; if (n < 1 || n > last) n = last; store.set('endN', n); return n; }
+function nextEndless() { if (TURBO) return Math.max(1, trackNo(dayOf(Date.now())) - 1); if (NIGHT) return Math.max(1, trackNo(dayOf(Date.now())) - 2); const last = trackNo(dayOf(Date.now())) - 1; if (last < 1) return 1; let n = (store.get('endN', 0) | 0) - 1; if (n < 1 || n > last) n = last; store.set('endN', n); return n; }
 const weekDays = (d) => { const t = Date.parse(d), out = []; for (let i = 6; i >= 0; i--) out.push(dayOf(t - i * DAY)); return out; };
 function myDays() {                      // {day: best score}, only the seven days that still count
   const all = store.get('days', {}), keep = {}, ok = weekDays(dayOf(Date.now()));
@@ -74,6 +76,7 @@ const scene = new THREE.Scene();
 const FOG = new THREE.Color(0x170a3c);
 scene.background = FOG;
 scene.fog = new THREE.Fog(FOG, 50, VIEW - 6);
+if (NIGHT) { FOG.set(0x04020c); scene.fog.color.copy(FOG); scene.fog.near = 8; scene.fog.far = 56; }
 const camera = new THREE.PerspectiveCamera(70, 1, 0.3, 1200);
 scene.add(new THREE.HemisphereLight(0xaab4ff, 0x2a1040, 1.5));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(2, 6, 5); scene.add(sun);
@@ -397,7 +400,7 @@ function startRide() {
   auInit();
   today = dayOf(Date.now()); rideDay = today;
   gDaily = false; if (GAUNT) { if (gauntState().sc.length) return startGauntlet(); gDaily = true; }
-  endDaily = false; if (ENDLESS) { const ft = forceToday; forceToday = false; if (!ft && (TURBO || myDays()[rideDay])) return startEndless(); endDaily = true; }
+  endDaily = false; if (ENDLESS) { const ft = forceToday; forceToday = false; if (!ft && (TURBO || NIGHT || myDays()[rideDay])) return startEndless(); endDaily = true; }
   newRide(S.daySeed(rideDay), false);
   ev('ride_start', Object.assign({ day_n: Object.keys(myDays()).length, ride_n: ridesDone + 1, streak: streakNow(rideDay) }, endDaily ? { endless: 'today' } : {}, gDaily ? { gauntlet: 1 } : {}));
   if (!REC) try { const A = window.alldle; if (A && A.startMode) { if (gDaily) A.startMode('gauntlet', { puzzleId: 'gauntlet-' + rideDay }); else A.startMode(ENDLESS ? 'endless' : 'daily', { puzzleId: 'comet-' + trackNo(rideDay), repeatable: true }); } } catch (err) { /* alldle is optional */ } // 28/11: alldle measures time per round and abandoned rounds
@@ -456,38 +459,38 @@ function gauntResult() {
 }
 function startEndless() {
   endTrack = nextEndless(); newRide(S.daySeed(dayOfTrack(endTrack)), false);
-  ev('ride_start', Object.assign({ endless: 1, track: endTrack, ride_n: ridesDone + 1 }, TURBO ? { turbo: 1 } : {}));
-  if (!REC) try { const A = window.alldle; if (A && A.startMode) A.startMode(TURBO ? 'turbo' : 'endless', { puzzleId: (TURBO ? 'turbo-' : 'comet-') + endTrack, repeatable: true }); } catch (err) { /* optional */ }
+  ev('ride_start', Object.assign({ endless: 1, track: endTrack, ride_n: ridesDone + 1 }, TURBO ? { turbo: 1 } : NIGHT ? { night: 1 } : {}));
+  if (!REC) try { const A = window.alldle; if (A && A.startMode) A.startMode(XM || 'endless', { puzzleId: (XM ? XM + '-' : 'comet-') + endTrack, repeatable: true }); } catch (err) { /* optional */ }
   try { const A = window.alldle; if (A && A.screen) A.screen('ride'); } catch (err) { /* optional */ }
   mode = 'ride'; $('title').classList.add('off'); $('result').classList.remove('on'); setTimeout(() => { if (mode === 'ride') $('result').hidden = true; }, 220);
   $('hud').classList.add('on'); $('mx').textContent = '×1'; $('mbar').style.width = '0%'; $('mx').parentNode.parentNode.style.setProperty('--mc', '#2de2e6');
-  const eb = store.get(EK, 0) | 0, t = $('target'); goalDay = false; t.classList.remove('done'); t.hidden = !eb; if (eb) t.innerHTML = (TURBO ? 'TURBO ×1.5 · TRACK #' + endTrack + ' · BEST <b>' : 'PAST TRACK #' + endTrack + ' · ENDLESS BEST <b>') + fmt(eb) + '</b>';
-  goal = eb; musicStart(); SFX.go(); pop(TURBO ? 'TURBO ×1.5' : 'TRACK #' + endTrack, 'big', TURBO ? '#ffd23f' : '#fff');
+  const eb = store.get(EK, 0) | 0, t = $('target'); goalDay = false; t.classList.remove('done'); t.hidden = !eb; if (eb) t.innerHTML = (TURBO ? 'TURBO ×1.5 · TRACK #' + endTrack + ' · BEST <b>' : NIGHT ? 'NIGHT · TRACK #' + endTrack + ' · BEST <b>' : 'PAST TRACK #' + endTrack + ' · ENDLESS BEST <b>') + fmt(eb) + '</b>';
+  goal = eb; musicStart(); SFX.go(); pop(TURBO ? 'TURBO ×1.5' : NIGHT ? 'LIGHTS OUT' : 'TRACK #' + endTrack, 'big', TURBO ? '#ffd23f' : NIGHT ? '#9fd4ff' : '#fff');
 }
 function endlessResult() {
   mode = 'result'; ridesDone++; store.set('rides', ridesDone);
   const sc = R.score(), best = store.get(EK, 0) | 0, isBest = sc > best; if (isBest) store.set(EK, sc);
-  if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); if (A && A.completeMode) Promise.resolve(A.completeMode(TURBO ? 'turbo' : 'endless', { won: true, score: Math.min(999999, Math.round(sc)), puzzleId: (TURBO ? 'turbo-' : 'comet-') + endTrack })).catch(() => {}); } catch (err) { /* optional */ }
+  if (!REC) try { const A = window.alldle; if (A && A.screen) A.screen('result'); if (A && A.completeMode) Promise.resolve(A.completeMode(XM || 'endless', { won: true, score: Math.min(999999, Math.round(sc)), puzzleId: (XM ? XM + '-' : 'comet-') + endTrack })).catch(() => {}); } catch (err) { /* optional */ }
   document.body.classList.add('endless'); { const td0 = $('endtoday'); if (td0) td0.hidden = false; const er = $('endretry'); if (er) er.hidden = true; }
   $('hud').classList.remove('on');
-  $('rtrack').textContent = (TURBO ? 'TURBO ×1.5 · TRACK #' : 'ENDLESS · PAST TRACK #') + endTrack;
+  $('rtrack').textContent = (TURBO ? 'TURBO ×1.5 · TRACK #' : NIGHT ? 'NIGHT · TRACK #' : 'ENDLESS · PAST TRACK #') + endTrack;
   $('rnb').hidden = !(isBest && best > 0);
   $('rm').textContent = fmt(Math.floor(R.s / S.U)); $('rs').textContent = R.stars; $('rx').textContent = '×' + R.best_mult; $('rn').textContent = R.near;
   const n = trackNo(dayOf(Date.now())), sub = $('rsub');
-  sub.innerHTML = TURBO ? (isBest ? (best > 0 ? 'New turbo best, up <b>' + fmt(sc - best) + '</b>.' : 'Your first turbo ride.') : 'Turbo best: <b>' + fmt(best) + '</b>. ' + fmt(best - sc + 1) + ' short.') + '<br>Turbo stays on this device. Only today\'s track #' + n + ' at normal speed counts on the weekly board.' : (isBest ? (best > 0 ? 'New endless best, up <b>' + fmt(sc - best) + '</b>.' : 'Your first endless ride.') : 'Endless best: <b>' + fmt(best) + '</b>. ' + fmt(best - sc + 1) + ' short.') + '<br>Endless stays on this device. Only today\'s track #' + n + ' counts on the weekly board.'
-  { const lf = Math.max(0, Date.parse(dayOf(Date.now())) + DAY - Date.now()), hh = Math.floor(lf / 36e5), mm = Math.floor(lf % 36e5 / 6e4); sub.innerHTML = '<span id="endback" style="color:#ffd23f;font-weight:700">🌙 ' + (TURBO ? 'A NEW TURBO TRACK' : 'TRACK #' + (n + 1) + ' IS NEW') + ' IN ' + (hh ? hh + 'H ' : '') + mm + 'M' + ' · COME BACK TOMORROW' + '</span><br>' + sub.innerHTML; } /* 10/12 #1530: last in the sub it sat under the fade of the card, on phone and pc: first now */ // 4/12: endless riders left from this screen with no reason to come back; 8/12 #876: the alldle 'add to ritual' pointer went (0 of 17 who saw ritual came back)
+  sub.innerHTML = NIGHT ? (isBest ? (best > 0 ? 'New night best, up <b>' + fmt(sc - best) + '</b>.' : 'Your first night ride.') : 'Night best: <b>' + fmt(best) + '</b>. ' + fmt(best - sc + 1) + ' short.') + '<br>Night stays on this device. Only today\'s track #' + n + ' in daylight counts on the weekly board.' : TURBO ? (isBest ? (best > 0 ? 'New turbo best, up <b>' + fmt(sc - best) + '</b>.' : 'Your first turbo ride.') : 'Turbo best: <b>' + fmt(best) + '</b>. ' + fmt(best - sc + 1) + ' short.') + '<br>Turbo stays on this device. Only today\'s track #' + n + ' at normal speed counts on the weekly board.' : (isBest ? (best > 0 ? 'New endless best, up <b>' + fmt(sc - best) + '</b>.' : 'Your first endless ride.') : 'Endless best: <b>' + fmt(best) + '</b>. ' + fmt(best - sc + 1) + ' short.') + '<br>Endless stays on this device. Only today\'s track #' + n + ' counts on the weekly board.'
+  { const lf = Math.max(0, Date.parse(dayOf(Date.now())) + DAY - Date.now()), hh = Math.floor(lf / 36e5), mm = Math.floor(lf % 36e5 / 6e4); sub.innerHTML = '<span id="endback" style="color:#ffd23f;font-weight:700">🌙 ' + (TURBO ? 'A NEW TURBO TRACK' : NIGHT ? 'A NEW NIGHT TRACK' : 'TRACK #' + (n + 1) + ' IS NEW') + ' IN ' + (hh ? hh + 'H ' : '') + mm + 'M' + ' · COME BACK TOMORROW' + '</span><br>' + sub.innerHTML; } /* 10/12 #1530: last in the sub it sat under the fade of the card, on phone and pc: first now */ // 4/12: endless riders left from this screen with no reason to come back; 8/12 #876: the alldle 'add to ritual' pointer went (0 of 17 who saw ritual came back)
 
   if ((ridesDone <= 3 || needHints()) && (R.cause === S.HURDLE || R.cause === S.BEAM)) sub.innerHTML += '<br><b>' + (R.cause === S.HURDLE ? '💥 A wall: ' + (fine ? 'press ↑' : 'swipe ↑') + ' to jump it' : '💥 A beam: ' + (fine ? 'press ↓' : 'swipe ↓') + ' to slide under') + '</b>';
-  const ag = $('again'); ag.textContent = TURBO ? 'TURBO AGAIN · TRACK #' + endTrack : 'NEXT TRACK · #' + Math.max(1, endTrack - 1 >= 1 ? endTrack - 1 : n - 1);
+  const ag = $('again'); ag.textContent = TURBO ? 'TURBO AGAIN · TRACK #' + endTrack : NIGHT ? 'NIGHT AGAIN · TRACK #' + endTrack : 'NEXT TRACK · #' + Math.max(1, endTrack - 1 >= 1 ? endTrack - 1 : n - 1);
   let td = $('endtoday'); if (!td) { td = document.createElement('a'); td.id = 'endtoday'; td.className = 'again disp'; td.style.cssText = 'display:block;text-decoration:none;text-align:center;background:#ffd23f;color:#120a2a;margin-top:10px;font-size:22px;line-height:1.1;padding:12px 8px'; ag.parentNode.insertBefore(td, ag.nextSibling); td.addEventListener('click', (e) => { e.stopPropagation(); ev('endless_today', { ride_n: ridesDone, pos: td.dataset.pos || 'below' }); if (ENDLESS && !TURBO && mode === 'result') { e.preventDefault(); forceToday = true; startRide(); } }); }
   window.__es = (window.__es || 0) + 1; const top2 = window.__es >= 2; td.dataset.pos = top2 ? 'top' : 'below'; ag.parentNode.insertBefore(td, top2 ? ag : ag.nextSibling); td.style.marginTop = top2 ? '0' : '10px'; td.style.marginBottom = top2 ? '10px' : '0'; // 8/12: from the 2nd endless ride the crown track is the first button (1 in 11 tapped it when it was second)
   const ridden = !!myDays()[dayOf(Date.now())];
-  td.href = './?from=' + (TURBO ? 'turbo' : 'endless'); td.target = IN_ALLDLE ? '_blank' : '_self'; if (IN_ALLDLE) td.rel = 'noopener';
+  td.href = './?from=' + (XM || 'endless'); td.target = IN_ALLDLE ? '_blank' : '_self'; if (IN_ALLDLE) td.rel = 'noopener';
   td.innerHTML = (ridden ? '👑 TODAY\'S TRACK #' + n + ' · BEAT YOUR BEST' : '👑 RIDE TODAY\'S TRACK #' + n) + '<span style="display:block;font-size:.5em;letter-spacing:.08em;margin-top:3px">THE ONE THAT COUNTS FOR MONDAY\'S CROWN</span>';
   const el = $('result'); el.hidden = false; void el.offsetWidth; el.classList.add('on');
   const big = $('rscore'), t0 = performance.now(); (function up(now) { const k = clamp((now - t0) / 650, 0, 1), e = 1 - Math.pow(1 - k, 3); big.textContent = fmt(sc * e); if (k < 1 && mode === 'result') requestAnimationFrame(up); else big.textContent = fmt(sc); })(t0);
   if (isBest && best > 0) SFX.best();
-  ev('ride_end', { sent: 'no', endless: 1, turbo: TURBO ? 1 : 0, score: sc < 100 ? '0-99' : sc < 500 ? '100-499' : sc < 2000 ? '500-1999' : '2000+', ride_n: ridesDone });
+  ev('ride_end', { sent: 'no', endless: 1, turbo: TURBO ? 1 : 0, night: NIGHT ? 1 : 0, score: sc < 100 ? '0-99' : sc < 500 ? '100-499' : sc < 2000 ? '500-1999' : '2000+', ride_n: ridesDone });
 }
 function demoRide() { newRide(S.hashSeed('demo' + Math.floor(Math.random() * 1e6)), true); }
 
@@ -1143,6 +1146,7 @@ function titleText() {
   today = dayOf(Date.now());
   const left = Date.parse(today) + DAY - Date.now(), p = (n) => String(n).padStart(2, '0');
   if (GAUNT) { const g = gauntState(), L = gauntList(g.d), i = g.sc.length, tot = g.sc.reduce((a, b) => a + b, 0), gb = store.get('gauntBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · GAUNTLET</b> · ' + (i >= 5 ? 'done today: <b>' + fmt(tot) + '</b>' : i ? 'track ' + (i + 1) + ' of 5 · total <b>' + fmt(tot) + '</b>' : 'today\'s track #' + L[0] + ', then #' + L[1] + ' to #' + L[4] + ' · one try each') + (gb ? ' · best <b>' + fmt(gb) + '</b>' : '') + '<br>' + (i >= 5 ? 'Today\'s track <a href="./?from=gauntlet-title" style="color:#ffd23f">#' + trackNo(today) + '</a> counts for the crown · ' : '') + 'new gauntlet in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
+  if (NIGHT) { const eb = store.get(EK, 0) | 0; $('today').innerHTML = '<b>THE COMET · NIGHT</b> · track #' + Math.max(1, trackNo(today) - 2) + ' with the lights out: you see 50 m ahead' + (eb ? ' · your best <b>' + fmt(eb) + '</b>' : '') + '<br>Today\'s track <a href="./?from=night-title" style="color:#ffd23f">#' + trackNo(today) + '</a> in daylight counts for the crown · new night in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   if (TURBO) { const eb = store.get(EK, 0) | 0; $('today').innerHTML = '<b>THE COMET · TURBO ×1.5</b> · yesterday\'s track #' + Math.max(1, trackNo(today) - 1) + ', half again as fast' + (eb ? ' · your best <b>' + fmt(eb) + '</b>' : '') + '<br>Today\'s track <a href="./?from=turbo-title" style="color:#ffd23f">#' + trackNo(today) + '</a> at normal speed counts for the crown · new turbo in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true; return; }
   if (ENDLESS) { const eb = store.get('endBest', 0) | 0; $('today').innerHTML = '<b>THE COMET · ENDLESS</b> · ' + (myDays()[today] ? 'past tracks, one after another' : 'first today\'s track #' + trackNo(today) + ', then past tracks') + (eb ? ' · your best <b>' + fmt(eb) + '</b>' : '') + '<br>Today\'s track <a href="./?from=endless-title" style="color:#ffd23f">#' + trackNo(today) + '</a> is the one that counts · new in <span class="cd">' + p(Math.floor(left / 36e5)) + ':' + p(Math.floor(left % 36e5 / 6e4)) + ':' + p(Math.floor(left % 6e4 / 1e3)) + '</span>'; const w0 = $('wk'); if (w0) w0.hidden = true;
     /* 9/12 #1097: endless is the most visited alldle card and its first ride is today's track, which counts: show the 3-day challenge there too */
