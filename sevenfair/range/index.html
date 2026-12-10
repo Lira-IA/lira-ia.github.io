@@ -892,7 +892,7 @@ var f=document.getElementById('fatal');if(f&&window.MutationObserver)new Mutatio
   var inA = false; try { inA = window.top !== window.self && /alldle\.net/.test((location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : '') + ' ' + document.referrer); } catch (e) {}
   if (inA) anchor = document.getElementById('again') || anchor; /* 9/12 #992: under DARE the row sat ~1100 px down in alldle's 586 px frame; 9 of 36 alldle finishers never saw it. In the frame it goes right under NEXT */
   var em = /[?&]mode=(endless|gauntlet)/.test(location.search); if (em) anchor = document.getElementById('again') || anchor; /* 9/12 #994: on a phone outside alldle the endless/gauntlet end put the reminder at ~830 px of 664: under NEXT it is in view */
-  if ((window.innerHeight > 620 && !em) || !anchor) return;
+  if ((window.innerHeight > 760 && !em) || !anchor) return; /* 10/12 #1659: iPhone 13 (664 px) outside alldle: the daily REMIND sat ~60 px under the edge; it now goes under DARE */
   row.id = 'rmquick'; var w = document.createElement('div'); w.id = 'comeback-q'; w.appendChild(row);
   ['pointerdown', 'touchstart', 'mousedown', 'click'].forEach(function (e) { w.addEventListener(e, function (ev) { ev.stopPropagation(); }); });
   var up = inA && anchor.id === 'again' && window.innerHeight <= 560; /* 10/12 #1623: in alldle's short frame (478-510 px) alldle's 'solved' toast covers the bottom ~110 px: on a phone REMIND sat under it. There it goes above AGAIN */
