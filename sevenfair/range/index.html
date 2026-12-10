@@ -1058,4 +1058,17 @@ stop=true;g.textContent=orig;window.__rgAuto=true;window.__rgTouched=false;['poi
   }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
 })();
 </script>
+<script>/* 10/12 #1540: VibeGameBox shows a daily high-score board on its page if the game posts VGB_SCORE at game over (the Comet does since 9/12) */
+(function () {
+  if (window.parent === window || !window.MutationObserver) return;
+  var q = new URLSearchParams(location.search);
+  if (!/^vibegamebox/.test(q.get('from') || '') || q.get('mode') === 'gauntlet') return;
+  var sent = false;
+  new MutationObserver(function () {
+    if (document.body.dataset.mode !== 'over') { sent = false; return; }
+    if (sent) return; sent = true;
+    setTimeout(function () { var el = document.getElementById('rscore'); var n = parseInt(String(el && el.textContent || '').replace(/[^0-9]/g, ''), 10); if (n > 0) try { window.parent.postMessage({ type: 'VGB_SCORE', score: n }, '*'); } catch (e) {} }, 2500);
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-mode'] });
+})();
+</script>
 </body></html>
