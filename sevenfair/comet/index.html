@@ -226,6 +226,7 @@ html, body { height: 100%; margin: 0; background: var(--night); color: var(--ink
 }
 @media (max-height: 600px) and (min-aspect-ratio: 1/1) { #title .how { padding: 7px 12px 6px; margin-bottom: 10px; } #title .how svg { width: 26px; height: 26px; } #title .today { margin-top: 10px; } #title .best { margin: 8px 0 4px; } } /* 29/11: in alldle's pc frame (1030x542) TODAY'S BEST under the button was cut in half */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (pointer: fine) { #title .how { display: flex; gap: 18px; padding: 5px 14px 4px; margin-bottom: 8px; font-size: 11px; } #title .how svg { display: none; } } /* 10/12 #1505: in alldle's pc frame (948x510) the controls were hidden: 63% of alldle sessions left the title in 5 s without knowing the keys */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) { #result .card { margin-right: 88px; } } /* 10/12 #1507: in alldle's pc frame the pad and sound buttons sat on the result card's top right and covered the board's points */
 #title .turn { display: none; }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) and (pointer: coarse) { #title .turn { display: block; font-size: 11px; letter-spacing: .14em; font-weight: 700; color: var(--gold); margin-top: 6px; } }
 @media (prefers-reduced-motion: reduce) { #title .go, #result .tag .nb { animation: none; } }
