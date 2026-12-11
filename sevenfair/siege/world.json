@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "now": "2026-12-11T10:34:51.413+00:00",
+ "now": "2026-12-11T10:49:51.399+00:00",
  "war": null,
  "week": [
   {
@@ -223,14 +223,19 @@
        "k": "house",
        "lot": 36,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 37,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:35:37.732+00:00",
-     "credits_now": 19,
+     "credits_now": 36,
      "color": "#3fa9ff",
      "army": {
-      "tanks": 22,
-      "cap": 22,
+      "tanks": 23,
+      "cap": 23,
       "powered": 6
      }
     },
@@ -469,10 +474,20 @@
        "k": "turret",
        "lot": 45,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 46,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 47,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:06:47.297+00:00",
-     "credits_now": 56,
+     "credits_now": 13,
      "color": "#ffb020",
      "army": {
       "tanks": 30,
@@ -635,10 +650,15 @@
        "k": "house",
        "lot": 29,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 30,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 8,
+     "credits_now": 20,
      "color": "#ff4b3e",
      "army": {
       "tanks": 18,
@@ -679,7 +699,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 884,
+     "credits_now": 903,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -832,10 +852,15 @@
        "k": "house",
        "lot": 26,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 27,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-11T03:02:28.513+00:00",
-     "credits_now": 26,
+     "credits_now": 13,
      "color": "#3fa9ff",
      "army": {
       "tanks": 18,
@@ -1833,7 +1858,7 @@
    }
   }
  },
- "war_in_s": 26709,
+ "war_in_s": 25809,
  "rules": {
   "costs": {
    "house": 40,
@@ -1877,6 +1902,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-11T10:34:51.453Z"
+  "updated": "2026-12-11T10:49:51.439Z"
  }
 }
