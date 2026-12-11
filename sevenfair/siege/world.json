@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "now": "2026-12-11T02:46:54.794+00:00",
+ "now": "2026-12-11T03:02:29.258+00:00",
  "war": null,
  "week": [
   {
@@ -103,14 +103,19 @@
        "k": "house",
        "lot": 12,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 13,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:35:37.732+00:00",
-     "credits_now": 33,
+     "credits_now": 31,
      "color": "#3fa9ff",
      "army": {
       "tanks": 10,
-      "cap": 15,
+      "cap": 16,
       "powered": 2
      }
     },
@@ -189,10 +194,15 @@
        "k": "house",
        "lot": 13,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 14,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:06:47.297+00:00",
-     "credits_now": 26,
+     "credits_now": 25,
      "color": "#ffb020",
      "army": {
       "tanks": 10,
@@ -253,7 +263,7 @@
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 12,
+     "credits_now": 34,
      "color": "#ff4b3e",
      "army": {
       "tanks": 10,
@@ -294,7 +304,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 291,
+     "credits_now": 311,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -304,6 +314,112 @@
     }
    ],
    "island": 1
+  },
+  {
+   "cities": [
+    {
+     "name": "RIDER-RLQJ",
+     "slot": 0,
+     "owner": "person",
+     "target": null,
+     "buildings": [
+      {
+       "k": "house",
+       "lot": 0,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 1,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 2,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 3,
+       "plan": true
+      },
+      {
+       "k": "factory",
+       "lot": 4,
+       "plan": true
+      },
+      {
+       "k": "plant",
+       "lot": 5,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 6,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 7,
+       "plan": true
+      }
+     ],
+     "last_seen": "2026-12-11T03:02:28.513+00:00",
+     "credits_now": 22,
+     "color": "#3fa9ff",
+     "army": {
+      "tanks": 9,
+      "cap": 9,
+      "powered": 2
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 1,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#ffb020",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 2,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#ff4b3e",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    },
+    {
+     "name": "HOUSE",
+     "slot": 3,
+     "owner": "house",
+     "target": null,
+     "buildings": [],
+     "last_seen": null,
+     "credits_now": null,
+     "color": "#49d17d",
+     "army": {
+      "tanks": 2,
+      "cap": 8,
+      "powered": 0
+     }
+    }
+   ],
+   "island": 2
   }
  ],
  "yesterday": {
@@ -1247,7 +1363,7 @@
    }
   }
  },
- "war_in_s": 54786,
+ "war_in_s": 53851,
  "rules": {
   "costs": {
    "house": 40,
@@ -1291,6 +1407,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-11T02:46:54.812Z"
+  "updated": "2026-12-11T03:02:29.281Z"
  }
 }
