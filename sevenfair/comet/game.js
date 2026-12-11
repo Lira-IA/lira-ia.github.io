@@ -1109,7 +1109,7 @@ function royalLine() {
   if (me) return '👑 <b>YOU WEAR THE CROWN</b>' + (fresh ? ' · SINCE TODAY' : '') + ' · <a href="../crowns/?from=crown-share" class="crownshare" style="color:#ffd23f;text-decoration:underline;pointer-events:auto;padding:4px 2px">' + (showOff.msg && Date.now() - showOff.msg.t < 9000 ? String(showOff.msg.m).replace(/[&<>"]/g, '') : '📣 SHOW IT OFF') + '</a>';
   if (fresh) return '👑 NEW CROWN TODAY: ' + who + ' WITH <b>' + fmt(r.p) + '</b> PTS';
   const sd = r.since ? new Date(r.since + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).toUpperCase() : '';
-  return '👑 CROWN: ' + who + ' · <b>' + fmt(r.p) + '</b> PTS' + (sd && innerWidth >= 420 ? ' · SINCE ' + sd : '');  // 10/12 #1528: on a phone the date wrapped to its own line
+  return '👑 CROWN: ' + who + ' · WON WITH <b>' + fmt(r.p) + '</b>' + (sd && innerWidth >= 420 ? ' · SINCE ' + sd : '');  // 10/12 #1528: on a phone the date wrapped to its own line
 }
 /* 27/11: the last 72 hours of the week, the crown gets a clock (Monday 00:00 UTC) */
 function crownLeft() {
