@@ -177,7 +177,7 @@ body.rfail #fatal { top: 30%; font-size: 17px; line-height: 1.4; }
   } else if(tl) tl.hidden=true;
   ev('rendless_end',{past:past?1:0});
  };
- var t=document.getElementById('title'),h=t&&t.querySelector('h1'); if(h){h.insertAdjacentHTML('afterend','<div id="rendt" style="font-size:12px;letter-spacing:.08em;color:#ffd23f;margin:4px 0 6px"><b>ENDLESS</b> · '+(played()?'past courses, one after another':'first today\'s course, then past courses')+'<br><span style="opacity:.8">today\'s course is the one that counts on the weekly board</span></div>')}
+ var t=document.getElementById('title'),h=t&&t.querySelector('h1'); if(h){h.insertAdjacentHTML('afterend','<div id="rendt" style="font-size:12px;letter-spacing:.08em;color:#ffd23f;margin:4px 0 6px"><b>ENDLESS</b> · '+(played()?'past courses, one after another':'first, today\'s course, then past courses')+'<br><span style="opacity:.8">today\'s course is the one that counts on the weekly board</span></div>')}
  var sw=function(){var a=document.querySelector('a[href^="https://www.alldle.net/game/the-range?"]'); if(a&&window.top===window.self){a.href='https://www.alldle.net/game/the-range-endless?ref=badge';var im=a.querySelector('img');if(im)im.src=im.src.replace('jj6rqrvij5japb7fwf3jywv4','g67ck3rwvexjthl8fxnny1sm')}}; if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sw);else sw(); setTimeout(sw,1500); setTimeout(sw,5000);
 })();</script>
 <script>/* 8/12 Lira: THE RANGE · GAUNTLET (?mode=gauntlet), like the Comet's: today's course and the 4 nights before it, back to back, one round each, scores added up, one gauntlet a day. Round 1 (today) goes to the server like any round; past nights stay on this device */
