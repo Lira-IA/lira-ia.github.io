@@ -759,7 +759,7 @@ function askHead() {
   const pl = played(), on = pl.indexOf(dayOf(now)) >= 0, sk = streakTo(dayOf(now)), wk = Object.values(mine).reduce((a, b) => a + b, 0);
   /* 2/12 #582: 3+ days, crown already on the rider: day 4 is worth the streak (if it runs) and the week total, both true */
   const lead3 = best && on && pl.length >= 3 ? '👑 DAY ' + pl.length + ' · WEEK ' + fmt(wk) + ' PTS · ' + (sk >= 2 ? 'TRACK #' + n + ' MAKES IT A ' + (sk + 1) + '-DAY 🔥 STREAK' : 'TRACK #' + n + ' ADDS ON TOP') : '';
-  const lead = lead3 ? lead3 : best && !CHALLENGE_ON && pl.length === 2 && played().indexOf(dayOf(now)) >= 0 ? 'DAY 2 BANKED · RIDE TRACK #' + n + ' AND DAY 3 PUTS A 👑 ON YOUR RIDER' : best ? (nd <= 1 ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · TRACK #' + n + ' ADDS ON TOP' : 'DAY ' + nd + ' BANKED · TRACK #' + n + ' ADDS ON TOP') : 'TRACK #' + n + ' IS A NEW TRACK';
+  const lead = lead3 ? lead3 : best && !CHALLENGE_ON && pl.length === 2 && played().indexOf(dayOf(now)) >= 0 ? 'DAY 2 BANKED · RIDE TRACK #' + n + ' AND DAY 3 PUTS A 👑 ON YOUR RIDER' : best ? (nd <= 1 ? 'YOUR ' + fmt(best) + ' PTS COUNT 7 DAYS · #' + n + ' ADDS ON TOP' : 'DAY ' + nd + ' BANKED · TRACK #' + n + ' ADDS ON TOP') : 'TRACK #' + n + ' IS A NEW TRACK';
   rh.innerHTML = '🔔 ' + lead + '<small>OPENS IN ' + Math.floor(left / 36e5) + 'H ' + String(Math.floor(left % 36e5 / 6e4)).padStart(2, '0') + 'M · SAME TRACK FOR EVERYONE</small>';
   const ct = $('rmcalt'); if (ct) ct.textContent = 'REMIND ME TOMORROW AT ' + hm;
   /* 9/12 #1409: the button said 'tomorrow at HH:MM' but the static .ics was fixed at 19:00. Now the file carries the hour on the button (local time, daily). iOS inside a frame can't take a generated file: there the static one, and the button says its real hour */
