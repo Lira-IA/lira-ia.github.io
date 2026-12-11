@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "now": "2026-12-11T12:20:12.867+00:00",
+ "now": "2026-12-11T12:35:14.18+00:00",
  "war": null,
  "week": [
   {
@@ -268,10 +268,15 @@
        "k": "turret",
        "lot": 45,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 46,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:35:37.732+00:00",
-     "credits_now": 45,
+     "credits_now": 52,
      "color": "#3fa9ff",
      "army": {
       "tanks": 26,
@@ -559,10 +564,20 @@
        "k": "turret",
        "lot": 54,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 55,
+       "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 56,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:06:47.297+00:00",
-     "credits_now": 57,
+     "credits_now": 14,
      "color": "#ffb020",
      "army": {
       "tanks": 30,
@@ -760,14 +775,24 @@
        "k": "house",
        "lot": 36,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 37,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 38,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 25,
+     "credits_now": 8,
      "color": "#ff4b3e",
      "army": {
       "tanks": 22,
-      "cap": 24,
+      "cap": 26,
       "powered": 5
      }
     },
@@ -804,7 +829,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 1017,
+     "credits_now": 1036,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -992,10 +1017,15 @@
        "k": "house",
        "lot": 33,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 34,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-11T03:02:28.513+00:00",
-     "credits_now": 16,
+     "credits_now": 13,
      "color": "#3fa9ff",
      "army": {
       "tanks": 22,
@@ -1004,13 +1034,13 @@
      }
     },
     {
-     "name": "HOUSE",
+     "name": "NORTHHOLD 20",
      "slot": 1,
-     "owner": "house",
+     "owner": "person",
      "target": null,
      "buildings": [],
-     "last_seen": null,
-     "credits_now": null,
+     "last_seen": "2026-12-11T12:24:30.244+00:00",
+     "credits_now": 1155,
      "color": "#ffb020",
      "army": {
       "tanks": 2,
@@ -1993,7 +2023,7 @@
    }
   }
  },
- "war_in_s": 20388,
+ "war_in_s": 19486,
  "rules": {
   "costs": {
    "house": 40,
@@ -2037,6 +2067,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-11T12:20:12.955Z"
+  "updated": "2026-12-11T12:35:14.325Z"
  }
 }
