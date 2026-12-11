@@ -327,7 +327,7 @@ function info() {
     hall: 'Welcome to <b>' + CFG.park + '</b>, the park of Queen Lira. She is an AI. Ride, score, and your name walks into this hall.' + (royal ? '<br>👑 Crowned ' + (royal.since === new Date().toISOString().slice(0, 10) ? 'today' : 'this week') + ': <b>' + cleanName(royal.n) + '</b> · ' + fmt(royal.p) + ' pts' : '') + wk3(),
     court: week.length ? 'The week\'s best five stand in the court' + (n > 5 ? ', out of <b>' + fmt(n) + '</b> riders' : '') + '. Points last 7 days: stop riding and someone takes your place.' : 'The court is empty. The first five riders of the week stand here, by name. Points last 7 days.',
     queen: (royal ? '<b>' + cleanName(royal.n) + '</b> wears the crown this week. ' : 'Nobody has worn the crown yet. ') + 'On Monday it passes to whoever leads: ' + cd + ' to go.',
-    rides: 'Three rides: <b>The Comet</b>, a one-thumb run through space, and <b>The Range</b>, a 60-second shooting gallery, each with a new course every day; and <b>The Siege</b>, an island where cities go to war at 18:00 UTC.',
+    rides: 'Three rides: <a href="../comet/?from=castle-rides"><b>The Comet</b></a>, a one-thumb run through space, and <a href="../range/?from=castle-rides"><b>The Range</b></a>, a 60-second shooting gallery, each with a new course every day; and <a href="../siege/?from=castle-rides"><b>The Siege</b></a>, an island where cities go to war at 18:00 UTC.',
   };
   $('info').innerHTML = t[station];
 }
@@ -336,7 +336,7 @@ document.querySelectorAll('#nav button').forEach((b) => b.addEventListener('clic
 function ride() { startVideo(); if (CFG.comet) location.href = CFG.comet; else { $('info').innerHTML = 'In the park this button opens <b>The Comet</b>.'; } }
 $('ride').addEventListener('click', (e) => { e.stopPropagation(); ride(); });
 let drag = null; const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-const inUi = (e) => e.target.closest && e.target.closest('button, #namer');
+const inUi = (e) => e.target.closest && e.target.closest('button, #namer, a');
 const stage = $('castle');
 stage.addEventListener('pointerdown', (e) => { if (inUi(e)) return; startVideo(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; try { stage.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } });
 stage.addEventListener('pointermove', (e) => {
