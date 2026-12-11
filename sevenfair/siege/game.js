@@ -839,7 +839,7 @@ function shLate() { return !!((SH.data && SH.data.phase === 'war') || new Date()
 async function shClaim() {
   if (SH.busy) return;
   const LATE = shLate(); /* 9/12 #1228 v80: the server takes claims after the war too (tested on a copy of the island at 19:00): the city fights in tomorrow's war, so the evening visitors from the war posts can take one */
-  const name = await askName(); if (!name) return;
+  const name = await askName(); if (!name) { EV('siege_name_cancel', {}); return; }
   if (SH.wantExt) { let pk = null; try { pk = await SN.useExt(); } catch (e) { pk = null; } if (!pk) { say('YOUR NOSTR EXTENSION SAID NO · UNTICK THE BOX TO USE A KEY MADE HERE'); EV('siege_nip07', { r: 'no' }); return; } EV('siege_nip07', { r: 'ok' }); }
   SH.busy = true; shHud(); if (NR) say('SENT · THE ISLAND ANSWERS IN ABOUT A MINUTE');
   try {
@@ -883,7 +883,7 @@ async function shStart() {
   SH.mine = myCity(); SH.island = Number(Q.get('island')) || (SH.mine ? SH.mine.island : 1);
   try { await shLoad(true); } catch (e) { if (!WORLD) return false; GET_URL = WORLD; RO = true; try { SN = await import('./siegenostr.js?v=2'); NR = !!(SN && SN.send); if (NR && Q.get('ntag')) SN.setTag(Q.get('ntag')); } catch (e3) { NR = false; } /* 9/12 #1135: first paint from world.json (instant), the Nostr copy (up to 5 s of relays) right after */ SH.fast = 1; try { await shLoad(true); } catch (e2) { return false; } finally { SH.fast = 0; } if (NR) setTimeout(() => { if (!SH.busy && !SH.war) shLoad().catch(() => {}); }, 300); EV('siege_world_ro', { nr: NR ? 1 : 0 }); }
   SH.on = true; shCam();
-  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO && !NR ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { if (RO && !NR) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
+  const row = document.querySelector('.hudbottom .row'), b = document.createElement('button'); b.id = 'take'; b.className = 'go'; b.textContent = RO && !NR ? 'AGENTS: TAKE A CITY' : 'TAKE A CITY'; b.addEventListener('click', () => { EV('siege_take_tap', { ro: RO && !NR ? 1 : 0 }); /* 11/12 #1695: 15 opens, 1 claim in 7 days, and no event between them */ if (RO && !NR) location.href = './agents/?from=siege-ro'; else shClaim(); }); row.insertBefore(b, $('cam')); const rp = document.createElement('button'); rp.id = 'replay'; rp.hidden = true; row.insertBefore(rp, $('cam'));
   $('cam').classList.remove('go'); document.querySelector('.brand small').innerHTML = '<a href="/sevenfair/?from=siege" style="color:inherit;text-decoration:none">← SEVENFAIR</a> · RIDE 03 · ISLAND ' + SH.island; shHud();
   setInterval(() => { if (!document.hidden && !SH.war) shLoad().catch(() => {}); else if (SH.war) shHud(); }, 45000);
   return true;
