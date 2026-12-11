@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "now": "2026-12-11T10:19:51.311+00:00",
+ "now": "2026-12-11T10:34:51.413+00:00",
  "war": null,
  "week": [
   {
@@ -218,14 +218,19 @@
        "k": "house",
        "lot": 35,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 36,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:35:37.732+00:00",
-     "credits_now": 6,
+     "credits_now": 19,
      "color": "#3fa9ff",
      "army": {
-      "tanks": 21,
-      "cap": 21,
+      "tanks": 22,
+      "cap": 22,
       "powered": 6
      }
     },
@@ -459,10 +464,15 @@
        "k": "turret",
        "lot": 44,
        "plan": true
+      },
+      {
+       "k": "turret",
+       "lot": 45,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:06:47.297+00:00",
-     "credits_now": 39,
+     "credits_now": 56,
      "color": "#ffb020",
      "army": {
       "tanks": 30,
@@ -615,14 +625,24 @@
        "k": "turret",
        "lot": 27,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 28,
+       "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 29,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 39,
+     "credits_now": 8,
      "color": "#ff4b3e",
      "army": {
       "tanks": 18,
-      "cap": 19,
+      "cap": 21,
       "powered": 4
      }
     },
@@ -659,7 +679,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 865,
+     "credits_now": 884,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -807,10 +827,15 @@
        "k": "house",
        "lot": 25,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 26,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-11T03:02:28.513+00:00",
-     "credits_now": 20,
+     "credits_now": 26,
      "color": "#3fa9ff",
      "army": {
       "tanks": 18,
@@ -1808,7 +1833,7 @@
    }
   }
  },
- "war_in_s": 27609,
+ "war_in_s": 26709,
  "rules": {
   "costs": {
    "house": 40,
@@ -1852,6 +1877,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-11T10:19:51.337Z"
+  "updated": "2026-12-11T10:34:51.453Z"
  }
 }
