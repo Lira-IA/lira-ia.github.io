@@ -77,7 +77,7 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
 /* 11/12 #1688: during the war the banner and the note covered the city on phones */
 @media (max-width: 900px) { body.inwar #tonight, body.inwar .note { display: none !important; } }
 /* 11/12 #1693: on a phone the owner's 7 notes covered the city. Recap and aim stay; the rest folds behind MORE */
-@media (max-width: 600px) { body.owner:not(.notesopen) #keep, body.owner:not(.notesopen) #remind, body.owner:not(.notesopen) #tgwar, body.owner:not(.notesopen) #tocomet, body.owner:not(.notesopen) #weekb { display: none !important; } } @media (min-width: 601px) { #notesmore { display: none !important; } }
+/* 11/12 #1730: on a computer too (22 of 25 Siege visitors), the city was under ten notes */ body.owner:not(.notesopen) #keep, body.owner:not(.notesopen) #remind, body.owner:not(.notesopen) #tgwar, body.owner:not(.notesopen) #tocomet, body.owner:not(.notesopen) #weekb { display: none !important; }
 /* 10/12 #1482: in alldle's phone frame (390x560) banner + note + hint covered the island; with the banner on, the note and the hint go */
 @media (max-height: 640px) { body:has(.tonight:not([hidden])) .note, body:has(.tonight:not([hidden])) #hint { display: none !important; } .tonight { font-size: 11px; padding: 6px 10px; margin-bottom: 4px; } }
 @media (max-width: 640px) {
