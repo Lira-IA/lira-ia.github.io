@@ -158,5 +158,5 @@ body:has(#minecomet) .note:not([id]) { display: none !important; }
   }).catch(function () {}); })();</script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script>/* 9/12 #1321: the Siege had no error telemetry; one siege_fail per page, own scripts only */(function(){var sent=0;function send(m){if(sent)return;sent=1;var n=0;(function t(){if(typeof window.afsa==='function'){try{window.afsa('event','siege_fail',{m:String(m).slice(0,60)})}catch(e){}}else if(n++<20)setTimeout(t,500)})()}window.addEventListener('error',function(e){var f=String(e.filename||'');if(f&&f.indexOf(location.host)<0)return;send((e.message||'error')+' @'+f.split('/').pop().split('?')[0]+':'+(e.lineno||0))});window.addEventListener('unhandledrejection',function(e){var r=e.reason;send('rej '+(r&&r.message||r))})})()</script>
-<script type="module" src="./game.js?v=99"></script>
+<script type="module" src="./game.js?v=100"></script>
 </body></html>

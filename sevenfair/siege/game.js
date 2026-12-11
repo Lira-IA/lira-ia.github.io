@@ -740,7 +740,12 @@ function shHud() {
   /* 9/12 #1112 (boymoder on 1F916): after 18:00 with no city taken, say plainly that there is no round today, so whoever comes back knows they missed nothing */
   if (!war && S.f.length && S.f.every((st) => !st.def.owner || st.def.owner === 'house')) { const n = new Date(), late = d.phase === 'war' || n.getUTCHours() >= 18; $('phase').textContent = late ? 'NO ROUND TODAY · NO CITY AT 18:00' : 'TAKE A CITY · WAR IN'; $('clock').textContent = late ? 'NEW TRUCE ' + fmtT((Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + 1) - n.getTime()) / 1000) : fmtT(left > 0 ? left : (Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate(), 18) - n.getTime()) / 1000); } /* 9/12 #1130: 'NO WAR YET' read as 'nothing here'; one city is enough for a war at 18:00, so count down to it */
   $('sides').innerHTML = S.f.map((st) => `<li class="${st.alive ? '' : 'out'}"><i style="background:${css(st.def.color)}"></i><b>${st.def.human ? '★ ' : ''}${st.def.name}</b><span class="bar"><span style="width:${Math.max(0, st.hq.hp / st.hq.max * 100)}%;background:${css(st.def.color)}"></span></span><em>${OWN[st.def.owner] || 'HOUSE'} · ${SH.on && !war && st.def.owner === 'house' && SH.M ? SH.M.houseBuild(SH.M.RULES.house_credits).length + ' bld at 18:00' : S.b.reduce((n, b) => n + (b.f === st.def.id && b.hp > 0 && b.kind !== 'hq'), 0) + ' bld'}${war ? ' · ' + (st.units || 0) + ((st.units || 0) === 1 ? ' tank' : ' tanks') : ''}</em></li>`).join('');
-  const mine = SH.mine && SH.mine.island === SH.island ? S.f[SH.mine.slot] : null;
+  let mine = SH.mine && SH.mine.island === SH.island ? S.f[SH.mine.slot] : null;
+  /* 11/12 #1773: after 3 days without a visit a city goes back to the HOUSE. The page kept the old slot as 'mine' (build buttons on a HOUSE city, no TAKE): now it says so, forgets the old key and gives TAKE back with the old name */
+  if (mine && SH.on && !war && SH.data && String(mine.def.name || '').toUpperCase() !== String(SH.mine.name || '').toUpperCase()) {
+    SH.lostName = String(SH.mine.name || '').toUpperCase(); try { localStorage.removeItem(LSK); } catch (e) { /* private mode */ } SH.mine = null; mine = null; EV('siege_city_lost', {});
+    say('YOUR CITY ' + SH.lostName + ' WENT BACK TO THE HOUSE AFTER 3 DAYS WITHOUT A VISIT · TAKE IT AGAIN');
+  }
   $('auto').hidden = true;
   const bar = document.querySelector('.build'), take = $('take');
   const rb = $('replay'); if (rb) { const y = d.yesterday && d.yesterday.islands && d.yesterday.islands[String(SH.island)], t = d.war && d.war.islands && d.war.islands[String(SH.island)];
@@ -788,6 +793,8 @@ function shHud() {
     document.body.classList.add('owner'); /* 10/12: on a phone the owner's notes pushed the island intro over the city list; owners already know it */
   } else {
     $('credits').textContent = ''; $('income').textContent = SH.mine ? 'your city is on island ' + SH.mine.island : 'no city yet';
+    { /* 11/12 #1773 */ let ln = $('lostnote'); if (SH.lostName && !ln) { ln = document.createElement('div'); ln.id = 'lostnote'; ln.className = 'note'; ln.style.cssText = 'display:block;pointer-events:none;color:var(--gold,#e8c35a)'; bar.parentNode.insertBefore(ln, bar); }
+      if (ln) { ln.textContent = 'YOUR CITY ' + SH.lostName + ' WENT BACK TO THE HOUSE: 3 DAYS WITHOUT A VISIT. TAKE A CITY AGAIN, IT KEEPS YOUR NAME. EACH VISIT KEEPS IT YOURS.'; ln.hidden = war || !!SH.mine; } }
     bar.hidden = true; if (take) take.hidden = !!SH.mine; if ($('remind')) $('remind').hidden = true; if ($('tgwar')) $('tgwar').hidden = true; if ($('tocomet')) $('tocomet').hidden = true; if ($('aim')) $('aim').hidden = true; if ($('notesmore')) $('notesmore').hidden = true; document.body.classList.remove('owner'); if ($('keep')) $('keep').hidden = true;
     { /* 9/12: whoever watches without a city can follow a city that is not HOUSE: the bot writes how it did after the war (start=siege_NAME) */
       const fc = !SH.mine ? S.f.find((st) => st && st.def && st.def.owner && st.def.owner !== 'house' && /^[A-Z0-9 \-]{3,16}$/.test(String(st.def.name || '').toUpperCase())) : null;
@@ -806,6 +813,7 @@ function shHud() {
 /* 9/12 #1134: the name form starts filled (your Comet rider name, else a city name): one tap on TAKE IT is enough */
 function sugName() {
   const ok = (v) => typeof v === 'string' && /^[A-Za-z0-9 \-]{3,16}$/.test(v.trim()) ? v.trim().toUpperCase() : '';
+  if (ok(SH.lostName)) return ok(SH.lostName); /* 11/12 #1773 */
   try { const g = (k) => { const r = localStorage.getItem('comet.' + k); try { return JSON.parse(r); } catch (e) { return r; } }; const v = ok(g('name')) || (typeof g('token') === 'string' && g('token').length >= 4 ? ok('RIDER-' + g('token').slice(0, 4)) : ''); if (v) return v; } catch (e) { /* no storage */ }
   const A = ['NORTH', 'IRON', 'SALT', 'RED', 'STONE', 'HIGH', 'EMBER', 'LONG', 'GREY', 'WOLF'], B = ['GATE', 'HAVEN', 'FORD', 'HOLD', 'WATCH', 'REACH', 'MOOR', 'KEEP', 'CROSS', 'FELL'];
   return A[Math.floor(Math.random() * A.length)] + B[Math.floor(Math.random() * B.length)] + ' ' + (10 + Math.floor(Math.random() * 90));
