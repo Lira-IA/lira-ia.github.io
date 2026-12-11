@@ -1,6 +1,6 @@
 {
  "day": "2026-12-11",
- "now": "2026-12-11T06:03:07.707+00:00",
+ "now": "2026-12-11T06:18:10.638+00:00",
  "war": null,
  "week": [
   {
@@ -148,14 +148,19 @@
        "k": "house",
        "lot": 21,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 22,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:35:37.732+00:00",
-     "credits_now": 25,
+     "credits_now": 34,
      "color": "#3fa9ff",
      "army": {
       "tanks": 18,
-      "cap": 19,
+      "cap": 20,
       "powered": 4
      }
     },
@@ -289,14 +294,19 @@
        "k": "house",
        "lot": 24,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 25,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-10T19:06:47.297+00:00",
-     "credits_now": 14,
+     "credits_now": 28,
      "color": "#ffb020",
      "army": {
       "tanks": 18,
-      "cap": 21,
+      "cap": 22,
       "powered": 4
      }
     },
@@ -380,14 +390,19 @@
        "k": "factory",
        "lot": 14,
        "plan": true
+      },
+      {
+       "k": "house",
+       "lot": 15,
+       "plan": true
       }
      ],
      "last_seen": "2026-12-09T16:51:57.159+00:00",
-     "credits_now": 27,
+     "credits_now": 17,
      "color": "#ff4b3e",
      "army": {
-      "tanks": 13,
-      "cap": 13,
+      "tanks": 14,
+      "cap": 14,
       "powered": 3
      }
     },
@@ -424,7 +439,7 @@
       }
      ],
      "last_seen": "2026-12-09T18:28:18.79+00:00",
-     "credits_now": 539,
+     "credits_now": 559,
      "color": "#49d17d",
      "army": {
       "tanks": 6,
@@ -515,7 +530,7 @@
       }
      ],
      "last_seen": "2026-12-11T03:02:28.513+00:00",
-     "credits_now": 63,
+     "credits_now": 92,
      "color": "#3fa9ff",
      "army": {
       "tanks": 10,
@@ -1513,7 +1528,7 @@
    }
   }
  },
- "war_in_s": 43013,
+ "war_in_s": 42110,
  "rules": {
   "costs": {
    "house": 40,
@@ -1557,6 +1572,6 @@
     "wss://nostr.mom"
    ]
   },
-  "updated": "2026-12-11T06:03:07.742Z"
+  "updated": "2026-12-11T06:18:10.674Z"
  }
 }
